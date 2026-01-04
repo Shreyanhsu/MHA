@@ -1,0 +1,253 @@
+import { useState } from "react";
+import { Link, Navigate, useNavigate } from "react-router-dom";
+import { Container } from "@/components/Common/Container";
+import { Button } from "@/components/Common/Button";
+import { signup } from "@/services/auth.service";
+import { useAuth } from "@/context/AuthContext";
+
+
+export default function Signup() {
+  const navigate = useNavigate();
+  const { user } = useAuth();
+
+
+  const [form, setForm] = useState({
+    fullName: "",
+    email: "",
+    password: "",
+    dob: "",
+    college: "",
+    course: "",
+    year: "",
+  });
+
+  const [error, setError] = useState("");
+
+  // 🔐 Logged-in users should never see signup
+  if (user) {
+    return <Navigate to="/dashboard" replace />;
+  }
+
+  const handleChange = (
+    e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>
+  ) => {
+    setForm({ ...form, [e.target.name]: e.target.value });
+  };
+
+  const handleSignup = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError("");
+
+    // Basic validation (frontend only)
+    if (
+      !form.fullName ||
+      !form.email ||
+      !form.password ||
+      !form.dob ||
+      !form.college ||
+      !form.course ||
+      !form.year
+    ) {
+      setError("Please fill in all required fields.");
+      return;
+    }
+
+    try {
+await signup({
+  email: form.email,
+  password: form.password,
+  full_name: form.fullName,
+  date_of_birth: form.dob, // input[type="date"] → YYYY-MM-DD
+  college_name: form.college,
+  course_name: form.course,
+  course_year: Number(form.year),
+});
+
+navigate("/login");
+
+    } catch (err: any) {  
+      setError("Unable to create account. Please try again.");
+    }
+  };
+
+  return (
+    <Container className="max-w-4xl pt-14 pb-24">
+      {/* GLASS SIGNUP CARD */}
+      <div className="backdrop-blur-[30px] bg-white/[0.15] border border-white/30 rounded-3xl shadow-[0_35px_100px_-40px_rgba(0,0,0,0.45)] px-8 py-12 sm:px-16 sm:py-16 animate-[fadeUp_0.9s_ease-out]">
+        
+        {/* BRAND / INTRO */}
+        <div className="max-w-xl mb-14">
+          <p className="text-xs uppercase tracking-[0.35em] text-teal-700 font-medium">
+            Student Mental Health Assessment
+          </p>
+
+          <h1 className="mt-4 text-4xl font-semibold text-gray-800">
+            Begin your assessment journey
+          </h1>
+
+          <p className="mt-5 text-gray-600 leading-relaxed">
+            A private, research-driven platform to assess mental pressure,
+            emotional wellbeing, and academic stress among students.
+          </p>
+        </div>
+
+        <form className="space-y-16" onSubmit={handleSignup}>
+          {/* STUDENT DETAILS */}
+          <Section title="Student Account Details">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
+              <GlassInput
+                label="Full Name"
+                name="fullName"
+                value={form.fullName}
+                onChange={handleChange}
+              />
+
+              <GlassInput
+                label="Email Address"
+                type="email"
+                name="email"
+                value={form.email}
+                onChange={handleChange}
+              />
+
+              <GlassInput
+                label="Password"
+                type="password"
+                name="password"
+                value={form.password}
+                onChange={handleChange}
+              />
+
+              <GlassInput
+                label="Date of Birth"
+                type="date"
+                name="dob"
+                value={form.dob}
+                onChange={handleChange}
+              />
+            </div>
+          </Section>
+
+          {/* ACADEMIC INFO */}
+          <Section title="Academic Information">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
+              <GlassInput
+                label="College / University"
+                name="college"
+                value={form.college}
+                onChange={handleChange}
+              />
+
+              <GlassInput
+                label="Course / Program"
+                name="course"
+                value={form.course}
+                onChange={handleChange}
+              />
+
+              <GlassSelect
+                label="Current Year of Study"
+                name="year"
+                value={form.year}
+                onChange={handleChange}
+                options={[
+                  { label: "Select your year", value: "" },
+                  { label: "1st Year", value: "1" },
+                  { label: "2nd Year", value: "2" },
+                  { label: "3rd Year", value: "3" },
+                  { label: "4th Year", value: "4" },
+                ]}
+              />
+            </div>
+          </Section>
+
+          {error && <p className="text-sm text-red-600">{error}</p>}
+
+          {/* ACTION */}
+          <div className="pt-6">
+            <Button
+              type="submit"
+              className="px-16 py-3 text-base font-medium hover:translate-y-[-2px] hover:shadow-lg transition-all"
+            >
+              Create Student Account
+            </Button>
+
+            <p className="mt-6 text-sm text-gray-600">
+              Already registered?{" "}
+              <Link to="/login" className="text-teal-700 font-medium hover:underline">
+                Log in
+              </Link>
+            </p>
+
+            <p className="mt-3 text-xs text-gray-500 max-w-md">
+              Your data is confidential and used only for assessment
+              and academic research.
+            </p>
+          </div>
+        </form>
+      </div>
+
+      <style>{`
+        @keyframes fadeUp {
+          from { opacity: 0; transform: translateY(18px); }
+          to { opacity: 1; transform: translateY(0); }
+        }
+      `}</style>
+    </Container>
+  );
+}
+
+/* ───────── COMPONENTS (UNCHANGED UI) ───────── */
+
+function Section({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <section>
+      <h2 className="text-xs uppercase tracking-[0.3em] text-gray-500 mb-6">
+        {title}
+      </h2>
+      {children}
+    </section>
+  );
+}
+
+function GlassInput({
+  label,
+  ...props
+}: { label: string } & React.InputHTMLAttributes<HTMLInputElement>) {
+  return (
+    <div className="group">
+      <label className="block text-sm text-gray-700 mb-2 group-focus-within:text-teal-700 transition">
+        {label}
+      </label>
+      <div className="rounded-xl bg-white/35 backdrop-blur-md border border-white/40 transition-all duration-300 group-hover:bg-white/45 group-focus-within:bg-white/55 group-focus-within:border-teal-300 group-focus-within:shadow-[0_0_0_3px_rgba(13,148,136,0.15)]">
+        <input {...props} className="w-full bg-transparent px-4 py-3 text-gray-800 focus:outline-none" />
+      </div>
+    </div>
+  );
+}
+
+function GlassSelect({
+  label,
+  options,
+  ...props
+}: {
+  label: string;
+  options: { label: string; value: string }[];
+} & React.SelectHTMLAttributes<HTMLSelectElement>) {
+  return (
+    <div className="group md:col-span-2">
+      <label className="block text-sm text-gray-700 mb-2 group-focus-within:text-teal-700 transition">
+        {label}
+      </label>
+      <div className="rounded-xl bg-white/35 backdrop-blur-md border border-white/40 transition-all duration-300 group-hover:bg-white/45 group-focus-within:bg-white/55 group-focus-within:border-teal-300 group-focus-within:shadow-[0_0_0_3px_rgba(13,148,136,0.15)]">
+        <select {...props} className="w-full bg-transparent px-4 py-3 text-gray-800 focus:outline-none">
+          {options.map((o) => (
+            <option key={o.value} value={o.value}>
+              {o.label}
+            </option>
+          ))}
+        </select>
+      </div>
+    </div>
+  );
+}
