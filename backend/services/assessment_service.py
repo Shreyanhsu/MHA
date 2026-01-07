@@ -253,3 +253,33 @@ class AssessmentService:
             "pressure_level": pressure_level,
             "completed_at": completed_at,
         }
+
+    # -------------------------------------------------
+    # GET ACTIVE ASSESSMENT
+    # -------------------------------------------------
+    @staticmethod
+    def get_active_assessment(user_id: str) -> dict | None:
+        admin = get_supabase_admin()
+
+        res = (
+            admin
+            .table("assessments")
+            .select("id, started_at")
+            .eq("user_id", user_id)
+            .is_("completed_at", None)
+            .order("started_at", desc=True)
+            .limit(1)
+            .execute()
+        )
+
+        if not res.data:
+            return None
+
+        assessment = res.data[0]
+
+        return {
+            "assessment_id": assessment["id"],
+            "status": "IN_PROGRESS",
+            "started_at": assessment["started_at"],
+            "expires_at": None,  # reserved for future
+        }

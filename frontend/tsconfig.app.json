@@ -2,33 +2,52 @@
   "compilerOptions": {
     "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.app.tsbuildinfo",
 
-    /* Language & Environment */
+    /* ===============================
+       Language & Environment
+       =============================== */
     "target": "ES2022",
     "lib": ["ES2022", "DOM", "DOM.Iterable"],
     "jsx": "react-jsx",
 
-    /* Module & Bundler */
+    /* ===============================
+       Module & Bundler
+       =============================== */
     "module": "ESNext",
     "moduleResolution": "bundler",
-    "allowImportingTsExtensions": true,
+
+    /*
+      ❌ IMPORTANT FIX:
+      This MUST be false when using path aliases (@/*)
+      Otherwise TypeScript breaks symbol resolution.
+    */
+    "allowImportingTsExtensions": false,
+
     "verbatimModuleSyntax": true,
     "moduleDetection": "force",
     "noEmit": true,
 
-    /* Path Alias (CRITICAL FIX) */
+    /* ===============================
+       Path Alias (CRITICAL)
+       =============================== */
     "baseUrl": ".",
     "paths": {
       "@/*": ["src/*"]
     },
 
-    /* Type Safety */
+    /* ===============================
+       Type Safety
+       =============================== */
     "strict": true,
     "skipLibCheck": true,
 
-    /* Tooling */
+    /* ===============================
+       Tooling
+       =============================== */
     "types": ["vite/client"],
 
-    /* Linting / Code Quality */
+    /* ===============================
+       Linting / Code Quality
+       =============================== */
     "noUnusedLocals": true,
     "noUnusedParameters": true,
     "erasableSyntaxOnly": true,
@@ -36,5 +55,6 @@
     "noUncheckedSideEffectImports": true,
     "useDefineForClassFields": true
   },
+
   "include": ["src"]
 }

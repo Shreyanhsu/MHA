@@ -1,9 +1,21 @@
 import { useNavigate } from "react-router-dom";
 import { Container } from "@/components/Common/Container";
 import { Button } from "@/components/Common/Button";
+import { useAssessment } from "@/hooks/useAssessment";
 
 export default function Dashboard() {
   const navigate = useNavigate();
+  const { start, isLoading } = useAssessment();
+
+  const handleStartAssessment = async () => {
+    try {
+      await start();              // ✅ backend session + questions
+      navigate("/questionnaire"); // ✅ safe navigation
+    } catch (error) {
+      // Let global error handling deal with this (401, network, etc.)
+      console.error("Failed to start assessment", error);
+    }
+  };
 
   return (
     <Container className="pt-16 pb-32 max-w-5xl">
@@ -26,8 +38,9 @@ export default function Dashboard() {
         <ActionCard
           title="Take a new assessment"
           description="Assess current stress levels, emotional state, and academic pressure using a structured, research-driven questionnaire."
-          actionLabel="Start Assessment"
-          onClick={() => navigate("/questionnaire")}
+          actionLabel={isLoading ? "Starting..." : "Start Assessment"}
+          onClick={handleStartAssessment}
+          disabled={isLoading}
         />
 
         <ActionCard
@@ -102,12 +115,14 @@ function ActionCard({
   actionLabel,
   onClick,
   muted = false,
+  disabled = false,
 }: {
   title: string;
   description: string;
   actionLabel: string;
   onClick: () => void;
   muted?: boolean;
+  disabled?: boolean;
 }) {
   return (
     <div
@@ -130,7 +145,11 @@ function ActionCard({
         {description}
       </p>
 
-      <Button className="mt-6" onClick={onClick}>
+      <Button
+        className="mt-6"
+        onClick={onClick}
+        disabled={disabled}
+      >
         {actionLabel}
       </Button>
     </div>

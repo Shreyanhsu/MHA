@@ -40,6 +40,24 @@ def start_assessment(user=Depends(require_auth)):
             detail=str(e),
         )
 
+# -------------------------------------------------
+# GET ACTIVE ASSESSMENT
+# -------------------------------------------------
+@router.get("/active")
+def get_active_assessment(user=Depends(require_auth)):
+    """
+    Returns the currently active assessment for the authenticated user.
+    """
+    active = AssessmentService.get_active_assessment(user["id"])
+
+    if not active:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="No active assessment found",
+        )
+
+    return active
+
 
 # -------------------------------------------------
 # SUBMIT ASSESSMENT
