@@ -49,3 +49,16 @@ export const submitAssessment = async (
   );
   return data;
 };
+
+/**
+ * Fetch active assessment session
+ * GET /assessments/active
+ */
+export const getActiveAssessment = async (): Promise<{
+  assessment_id: string;
+  started_at: string;
+}> => {
+  const { data } = await assessmentApi.get("/assessments/active");
+  return data;
+};
+

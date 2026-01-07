@@ -1,18 +1,26 @@
 // src/hooks/useAssessment.ts
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import {
   fetchAssessmentQuestions,
   startAssessment,
   submitAssessment,
+  getActiveAssessment,
 } from "@/services/assessment.service";
-import type{
+
+import type {
   AssessmentQuestionAPI,
   SubmitAssessmentPayload,
   SubmitAssessmentResponse,
 } from "@/types/assessment.api";
 
-type AnswerMap = Record<number, number>;
+/**
+ * Answers map
+ * - MCQ   → optionId (number)
+ * - TEXT  → string
+ */
+type AnswerValue = number | string;
+type AnswerMap = Record<number, AnswerValue>;
 
 export interface UseAssessmentState {
   // data
@@ -35,6 +43,7 @@ export interface UseAssessmentState {
   // actions
   start: () => Promise<void>;
   selectOption: (questionId: number, optionId: number) => void;
+  setTextAnswer: (questionId: number, text: string) => void;
   next: () => void;
   previous: () => void;
   submit: () => Promise<void>;
@@ -45,11 +54,12 @@ export interface UseAssessmentState {
  * useAssessment
  *
  * Backend-driven assessment orchestration.
- * ❌ No scoring
- * ❌ No persistence
- * ❌ No auth logic
+ * Backend is the source of truth for session state.
  */
 export const useAssessment = (): UseAssessmentState => {
+  /* -----------------------------
+   * State
+   * ----------------------------- */
   const [questions, setQuestions] = useState<AssessmentQuestionAPI[]>([]);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [answers, setAnswers] = useState<AnswerMap>({});
@@ -63,7 +73,6 @@ export const useAssessment = (): UseAssessmentState => {
   /* -----------------------------
    * Derived state
    * ----------------------------- */
-
   const currentQuestion = useMemo(
     () => questions[currentIndex] ?? null,
     [questions, currentIndex]
@@ -83,18 +92,27 @@ export const useAssessment = (): UseAssessmentState => {
    * Actions
    * ----------------------------- */
 
+  /**
+   * Start or resume assessment
+   * 1. Try GET /assessments/active
+   * 2. Else POST /assessments/start
+   */
   const start = useCallback(async () => {
     setIsLoading(true);
     setError(null);
 
     try {
-      const [questionsRes, startRes] = await Promise.all([
-        fetchAssessmentQuestions(),
-        startAssessment(),
-      ]);
-
+      const questionsRes = await fetchAssessmentQuestions();
       setQuestions(questionsRes);
-      setAssessmentId(startRes.assessment_id);
+
+      try {
+        const active = await getActiveAssessment();
+        setAssessmentId(active.assessment_id);
+      } catch {
+        const started = await startAssessment();
+        setAssessmentId(started.assessment_id);
+      }
+
       setCurrentIndex(0);
       setAnswers({});
       setResult(null);
@@ -106,15 +124,25 @@ export const useAssessment = (): UseAssessmentState => {
     }
   }, []);
 
-  const selectOption = useCallback(
-    (questionId: number, optionId: number) => {
-      setAnswers((prev) => ({
-        ...prev,
-        [questionId]: optionId,
-      }));
-    },
-    []
-  );
+  /**
+   * Select MCQ option
+   */
+  const selectOption = useCallback((questionId: number, optionId: number) => {
+    setAnswers((prev) => ({
+      ...prev,
+      [questionId]: optionId,
+    }));
+  }, []);
+
+  /**
+   * Set text answer
+   */
+  const setTextAnswer = useCallback((questionId: number, text: string) => {
+    setAnswers((prev) => ({
+      ...prev,
+      [questionId]: text,
+    }));
+  }, []);
 
   const next = useCallback(() => {
     setCurrentIndex((prev) =>
@@ -126,19 +154,29 @@ export const useAssessment = (): UseAssessmentState => {
     setCurrentIndex((prev) => (prev > 0 ? prev - 1 : prev));
   }, []);
 
+  /**
+   * Submit assessment
+   */
   const submit = useCallback(async () => {
     if (!assessmentId) {
-      throw new Error("Assessment not started");
+      throw new Error("No active assessment session");
     }
 
     setIsSubmitting(true);
     setError(null);
 
     const payload: SubmitAssessmentPayload = {
-      answers: Object.entries(answers).map(([questionId, optionId]) => ({
-        question_id: Number(questionId),
-        selected_option_id: optionId,
-      })),
+      answers: Object.entries(answers).map(([questionId, value]) =>
+        typeof value === "number"
+          ? {
+              question_id: Number(questionId),
+              selected_option_id: value,
+            }
+          : {
+              question_id: Number(questionId),
+              answer_text: value,
+            }
+      ),
     };
 
     try {
@@ -166,7 +204,6 @@ export const useAssessment = (): UseAssessmentState => {
   /* -----------------------------
    * Public API
    * ----------------------------- */
-
   return {
     questions,
     currentQuestion,
@@ -184,6 +221,7 @@ export const useAssessment = (): UseAssessmentState => {
 
     start,
     selectOption,
+    setTextAnswer,
     next,
     previous,
     submit,
