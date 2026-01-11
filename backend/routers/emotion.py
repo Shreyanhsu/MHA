@@ -12,26 +12,30 @@ def ingest_emotion_snapshots(
     payload: EmotionSnapshotBatchIn,
     user: dict = Depends(require_auth),
 ):
-    user_id = user["id"]  # ✅ FIX: dict access
+    user_id = user["id"]
 
+    # 1️⃣ Validate active assessment
     assessment = AssessmentService.get_active_assessment(user_id=user_id)
 
-    if not assessment or assessment["assessment_id"] != str(payload.assessment_id):
+    if not assessment:
         raise HTTPException(
             status_code=403,
             detail="No active assessment for user",
         )
 
-    session = EmotionService.get_active_emotion_session(
-        assessment_id=str(payload.assessment_id)
+    if str(assessment["assessment_id"]) != str(payload.assessment_id):
+        raise HTTPException(
+            status_code=403,
+            detail="Assessment mismatch",
+        )
+
+    # 2️⃣ Get or create emotion session (🔥 FIX)
+    session = EmotionService.get_or_create_emotion_session(
+        assessment_id=str(payload.assessment_id),
+        user_id=user_id,
     )
 
-    if not session:
-        return {
-            "status": "ignored",
-            "reason": "No active emotion session",
-        }
-
+    # 3️⃣ Insert snapshots
     EmotionService.insert_snapshots(
         session_id=session["id"],
         snapshots=[s.dict() for s in payload.snapshots],

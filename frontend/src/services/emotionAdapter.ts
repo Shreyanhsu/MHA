@@ -1,8 +1,5 @@
 import { api } from "@/lib/api";
 
-// ------------------------------------
-// TYPES
-// ------------------------------------
 export type EmotionLabel =
   | "happy"
   | "sad"
@@ -21,18 +18,11 @@ export interface EmotionSignal {
   confidence: number;
 }
 
-// ------------------------------------
-// CONFIG (LOCKED)
-// ------------------------------------
 const BATCH_INTERVAL_MS = 15_000;
 const MAX_BATCH_SIZE = 5;
 const MAX_RETRIES = 3;
-
 const IS_DEV = import.meta.env.DEV;
 
-// ------------------------------------
-// INTERNAL STATE (SINGLETON)
-// ------------------------------------
 let activeAssessmentId: string | null = null;
 let isRunning = false;
 let permanentlyStopped = false;
@@ -41,9 +31,6 @@ let snapshotBuffer: any[] = [];
 let batchTimer: number | null = null;
 let retryCount = 0;
 
-// ------------------------------------
-// UTIL
-// ------------------------------------
 function log(...args: any[]) {
   if (IS_DEV) console.log("[EmotionAdapter]", ...args);
 }
@@ -53,36 +40,20 @@ function resetBuffers() {
   retryCount = 0;
 }
 
-// ------------------------------------
-// CORE ADAPTER
-// ------------------------------------
 export const emotionAdapter = {
-  // ----------------------------------
-  // START
-  // ----------------------------------
   start(assessmentId: string) {
-    if (isRunning || permanentlyStopped) {
-      log("Start ignored");
-      return;
-    }
+    if (isRunning || permanentlyStopped) return;
 
     activeAssessmentId = assessmentId;
     isRunning = true;
     resetBuffers();
 
     log("Started for assessment", assessmentId);
-
     batchTimer = window.setInterval(flushBatch, BATCH_INTERVAL_MS);
   },
 
-  // ----------------------------------
-  // STOP
-  // permanent = true → FINAL STOP (submit)
-  // ----------------------------------
   stop(permanent = false) {
     if (!isRunning && !permanent) return;
-
-    log(permanent ? "Hard stop" : "Stopping");
 
     if (batchTimer) {
       clearInterval(batchTimer);
@@ -98,12 +69,9 @@ export const emotionAdapter = {
       return;
     }
 
-    flushBatch(); // best-effort
+    flushBatch();
   },
 
-  // ----------------------------------
-  // PUSH SIGNAL
-  // ----------------------------------
   pushSignal(signal: EmotionSignal) {
     if (!isRunning || !activeAssessmentId || permanentlyStopped) return;
 
@@ -119,9 +87,6 @@ export const emotionAdapter = {
   },
 };
 
-// ------------------------------------
-// NETWORK
-// ------------------------------------
 async function flushBatch() {
   if (
     !activeAssessmentId ||
@@ -141,35 +106,38 @@ async function flushBatch() {
     await api.post("/emotion/snapshots", payload);
     retryCount = 0;
     log("Batch sent", payload.snapshots.length);
-  } catch (err) {
+  } catch (err: any) {
     retryCount += 1;
-    log("Batch failed", retryCount);
 
+    if (err?.response?.status === 403) {
+      console.error(
+        "[EmotionAdapter] AUTH FAILURE — stopping emotion pipeline"
+      );
+      permanentlyStopped = true;
+      resetBuffers();
+      return;
+    }
+
+    log("Batch failed", retryCount);
     snapshotBuffer.unshift(...payload.snapshots);
 
     if (retryCount >= MAX_RETRIES) {
-      log("Dropping batch");
+      log("Dropping batch after retries");
       resetBuffers();
     }
   }
 }
 
-// ------------------------------------
-// VISIBILITY HANDLING (SAFE)
-// ------------------------------------
 document.addEventListener("visibilitychange", () => {
   if (!activeAssessmentId || permanentlyStopped) return;
 
   if (document.hidden) {
-    log("Tab hidden → pause");
     emotionAdapter.stop(false);
   } else {
-    log("Tab visible → resume");
     emotionAdapter.start(activeAssessmentId);
   }
 });
 
-// DEV ONLY
 if (IS_DEV) {
   (window as any).emotionAdapter = emotionAdapter;
 }
