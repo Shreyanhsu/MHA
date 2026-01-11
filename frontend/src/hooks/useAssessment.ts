@@ -8,22 +8,26 @@ import {
   getActiveAssessment,
 } from "@/services/assessment.service";
 
+import { emotionAdapter } from "@/services/emotionAdapter";
+import {
+  startWebcamEmotionSource,
+  stopWebcamEmotionSource,
+} from "@/services/webcamEmotionSource";
+
 import type {
   AssessmentQuestionAPI,
   SubmitAssessmentPayload,
   SubmitAssessmentResponse,
 } from "@/types/assessment.api";
 
-/**
- * Answers map
- * - MCQ   → optionId (number)
- * - TEXT  → string
- */
+/* ---------------------------------------------
+   TYPES
+---------------------------------------------- */
+
 type AnswerValue = number | string;
 type AnswerMap = Record<number, AnswerValue>;
 
 export interface UseAssessmentState {
-  // data
   questions: AssessmentQuestionAPI[];
   currentQuestion: AssessmentQuestionAPI | null;
   currentIndex: number;
@@ -31,16 +35,13 @@ export interface UseAssessmentState {
   assessmentId: string | null;
   result: SubmitAssessmentResponse | null;
 
-  // status flags
   isLoading: boolean;
   isSubmitting: boolean;
   error: unknown | null;
 
-  // progress
   progressPercent: number;
   isLastQuestion: boolean;
 
-  // actions
   start: () => Promise<void>;
   selectOption: (questionId: number, optionId: number) => void;
   setTextAnswer: (questionId: number, text: string) => void;
@@ -50,16 +51,12 @@ export interface UseAssessmentState {
   reset: () => void;
 }
 
-/**
- * useAssessment
- *
- * Backend-driven assessment orchestration.
- * Backend is the source of truth for session state.
- */
+/* ---------------------------------------------
+   HOOK
+---------------------------------------------- */
+
 export const useAssessment = (): UseAssessmentState => {
-  /* -----------------------------
-   * State
-   * ----------------------------- */
+  /* ---------- STATE ---------- */
   const [questions, setQuestions] = useState<AssessmentQuestionAPI[]>([]);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [answers, setAnswers] = useState<AnswerMap>({});
@@ -70,9 +67,8 @@ export const useAssessment = (): UseAssessmentState => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<unknown | null>(null);
 
-  /* -----------------------------
-   * Derived state
-   * ----------------------------- */
+  /* ---------- DERIVED ---------- */
+
   const currentQuestion = useMemo(
     () => questions[currentIndex] ?? null,
     [questions, currentIndex]
@@ -88,14 +84,41 @@ export const useAssessment = (): UseAssessmentState => {
     [currentIndex, questions.length]
   );
 
-  /* -----------------------------
-   * Actions
-   * ----------------------------- */
+  /**
+   * Is this the LAST LIKERT question?
+   * If yes → stop webcam AFTER user clicks Next
+   */
+  const isLastLikertQuestion = useMemo(() => {
+    if (!currentQuestion) return false;
+    if (currentQuestion.question_type !== "likert") return false;
+
+    return !questions
+      .slice(currentIndex + 1)
+      .some((q) => q.question_type === "likert");
+  }, [currentQuestion, questions, currentIndex]);
 
   /**
-   * Start or resume assessment
-   * 1. Try GET /assessments/active
-   * 2. Else POST /assessments/start
+   * Is current question answered?
+   */
+  const isAnswered = useMemo(() => {
+    if (!currentQuestion) return false;
+    const value = answers[currentQuestion.id];
+
+    if (currentQuestion.question_type === "likert") {
+      return typeof value === "number";
+    }
+
+    if (currentQuestion.question_type === "open_text") {
+      return typeof value === "string" && value.trim().length > 0;
+    }
+
+    return false;
+  }, [currentQuestion, answers]);
+
+  /* ---------- ACTIONS ---------- */
+
+  /**
+   * START / RESUME ASSESSMENT
    */
   const start = useCallback(async () => {
     setIsLoading(true);
@@ -105,17 +128,23 @@ export const useAssessment = (): UseAssessmentState => {
       const questionsRes = await fetchAssessmentQuestions();
       setQuestions(questionsRes);
 
+      let id: string;
       try {
         const active = await getActiveAssessment();
-        setAssessmentId(active.assessment_id);
+        id = active.assessment_id;
       } catch {
         const started = await startAssessment();
-        setAssessmentId(started.assessment_id);
+        id = started.assessment_id;
       }
 
+      setAssessmentId(id);
       setCurrentIndex(0);
       setAnswers({});
       setResult(null);
+
+      // 🔥 START EMOTION SYSTEM (LIKERT PHASE ONLY)
+      emotionAdapter.start(id);
+      await startWebcamEmotionSource();
     } catch (err) {
       setError(err);
       throw err;
@@ -125,58 +154,79 @@ export const useAssessment = (): UseAssessmentState => {
   }, []);
 
   /**
-   * Select MCQ option
+   * NEXT QUESTION
    */
-  const selectOption = useCallback((questionId: number, optionId: number) => {
-    setAnswers((prev) => ({
-      ...prev,
-      [questionId]: optionId,
-    }));
-  }, []);
-
-  /**
-   * Set text answer
-   */
-  const setTextAnswer = useCallback((questionId: number, text: string) => {
-    setAnswers((prev) => ({
-      ...prev,
-      [questionId]: text,
-    }));
-  }, []);
-
   const next = useCallback(() => {
-    setCurrentIndex((prev) =>
-      prev < questions.length - 1 ? prev + 1 : prev
+    if (!currentQuestion) return;
+
+    if (!isAnswered) {
+      alert("Please answer the question before proceeding.");
+      return;
+    }
+
+    // 🔥 STOP EMOTION AFTER LAST LIKERT
+    if (isLastLikertQuestion) {
+      stopWebcamEmotionSource();
+      emotionAdapter.stop();
+    }
+
+    setCurrentIndex((i) =>
+      i < questions.length - 1 ? i + 1 : i
     );
-  }, [questions.length]);
+  }, [currentQuestion, isAnswered, isLastLikertQuestion, questions.length]);
 
   const previous = useCallback(() => {
-    setCurrentIndex((prev) => (prev > 0 ? prev - 1 : prev));
+    setCurrentIndex((i) => (i > 0 ? i - 1 : i));
+  }, []);
+
+  const selectOption = useCallback((questionId: number, optionId: number) => {
+    setAnswers((prev) => ({ ...prev, [questionId]: optionId }));
+  }, []);
+
+  const setTextAnswer = useCallback((questionId: number, text: string) => {
+    setAnswers((prev) => ({ ...prev, [questionId]: text }));
   }, []);
 
   /**
-   * Submit assessment
+   * SUBMIT ASSESSMENT
    */
   const submit = useCallback(async () => {
-    if (!assessmentId) {
-      throw new Error("No active assessment session");
+    if (!assessmentId) return;
+
+    // 🚨 HARD STOP EMOTION (FINAL GUARANTEE)
+    stopWebcamEmotionSource();
+    emotionAdapter.stop();
+
+    // Validate all questions answered
+    for (const q of questions) {
+      const v = answers[q.id];
+      if (
+        (q.question_type === "likert" && typeof v !== "number") ||
+        (q.question_type === "open_text" &&
+          (typeof v !== "string" || !v.trim()))
+      ) {
+        alert("Please answer all questions before submitting.");
+        return;
+      }
     }
 
     setIsSubmitting(true);
     setError(null);
 
+    // ✅ BACKEND-EXACT PAYLOAD
     const payload: SubmitAssessmentPayload = {
-      answers: Object.entries(answers).map(([questionId, value]) =>
-        typeof value === "number"
+      answers: questions.map((q) => {
+        const value = answers[q.id];
+        return q.question_type === "likert"
           ? {
-              question_id: Number(questionId),
-              selected_option_id: value,
+              question_id: q.id,
+              selected_option_id: value as number,
             }
           : {
-              question_id: Number(questionId),
-              answer_text: value,
-            }
-      ),
+              question_id: q.id,
+              answer_text: (value as string).trim(),
+            };
+      }),
     };
 
     try {
@@ -188,9 +238,12 @@ export const useAssessment = (): UseAssessmentState => {
     } finally {
       setIsSubmitting(false);
     }
-  }, [assessmentId, answers]);
+  }, [assessmentId, answers, questions]);
 
   const reset = useCallback(() => {
+    stopWebcamEmotionSource();
+    emotionAdapter.stop();
+
     setQuestions([]);
     setCurrentIndex(0);
     setAnswers({});
@@ -201,9 +254,8 @@ export const useAssessment = (): UseAssessmentState => {
     setIsSubmitting(false);
   }, []);
 
-  /* -----------------------------
-   * Public API
-   * ----------------------------- */
+  /* ---------- PUBLIC API ---------- */
+
   return {
     questions,
     currentQuestion,
