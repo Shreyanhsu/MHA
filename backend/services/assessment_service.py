@@ -1,8 +1,8 @@
-# backend/services/assessment_service.py
-
 from database.supabase_client import get_supabase_admin
 from datetime import datetime
-from typing import List, Dict, Any
+from typing import List, Dict, Any, Optional
+from services.emotion_service import EmotionService
+import json
 
 
 class AssessmentService:
@@ -83,14 +83,21 @@ class AssessmentService:
         )
 
         assessment = res.data[0]
+        assessment_id = assessment["id"]
+
+        # Start emotion session (BEST EFFORT)
+        try:
+            EmotionService.create_emotion_session(assessment_id)
+        except Exception:
+            pass
 
         return {
-            "assessment_id": assessment["id"],
+            "assessment_id": assessment_id,
             "started_at": assessment["started_at"],
         }
 
     # -------------------------------------------------
-    # SUBMIT ASSESSMENT (LIKERT + OPEN TEXT)
+    # SUBMIT ASSESSMENT (IDEMPOTENT + DEBUGGED)
     # -------------------------------------------------
     @staticmethod
     def submit_assessment(
@@ -100,20 +107,32 @@ class AssessmentService:
     ):
         admin = get_supabase_admin()
 
+        print("\n================ SUBMIT DEBUG START ================")
+        print("User ID:", user_id)
+        print("Assessment ID:", assessment_id)
+        print("Raw Answers Payload:")
+        print(json.dumps(answers, indent=2))
+
         # -------------------------------------------------
-        # LOAD QUESTIONS METADATA
+        # LOAD QUESTIONS (ONLY THOSE ANSWERED)
         # -------------------------------------------------
+        question_ids = [a["question_id"] for a in answers]
+
+        print("[DEBUG] Question IDs received:", question_ids)
+
         questions_res = (
             admin
             .table("questions")
             .select("id, question_type, max_score, is_reverse_scored")
+            .in_("id", question_ids)
             .execute()
         )
 
         questions = {q["id"]: q for q in (questions_res.data or [])}
+        print("[DEBUG] Questions found in DB:", list(questions.keys()))
 
         # -------------------------------------------------
-        # LOAD OPTIONS ONLY FOR LIKERT ANSWERS
+        # LOAD OPTIONS FOR LIKERT ANSWERS
         # -------------------------------------------------
         option_ids = [
             a["selected_option_id"]
@@ -121,16 +140,20 @@ class AssessmentService:
             if a.get("selected_option_id") is not None
         ]
 
+        print("[DEBUG] Option IDs received:", option_ids)
+
         options = {}
         if option_ids:
             options_res = (
                 admin
                 .table("question_options")
-                .select("id, option_value, question_id")
+                .select("id, option_value")
                 .in_("id", option_ids)
                 .execute()
             )
             options = {o["id"]: o for o in (options_res.data or [])}
+
+        print("[DEBUG] Options found in DB:", list(options.keys()))
 
         mcq_rows = []
         text_rows = []
@@ -141,7 +164,9 @@ class AssessmentService:
         # -------------------------------------------------
         # PROCESS ANSWERS
         # -------------------------------------------------
-        for ans in answers:
+        for idx, ans in enumerate(answers):
+            print(f"\n[PROCESSING ANSWER {idx}]", ans)
+
             question_id = ans.get("question_id")
 
             if question_id not in questions:
@@ -150,18 +175,14 @@ class AssessmentService:
             q = questions[question_id]
             q_type = q["question_type"]
 
-            # -------------------------
-            # LIKERT QUESTION
-            # -------------------------
+            print(f"[DEBUG] Question {question_id} type:", q_type)
+
+            # ---------- LIKERT ----------
             if q_type == "likert":
                 option_id = ans.get("selected_option_id")
+                print("[DEBUG] Selected option_id:", option_id)
 
-                if option_id is None:
-                    raise ValueError(
-                        f"Missing selected_option_id for likert question {question_id}"
-                    )
-
-                if option_id not in options:
+                if option_id is None or option_id not in options:
                     raise ValueError(
                         f"Invalid selected_option_id={option_id} for question {question_id}"
                     )
@@ -169,15 +190,17 @@ class AssessmentService:
                 raw_score = options[option_id]["option_value"]
                 max_score = q["max_score"]
 
-                if max_score is None:
-                    raise ValueError(
-                        f"Likert question {question_id} missing max_score"
-                    )
+                final_score = (
+                    (max_score + 1) - raw_score
+                    if q["is_reverse_scored"]
+                    else raw_score
+                )
 
-                if q["is_reverse_scored"]:
-                    final_score = (max_score + 1) - raw_score
-                else:
-                    final_score = raw_score
+                print(
+                    "[DEBUG] Raw score:", raw_score,
+                    "Max score:", max_score,
+                    "Final score:", final_score
+                )
 
                 total_score += final_score
                 max_possible_score += max_score
@@ -190,40 +213,69 @@ class AssessmentService:
                     "final_score": final_score,
                 })
 
-            # -------------------------
-            # OPEN TEXT QUESTION
-            # -------------------------
+            # ---------- OPEN TEXT ----------
             elif q_type == "open_text":
-                text = ans.get("answer_text")
+                text = (ans.get("answer_text") or "").strip()
+                print("[DEBUG] Open text value:", repr(text))
 
-                if not text or not text.strip():
+                if not text:
                     raise ValueError(
-                        f"Missing answer_text for open_text question {question_id}"
+                        f"Missing answer_text for question {question_id}"
                     )
 
                 text_rows.append({
                     "assessment_id": assessment_id,
                     "question_id": question_id,
-                    "answer_text": text.strip(),
+                    "answer_text": text,
                 })
 
             else:
                 raise ValueError(f"Unsupported question_type={q_type}")
 
+        print("\n[DEBUG] MCQ rows to insert:", mcq_rows)
+        print("[DEBUG] TEXT rows to insert:", text_rows)
+
+        # -------------------------------------------------
+        # 🔥 IDEMPOTENT FIX — CLEAR PREVIOUS ANSWERS
+        # -------------------------------------------------
+        try:
+            admin.table("assessment_answers") \
+                .delete() \
+                .eq("assessment_id", assessment_id) \
+                .execute()
+
+            admin.table("assessment_text_answers") \
+                .delete() \
+                .eq("assessment_id", assessment_id) \
+                .execute()
+
+            print("[DEBUG] Previous answers cleared successfully")
+
+        except Exception as db_err:
+            print("[DB ERROR] Failed clearing previous answers:", db_err)
+            raise
+
         # -------------------------------------------------
         # INSERT ANSWERS
         # -------------------------------------------------
-        if mcq_rows:
-            admin.table("assessment_answers").insert(mcq_rows).execute()
+        try:
+            if mcq_rows:
+                admin.table("assessment_answers").insert(mcq_rows).execute()
 
-        if text_rows:
-            admin.table("assessment_text_answers").insert(text_rows).execute()
+            if text_rows:
+                admin.table("assessment_text_answers").insert(text_rows).execute()
+
+            print("[DEBUG] Answers inserted successfully")
+
+        except Exception as db_err:
+            print("[DB ERROR] Failed inserting answers:", db_err)
+            raise
 
         # -------------------------------------------------
         # FINAL SCORING
         # -------------------------------------------------
-        normalized_score = None
-        pressure_level = None
+        normalized_score: Optional[float] = None
+        pressure_level: Optional[str] = None
 
         if max_possible_score > 0:
             normalized_score = round(
@@ -239,6 +291,24 @@ class AssessmentService:
 
         completed_at = datetime.utcnow().isoformat()
 
+        # -------------------------------------------------
+        # END EMOTION SESSION + AGGREGATE (BEST EFFORT)
+        # -------------------------------------------------
+        emotion_summary = None
+        try:
+            session = EmotionService.get_active_emotion_session(assessment_id)
+            if session:
+                EmotionService.end_emotion_session(session["id"])
+                emotion_summary = EmotionService.aggregate_emotions(
+                    session["id"]
+                )
+                print("[DEBUG] Emotion summary:", emotion_summary)
+        except Exception as e:
+            print("[WARN] Emotion aggregation failed:", e)
+
+        # -------------------------------------------------
+        # UPDATE ASSESSMENT
+        # -------------------------------------------------
         admin.table("assessments").update({
             "completed_at": completed_at,
             "total_score": total_score,
@@ -246,12 +316,15 @@ class AssessmentService:
             "pressure_level": pressure_level,
         }).eq("id", assessment_id).eq("user_id", user_id).execute()
 
+        print("================ SUBMIT DEBUG END =================\n")
+
         return {
             "assessment_id": assessment_id,
             "total_score": total_score,
             "normalized_score": normalized_score,
             "pressure_level": pressure_level,
             "completed_at": completed_at,
+            "emotion_summary": emotion_summary,
         }
 
     # -------------------------------------------------
@@ -281,5 +354,5 @@ class AssessmentService:
             "assessment_id": assessment["id"],
             "status": "IN_PROGRESS",
             "started_at": assessment["started_at"],
-            "expires_at": None,  # reserved for future
+            "expires_at": None,
         }
