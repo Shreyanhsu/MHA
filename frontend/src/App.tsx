@@ -45,6 +45,7 @@ function App() {
             {/* App Flow Pages */}
             <Route path="/questionnaire" element={<Questionnaire />} />
             <Route path="/results" element={<Results />} />
+            <Route path="/results/:assessmentId" element={<Results />} />
             <Route path="/dashboard" element={<Dashboard />} />
 
             {/* Fallback */}

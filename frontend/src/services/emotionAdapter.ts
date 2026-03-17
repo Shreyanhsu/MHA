@@ -73,7 +73,10 @@ export const emotionAdapter = {
   },
 
   pushSignal(signal: EmotionSignal) {
-    if (!isRunning || !activeAssessmentId || permanentlyStopped) return;
+    if (!isRunning || !activeAssessmentId || permanentlyStopped) {
+      log("Signal rejected - isRunning:", isRunning, "hasAssessment:", !!activeAssessmentId, "stopped:", permanentlyStopped);
+      return;
+    }
 
     snapshotBuffer.push({
       emotion: signal.label,
@@ -81,7 +84,10 @@ export const emotionAdapter = {
       timestamp: new Date().toISOString(),
     });
 
+    log("Signal pushed - buffer size:", snapshotBuffer.length, "emotion:", signal.label);
+
     if (snapshotBuffer.length >= MAX_BATCH_SIZE) {
+      log("Buffer full, triggering flush");
       flushBatch();
     }
   },
@@ -103,26 +109,27 @@ async function flushBatch() {
   };
 
   try {
+    log("Sending batch to API - snapshots:", payload.snapshots.length, "assessment:", payload.assessment_id);
     await api.post("/emotion/snapshots", payload);
     retryCount = 0;
-    log("Batch sent", payload.snapshots.length);
+    log("✅ Batch sent successfully - snapshots:", payload.snapshots.length);
   } catch (err: any) {
     retryCount += 1;
 
     if (err?.response?.status === 403) {
       console.error(
-        "[EmotionAdapter] AUTH FAILURE — stopping emotion pipeline"
+        "[EmotionAdapter] ❌ AUTH FAILURE (403) — stopping emotion pipeline"
       );
       permanentlyStopped = true;
       resetBuffers();
       return;
     }
 
-    log("Batch failed", retryCount);
+    console.error("[EmotionAdapter] ❌ Batch failed (attempt", retryCount, "):", err.message);
     snapshotBuffer.unshift(...payload.snapshots);
 
     if (retryCount >= MAX_RETRIES) {
-      log("Dropping batch after retries");
+      log("⚠️ Dropping batch after", MAX_RETRIES, "retries");
       resetBuffers();
     }
   }

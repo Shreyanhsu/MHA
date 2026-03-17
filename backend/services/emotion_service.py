@@ -80,7 +80,9 @@ class EmotionService:
             })
 
         if rows:
+            print(f"[EmotionService] Inserting {len(rows)} snapshots into session {session_id}")
             admin.table("emotion_snapshots").insert(rows).execute()
+            print(f"[EmotionService] ✅ Successfully inserted {len(rows)} snapshots")
 
     # -------------------------------------------------
     # AGGREGATE CV EMOTIONS

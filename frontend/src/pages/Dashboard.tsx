@@ -1,11 +1,29 @@
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Container } from "@/components/Common/Container";
 import { Button } from "@/components/Common/Button";
 import { useAssessment } from "@/hooks/useAssessment";
+import { getAssessmentHistory } from "@/services/assessment.service";
 
 export default function Dashboard() {
   const navigate = useNavigate();
   const { start, isLoading } = useAssessment();
+  const [history, setHistory] = useState<any[]>([]);
+  const [loadingHistory, setLoadingHistory] = useState(true);
+
+  useEffect(() => {
+    const fetchHistory = async () => {
+      try {
+        const data = await getAssessmentHistory();
+        setHistory(data);
+      } catch (error) {
+        console.error("Failed to fetch history:", error);
+      } finally {
+        setLoadingHistory(false);
+      }
+    };
+    fetchHistory();
+  }, []);
 
   const handleStartAssessment = async () => {
     try {
@@ -44,10 +62,10 @@ export default function Dashboard() {
         />
 
         <ActionCard
-          title="Review previous insights"
-          description="Observe trends across past assessments to understand how mental health patterns evolve over time."
-          actionLabel="View Results"
-          onClick={() => navigate("/results")}
+          title="Assessment History"
+          description="View your past assessments and track changes in your mental health over time."
+          actionLabel={`View History (${history.length})`}
+          onClick={() => {/* Scroll to history section */}}
           muted
         />
       </div>
@@ -92,6 +110,63 @@ export default function Dashboard() {
             ]}
           />
         </div>
+      </div>
+
+      {/* ASSESSMENT HISTORY */}
+      <div className="mb-20">
+        <h2 className="text-2xl font-semibold text-gray-800 mb-6">
+          Assessment History
+        </h2>
+        
+        {loadingHistory ? (
+          <p className="text-gray-600">Loading history...</p>
+        ) : history.length === 0 ? (
+          <div className="p-8 rounded-2xl bg-white/20 backdrop-blur-md border border-white/40 text-center">
+            <p className="text-gray-600">No completed assessments yet.</p>
+            <p className="text-sm text-gray-500 mt-2">Complete your first assessment to start tracking your mental health journey.</p>
+          </div>
+        ) : (
+          <div className="space-y-4">
+            {history.map((assessment) => (
+              <div
+                key={assessment.id}
+                className="p-6 rounded-2xl bg-white/30 backdrop-blur-md border border-white/40 hover:bg-white/40 transition-all cursor-pointer"
+                onClick={() => navigate(`/results/${assessment.id}`)}
+              >
+                <div className="flex justify-between items-start">
+                  <div>
+                    <p className="text-sm text-gray-500">
+                      {new Date(assessment.completed_at).toLocaleDateString('en-US', {
+                        year: 'numeric',
+                        month: 'long',
+                        day: 'numeric',
+                        hour: '2-digit',
+                        minute: '2-digit'
+                      })}
+                    </p>
+                    <div className="mt-2 flex items-center gap-4">
+                      <div>
+                        <p className="text-sm text-gray-600">Score</p>
+                        <p className="text-2xl font-semibold text-gray-900">
+                          {assessment.normalized_score}%
+                        </p>
+                      </div>
+                      <div>
+                        <p className="text-sm text-gray-600">Pressure Level</p>
+                        <p className="text-lg font-semibold capitalize text-teal-600">
+                          {assessment.pressure_level}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                  <Button variant="secondary">
+                    View Details
+                  </Button>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
       </div>
 
       {/* LONGITUDINAL EMPHASIS */}

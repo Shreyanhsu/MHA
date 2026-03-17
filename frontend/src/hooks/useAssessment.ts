@@ -1,6 +1,7 @@
 // src/hooks/useAssessment.ts
 
 import { useCallback, useMemo, useState } from "react";
+
 import {
   fetchAssessmentQuestions,
   startAssessment,
@@ -12,7 +13,7 @@ import { emotionAdapter } from "@/services/emotionAdapter";
 import {
   startWebcamEmotionSource,
   stopWebcamEmotionSource,
-} from "@/services/webcamEmotionSource";
+} from "@/emotion/webcamEmotionSource";
 
 import type {
   AssessmentQuestionAPI,
@@ -52,10 +53,10 @@ export interface UseAssessmentState {
 }
 
 /* ---------------------------------------------
-   HOOK
+   HOOK IMPLEMENTATION
 ---------------------------------------------- */
 
-export const useAssessment = (): UseAssessmentState => {
+const useAssessment = (): UseAssessmentState => {
   /* ---------- STATE ---------- */
   const [questions, setQuestions] = useState<AssessmentQuestionAPI[]>([]);
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -84,10 +85,6 @@ export const useAssessment = (): UseAssessmentState => {
     [currentIndex, questions.length]
   );
 
-  /**
-   * Is this the LAST LIKERT question?
-   * If yes → stop webcam AFTER user clicks Next
-   */
   const isLastLikertQuestion = useMemo(() => {
     if (!currentQuestion) return false;
     if (currentQuestion.question_type !== "likert") return false;
@@ -97,9 +94,6 @@ export const useAssessment = (): UseAssessmentState => {
       .some((q) => q.question_type === "likert");
   }, [currentQuestion, questions, currentIndex]);
 
-  /**
-   * Is current question answered?
-   */
   const isAnswered = useMemo(() => {
     if (!currentQuestion) return false;
     const value = answers[currentQuestion.id];
@@ -117,9 +111,6 @@ export const useAssessment = (): UseAssessmentState => {
 
   /* ---------- ACTIONS ---------- */
 
-  /**
-   * START / RESUME ASSESSMENT
-   */
   const start = useCallback(async () => {
     setIsLoading(true);
     setError(null);
@@ -142,7 +133,7 @@ export const useAssessment = (): UseAssessmentState => {
       setAnswers({});
       setResult(null);
 
-      // 🔥 START EMOTION SYSTEM (LIKERT PHASE ONLY)
+      // 🔥 START EMOTION SYSTEM
       emotionAdapter.start(id);
       await startWebcamEmotionSource();
     } catch (err) {
@@ -153,9 +144,6 @@ export const useAssessment = (): UseAssessmentState => {
     }
   }, []);
 
-  /**
-   * NEXT QUESTION
-   */
   const next = useCallback(() => {
     if (!currentQuestion) return;
 
@@ -164,7 +152,6 @@ export const useAssessment = (): UseAssessmentState => {
       return;
     }
 
-    // 🔥 STOP EMOTION AFTER LAST LIKERT
     if (isLastLikertQuestion) {
       stopWebcamEmotionSource();
       emotionAdapter.stop();
@@ -187,17 +174,12 @@ export const useAssessment = (): UseAssessmentState => {
     setAnswers((prev) => ({ ...prev, [questionId]: text }));
   }, []);
 
-  /**
-   * SUBMIT ASSESSMENT
-   */
   const submit = useCallback(async () => {
     if (!assessmentId) return;
 
-    // 🚨 HARD STOP EMOTION (FINAL GUARANTEE)
     stopWebcamEmotionSource();
     emotionAdapter.stop();
 
-    // Validate all questions answered
     for (const q of questions) {
       const v = answers[q.id];
       if (
@@ -213,7 +195,6 @@ export const useAssessment = (): UseAssessmentState => {
     setIsSubmitting(true);
     setError(null);
 
-    // ✅ BACKEND-EXACT PAYLOAD
     const payload: SubmitAssessmentPayload = {
       answers: questions.map((q) => {
         const value = answers[q.id];
@@ -254,8 +235,6 @@ export const useAssessment = (): UseAssessmentState => {
     setIsSubmitting(false);
   }, []);
 
-  /* ---------- PUBLIC API ---------- */
-
   return {
     questions,
     currentQuestion,
@@ -280,3 +259,9 @@ export const useAssessment = (): UseAssessmentState => {
     reset,
   };
 };
+
+/* ---------------------------------------------
+   ✅ EXPLICIT NAMED EXPORT (FIXES VITE ERROR)
+---------------------------------------------- */
+
+export { useAssessment };

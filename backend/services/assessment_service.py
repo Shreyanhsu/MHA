@@ -87,9 +87,13 @@ class AssessmentService:
 
         # Start emotion session (BEST EFFORT)
         try:
-            EmotionService.create_emotion_session(assessment_id)
-        except Exception:
-            pass
+            EmotionService.get_or_create_emotion_session(
+                assessment_id=assessment_id,
+                user_id=user_id
+            )
+            print(f"[AssessmentService] Emotion session created for assessment {assessment_id}")
+        except Exception as e:
+            print(f"[AssessmentService] Emotion session creation failed: {str(e)}")
 
         return {
             "assessment_id": assessment_id,
@@ -296,15 +300,19 @@ class AssessmentService:
         # -------------------------------------------------
         emotion_summary = None
         try:
-            session = EmotionService.get_active_emotion_session(assessment_id)
+            # Get active emotion session for this assessment
+            session = EmotionService.get_or_create_emotion_session(
+                assessment_id=assessment_id,
+                user_id=user_id
+            )
             if session:
                 EmotionService.end_emotion_session(session["id"])
-                emotion_summary = EmotionService.aggregate_emotions(
+                emotion_summary = EmotionService.aggregate_cv_emotions(
                     session["id"]
                 )
-                print("[DEBUG] Emotion summary:", emotion_summary)
+                print("[AssessmentService] Emotion summary:", emotion_summary)
         except Exception as e:
-            print("[WARN] Emotion aggregation failed:", e)
+            print(f"[AssessmentService] Emotion aggregation failed: {str(e)}")
 
         # -------------------------------------------------
         # UPDATE ASSESSMENT
@@ -356,3 +364,121 @@ class AssessmentService:
             "started_at": assessment["started_at"],
             "expires_at": None,
         }
+
+    # -------------------------------------------------
+    # GET ASSESSMENT RESULTS
+    # -------------------------------------------------
+    @staticmethod
+    def get_assessment_results(user_id: str, assessment_id: str):
+        admin = get_supabase_admin()
+
+        # 1️⃣ Fetch assessment
+        assessment_res = (
+            admin
+            .table("assessments")
+            .select("*")
+            .eq("id", assessment_id)
+            .eq("user_id", user_id)
+            .single()
+            .execute()
+        )
+
+        if not assessment_res.data:
+            raise Exception("Assessment not found")
+
+        assessment = assessment_res.data
+
+        if not assessment.get("completed_at"):
+            raise Exception("Assessment not completed yet")
+
+        # 2️⃣ Fetch MCQ answers with questions and options
+        mcq_res = (
+            admin
+            .table("assessment_answers")
+            .select("""
+                question_id,
+                selected_option_id,
+                raw_score,
+                final_score,
+                questions!inner(question_text, category, question_type),
+                question_options!inner(option_text, option_value)
+            """)
+            .eq("assessment_id", assessment_id)
+            .execute()
+        )
+
+        # 3️⃣ Fetch text answers with questions
+        text_res = (
+            admin
+            .table("assessment_text_answers")
+            .select("""
+                question_id,
+                answer_text,
+                questions!inner(question_text, category, question_type)
+            """)
+            .eq("assessment_id", assessment_id)
+            .execute()
+        )
+
+        # 4️⃣ Fetch emotion summary
+        emotion_summary = None
+        try:
+            session = EmotionService.get_or_create_emotion_session(
+                assessment_id=assessment_id,
+                user_id=user_id
+            )
+            if session and session.get("ended_at"):
+                emotion_summary = EmotionService.aggregate_cv_emotions(session["id"])
+        except Exception as e:
+            print(f"[AssessmentService] Could not fetch emotion summary: {str(e)}")
+
+        # 5️⃣ Build response
+        mcq_answers = []
+        for ans in (mcq_res.data or []):
+            mcq_answers.append({
+                "question_id": ans["question_id"],
+                "question_text": ans["questions"]["question_text"],
+                "category": ans["questions"]["category"],
+                "selected_option": ans["question_options"]["option_text"],
+                "raw_score": ans["raw_score"],
+                "final_score": ans["final_score"],
+            })
+
+        text_answers = []
+        for ans in (text_res.data or []):
+            text_answers.append({
+                "question_id": ans["question_id"],
+                "question_text": ans["questions"]["question_text"],
+                "category": ans["questions"]["category"],
+                "answer_text": ans["answer_text"],
+            })
+
+        return {
+            "assessment_id": assessment["id"],
+            "completed_at": assessment["completed_at"],
+            "total_score": assessment["total_score"],
+            "normalized_score": assessment["normalized_score"],
+            "pressure_level": assessment["pressure_level"],
+            "mcq_answers": mcq_answers,
+            "text_answers": text_answers,
+            "emotion_summary": emotion_summary,
+        }
+
+    # -------------------------------------------------
+    # GET ASSESSMENT HISTORY
+    # -------------------------------------------------
+    @staticmethod
+    def get_assessment_history(user_id: str):
+        admin = get_supabase_admin()
+
+        res = (
+            admin
+            .table("assessments")
+            .select("id, started_at, completed_at, normalized_score, pressure_level")
+            .eq("user_id", user_id)
+            .not_.is_("completed_at", None)
+            .order("completed_at", desc=True)
+            .execute()
+        )
+
+        return res.data or []

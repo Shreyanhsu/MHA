@@ -1,0 +1,13 @@
+import * as faceapi from "face-api.js";
+
+export async function detectEmotion(video: HTMLVideoElement) {
+  if (video.readyState < 2) return null;
+
+  const result = await faceapi
+    .detectSingleFace(video)
+    .withFaceExpressions();
+
+  if (!result) return null;
+
+  return result.expressions;
+}
