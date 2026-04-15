@@ -1,17 +1,8 @@
-import { Link, Navigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { Container } from "@/components/Common/Container";
 import { Button } from "@/components/Common/Button";
-import { useAuth } from "@/context/AuthContext";
 
 export default function Home() {
-  const { user, loading } = useAuth();
-
-  // ⏳ Wait for auth state
-  if (loading) return null;
-
-  // 🔐 If logged in → redirect
-  if (user) return <Navigate to="/" replace />;
-
   return (
     /* We remove the bg-[#F5F5F7] here because it's in App.tsx. 
        We keep 'relative' so blobs are positioned relative to this container.

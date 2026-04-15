@@ -1,6 +1,8 @@
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { useAuth } from "@/context/AuthContext";
 import { Loader } from "@/components/Common/Loader";
+import { ProtectedRoute } from "@/components/Auth/ProtectedRoute";
+import { PublicRoute } from "@/components/Auth/PublicRoute";
 
 /* Navigation */
 import Navbar from "@/components/Navigation/Navbar";
@@ -47,19 +49,59 @@ function App() {
         {/* Route content lives above background but below navbar */}
         <main className="relative z-10">
           <Routes>
-            {/* Public Pages (unauthenticated landing) */}
-            <Route path="/landing" element={<Home />} />
-            <Route path="/login" element={<Login />} />
-            <Route path="/signup" element={<Signup />} />
-            <Route path="/reset-password" element={<ResetPassword />} />
+            {/* Public Pages (only accessible when NOT logged in) */}
+            <Route path="/landing" element={
+              <PublicRoute>
+                <Home />
+              </PublicRoute>
+            } />
+            <Route path="/login" element={
+              <PublicRoute>
+                <Login />
+              </PublicRoute>
+            } />
+            <Route path="/signup" element={
+              <PublicRoute>
+                <Signup />
+              </PublicRoute>
+            } />
+            <Route path="/reset-password" element={
+              <PublicRoute>
+                <ResetPassword />
+              </PublicRoute>
+            } />
 
-            {/* App Flow Pages */}
-            <Route path="/processing-result" element={<ProcessingResult />} />
-            <Route path="/questionnaire" element={<Questionnaire />} />
-            <Route path="/results" element={<Results />} />
-            <Route path="/results/:assessmentId" element={<Results />} />
-            <Route path="/profile" element={<Profile />} />
-            <Route path="/" element={<Homepage />} />
+            {/* Protected Pages (require authentication) */}
+            <Route path="/" element={
+              <ProtectedRoute>
+                <Homepage />
+              </ProtectedRoute>
+            } />
+            <Route path="/questionnaire" element={
+              <ProtectedRoute>
+                <Questionnaire />
+              </ProtectedRoute>
+            } />
+            <Route path="/processing-result" element={
+              <ProtectedRoute>
+                <ProcessingResult />
+              </ProtectedRoute>
+            } />
+            <Route path="/results" element={
+              <ProtectedRoute>
+                <Results />
+              </ProtectedRoute>
+            } />
+            <Route path="/results/:assessmentId" element={
+              <ProtectedRoute>
+                <Results />
+              </ProtectedRoute>
+            } />
+            <Route path="/profile" element={
+              <ProtectedRoute>
+                <Profile />
+              </ProtectedRoute>
+            } />
 
             {/* Error / Fallback */}
             <Route path="/error" element={<ErrorPage />} />

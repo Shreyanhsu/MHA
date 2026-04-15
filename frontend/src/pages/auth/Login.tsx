@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, useNavigate, Navigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { Container } from "@/components/Common/Container";
 import { Button } from "@/components/Common/Button";
 import { useAuth } from "@/context/AuthContext";
@@ -9,17 +9,11 @@ const DEMO_PASSWORD = "demo1234";
 
 export default function Login() {
   const navigate = useNavigate();
- const { user, login, loginDemo } = useAuth();
-
+  const { login, loginDemo } = useAuth();
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
-
-  // 🔐 If already logged in → never show login
-  if (user) {
-    return <Navigate to="/" replace />;
-  }
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
