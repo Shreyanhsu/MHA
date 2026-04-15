@@ -82,7 +82,7 @@ export default function Results() {
     return (
       <Container className="py-12 text-center">
         <p className="mb-4 text-red-600">{error || "No assessment data found."}</p>
-        <Button onClick={() => navigate("/dashboard")}>Go to Dashboard</Button>
+        <Button onClick={() => navigate("/")}>Go to Dashboard</Button>
       </Container>
     );
   }
@@ -249,7 +249,7 @@ export default function Results() {
           <Button variant="secondary" onClick={() => navigate("/")}>
             Back to Home
           </Button>
-          <Button onClick={() => navigate("/dashboard")}>
+          <Button onClick={() => navigate("/")}>
             View Dashboard
           </Button>
         </div>

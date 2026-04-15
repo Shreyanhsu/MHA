@@ -5,7 +5,6 @@ load_dotenv()  # MUST be first
 
 from fastapi import FastAPI
 from routers.api import router as api_router
-from routers.user import router as users_router
 from routers.assessments import router as assessments_router
 
 app = FastAPI(title="MHA Backend")
@@ -30,5 +29,4 @@ def health():
 
 
 app.include_router(api_router)
-app.include_router(users_router)
 app.include_router(assessments_router)

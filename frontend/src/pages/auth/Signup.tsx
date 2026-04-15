@@ -25,7 +25,7 @@ export default function Signup() {
 
   // 🔐 Logged-in users should never see signup
   if (user) {
-    return <Navigate to="/dashboard" replace />;
+    return <Navigate to="/" replace />;
   }
 
   const handleChange = (

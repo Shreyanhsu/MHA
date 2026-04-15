@@ -12,7 +12,8 @@ import ResetPassword from "@/pages/auth/ResetPassword";
 /* App Flow Pages */
 import Questionnaire from "@/pages/Questionnaire";
 import Results from "@/pages/Results";
-import Dashboard from "@/pages/Dashboard";
+import Homepage from "@/pages/Homepage";
+import Profile from "@/pages/Profile";
 import NotFound from "@/pages/NotFound";
 
 function App() {
@@ -36,8 +37,8 @@ function App() {
         {/* Route content lives above background but below navbar */}
         <main className="relative z-10">
           <Routes>
-            {/* Public Pages */}
-            <Route path="/" element={<Home />} />
+            {/* Public Pages (unauthenticated landing) */}
+            <Route path="/landing" element={<Home />} />
             <Route path="/login" element={<Login />} />
             <Route path="/signup" element={<Signup />} />
             <Route path="/reset-password" element={<ResetPassword />} />
@@ -46,7 +47,8 @@ function App() {
             <Route path="/questionnaire" element={<Questionnaire />} />
             <Route path="/results" element={<Results />} />
             <Route path="/results/:assessmentId" element={<Results />} />
-            <Route path="/dashboard" element={<Dashboard />} />
+            <Route path="/profile" element={<Profile />} />
+            <Route path="/" element={<Homepage />} />
 
             {/* Fallback */}
             <Route path="*" element={<NotFound />} />

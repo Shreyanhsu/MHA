@@ -18,7 +18,7 @@ export default function Login() {
 
   // 🔐 If already logged in → never show login
   if (user) {
-    return <Navigate to="/dashboard" replace />;
+    return <Navigate to="/" replace />;
   }
 
   const handleLogin = async (e: React.FormEvent) => {
@@ -28,12 +28,12 @@ export default function Login() {
     try {
 if (email === DEMO_EMAIL && password === DEMO_PASSWORD) {
   await loginDemo();
-  navigate("/dashboard");
+  navigate("/");
   return;
 }
 
 await login(email, password);
-navigate("/dashboard");
+navigate("/");
 
     } catch (err: any) {
       setError(err.message || "Login failed");

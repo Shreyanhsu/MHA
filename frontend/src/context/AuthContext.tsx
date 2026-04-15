@@ -1,4 +1,4 @@
-import { createContext, useContext, useState } from "react";
+import { createContext, useContext, useEffect, useState } from "react";
 import { login as loginApi, getCurrentUser } from "@/services/auth.service";
 import { setAuthToken } from "@/lib/api";
 
@@ -14,6 +14,7 @@ type User = {
 type AuthContextType = {
   user: User | null;
   loading: boolean;
+  initializing: boolean;
   isAuthenticated: boolean;
   login: (email: string, password: string) => Promise<void>;
   loginDemo: () => Promise<void>;
@@ -30,6 +31,24 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [accessToken, setAccessToken] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [initializing, setInitializing] = useState(true);
+
+  useEffect(() => {
+    const token = localStorage.getItem("access_token");
+    if (token) {
+      setAuthToken(token);
+      setAccessToken(token);
+      getCurrentUser()
+        .then((me) => setUser(me))
+        .catch(() => {
+          localStorage.removeItem("access_token");
+          setAuthToken(null);
+        })
+        .finally(() => setInitializing(false));
+    } else {
+      setInitializing(false);
+    }
+  }, []);
 
   /* ---------- REAL LOGIN ---------- */
   const login = async (email: string, password: string) => {
@@ -39,6 +58,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
       setAccessToken(data.access_token);
       setAuthToken(data.access_token);
+      localStorage.setItem("access_token", data.access_token);
 
       const me = await getCurrentUser();
       setUser(me);
@@ -61,6 +81,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setUser(null);
     setAccessToken(null);
     setAuthToken(null);
+    localStorage.removeItem("access_token");
   };
 
   return (
@@ -68,6 +89,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       value={{
         user,
         loading,
+        initializing,
         isAuthenticated: !!user,
         login,
         loginDemo,

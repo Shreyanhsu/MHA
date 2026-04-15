@@ -23,7 +23,7 @@ export default function Navbar() {
         
         {/* LOGO → always routes to correct home */}
         <Link
-          to={isAuthenticated ? "/dashboard" : "/"}
+          to={isAuthenticated ? "/" : "/landing"}
           className="text-xl font-bold tracking-tighter text-gray-900 hover:opacity-80 transition-opacity"
         >
           MHA
@@ -34,7 +34,7 @@ export default function Navbar() {
           {!isAuthenticated ? (
             <>
               <Link
-                to="/"
+                to="/landing"
                 className="text-gray-700 hover:text-teal-600 transition-colors"
               >
                 Home
@@ -64,9 +64,8 @@ export default function Navbar() {
             </>
           ) : (
             <>
-              {/* Logged-in Home (Dashboard) */}
               <Link
-                to="/dashboard"
+                to="/"
                 className="text-gray-700 hover:text-teal-600 transition-colors"
               >
                 Home
@@ -80,16 +79,16 @@ export default function Navbar() {
               </Link>
 
               <Link
-                to="/dashboard"
+                to="/profile"
                 className="text-gray-700 hover:text-teal-600 transition-colors"
               >
-                Dashboard
+                Profile
               </Link>
 
               <button
                 onClick={() => {
                   logout();
-                  navigate("/");
+                  navigate("/landing");
                 }}
                 className="
                   px-4 py-2

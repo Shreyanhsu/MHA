@@ -38,7 +38,7 @@ export default function Questionnaire() {
   useEffect(() => {
     start().catch(() => {
       alert("Unable to start assessment.");
-      navigate("/dashboard");
+      navigate("/");
     });
   }, [start, navigate]);
 
