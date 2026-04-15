@@ -1,29 +1,14 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, lazy, Suspense } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
-import {
-  BarChart,
-  Bar,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-  ResponsiveContainer,
-  RadarChart,
-  Radar,
-  PolarGrid,
-  PolarAngleAxis,
-  PolarRadiusAxis,
-  Legend,
-  PieChart,
-  Pie,
-  Cell,
-} from "recharts";
 import { getAssessmentResults } from "@/services/assessment.service";
 import { Container } from "@/components/Common/Container";
 import { Button } from "@/components/Common/Button";
 import { ScoreGauge } from "@/components/Results/ScoreGauge";
-import { Loader } from "@/components/Common/Loader";
+import { ResultsPageSkeleton, ChartSkeleton } from "@/components/Common/SkeletonLoader";
 import ErrorPage from "@/pages/ErrorPage";
+
+// Lazy load heavy chart components
+const Charts = lazy(() => import("@/components/Results/Charts"));
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -202,7 +187,6 @@ export default function Results() {
         setResult(data);
         setLoading(false);
       } catch (err: any) {
-        console.error("Failed to fetch results:", err);
         setError(err.message || "Failed to load assessment results");
         setLoading(false);
       }
@@ -246,7 +230,7 @@ export default function Results() {
   // ─── Loading ──────────────────────────────────────────────────────────────
 
   if (loading) {
-    return <Loader text="Loading your results…" />;
+    return <ResultsPageSkeleton />;
   }
 
   // ─── Error ────────────────────────────────────────────────────────────────
@@ -331,82 +315,15 @@ export default function Results() {
         description={scoreNote}
       />
 
-      {/* ── CATEGORY CHARTS ────────────────────────────────────────────────── */}
-      {categoryData.length > 0 && (
-        <div className="mt-14">
-          <h2 className="text-2xl font-semibold text-gray-800 mb-1">Category Breakdown</h2>
-          <p className="text-sm text-gray-500 mb-6">
-            Average score per category on a {LIKERT_MAX}-point scale (higher = more stress)
-          </p>
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-
-            {/* Bar Chart */}
-            <div className="rounded-2xl bg-white/40 backdrop-blur-md border border-white/50 p-6">
-              <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-4">
-                Bar Chart
-              </p>
-              <ResponsiveContainer width="100%" height={260}>
-                <BarChart
-                  data={categoryData}
-                  margin={{ top: 4, right: 8, left: -20, bottom: 60 }}
-                >
-                  <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
-                  <XAxis
-                    dataKey="label"
-                    tick={{ fontSize: 11, fill: "#6b7280" }}
-                    angle={-35}
-                    textAnchor="end"
-                    interval={0}
-                  />
-                  <YAxis domain={[0, LIKERT_MAX]} tick={{ fontSize: 11, fill: "#6b7280" }} />
-                  <Tooltip
-                    contentStyle={{
-                      borderRadius: "12px",
-                      border: "none",
-                      background: "rgba(255,255,255,0.95)",
-                    }}
-                    formatter={(v) => [`${v}`, "Avg Score"]}
-                  />
-                  <Bar dataKey="average" fill="#0d9488" radius={[6, 6, 0, 0]} maxBarSize={48} />
-                </BarChart>
-              </ResponsiveContainer>
-            </div>
-
-            {/* Radar Chart */}
-            <div className="rounded-2xl bg-white/40 backdrop-blur-md border border-white/50 p-6">
-              <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-4">
-                Radar Overview
-              </p>
-              <ResponsiveContainer width="100%" height={260}>
-                <RadarChart
-                  data={categoryData}
-                  margin={{ top: 10, right: 20, bottom: 10, left: 20 }}
-                >
-                  <PolarGrid stroke="#e5e7eb" />
-                  <PolarAngleAxis
-                    dataKey="label"
-                    tick={{ fontSize: 10, fill: "#6b7280" }}
-                  />
-                  <PolarRadiusAxis
-                    angle={90}
-                    domain={[0, LIKERT_MAX]}
-                    tick={{ fontSize: 9, fill: "#9ca3af" }}
-                    tickCount={3}
-                  />
-                  <Radar
-                    name="Avg Score"
-                    dataKey="average"
-                    stroke="#0d9488"
-                    fill="#0d9488"
-                    fillOpacity={0.25}
-                  />
-                  <Legend wrapperStyle={{ fontSize: 12, color: "#6b7280" }} />
-                </RadarChart>
-              </ResponsiveContainer>
-            </div>
-          </div>
-        </div>
-      )}
+      {/* ── CHARTS (LAZY LOADED) ───────────────────────────────────────────── */}
+      <Suspense fallback={<ChartSkeleton />}>
+        <Charts
+          categoryData={categoryData}
+          emotionData={emotionData}
+          emotionColor={emotionColor}
+          LIKERT_MAX={LIKERT_MAX}
+        />
+      </Suspense>
 
       {/* ── CATEGORY INSIGHTS ──────────────────────────────────────────────── */}
       {categoryData.length > 0 && (
@@ -474,81 +391,6 @@ export default function Results() {
           </div>
 
           {/* CHARTS ROW */}
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
-
-            {/* Emotion bar list with emotion-specific colors */}
-            <div className="rounded-2xl bg-white/40 backdrop-blur-md border border-white/50 p-6">
-              <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-4">
-                Confidence Distribution
-              </p>
-              <div className="space-y-4">
-                {emotionData.map(({ name, value }) => {
-                  const ec = emotionColor(name);
-                  return (
-                    <div key={name}>
-                      <div className="flex items-center justify-between mb-1">
-                        <span className={`text-sm font-medium capitalize ${ec.text}`}>{name}</span>
-                        <span className="text-xs text-gray-500">{value}%</span>
-                      </div>
-                      <div className="w-full bg-gray-200 rounded-full h-2.5">
-                        <div
-                          className="h-2.5 rounded-full transition-all"
-                          style={{ width: `${value}%`, backgroundColor: ec.hex }}
-                        />
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* Donut Chart with legend */}
-            <div className="rounded-2xl bg-white/40 backdrop-blur-md border border-white/50 p-6">
-              <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">
-                Emotion Breakdown
-              </p>
-              <ResponsiveContainer width="100%" height={250}>
-                <PieChart>
-                  <Pie
-                    data={emotionData}
-                    cx="50%"
-                    cy="45%"
-                    innerRadius={55}
-                    outerRadius={90}
-                    paddingAngle={3}
-                    dataKey="value"
-                  >
-                    {emotionData.map(({ name }, i) => (
-                      <Cell
-                        key={i}
-                        fill={emotionColor(name).hex}
-                        stroke="rgba(255,255,255,0.6)"
-                        strokeWidth={2}
-                      />
-                    ))}
-                  </Pie>
-                  <Tooltip
-                    formatter={(v) => [`${v}%`, "Confidence"]}
-                    contentStyle={{
-                      borderRadius: "12px",
-                      border: "none",
-                      background: "rgba(255,255,255,0.95)",
-                    }}
-                  />
-                  <Legend
-                    iconType="circle"
-                    iconSize={8}
-                    formatter={(value) => (
-                      <span style={{ fontSize: 11, color: "#6b7280", textTransform: "capitalize" }}>
-                        {value}
-                      </span>
-                    )}
-                  />
-                </PieChart>
-              </ResponsiveContainer>
-            </div>
-          </div>
-
           {/* PER-EMOTION INTERPRETATION CARDS */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {emotionData.map(({ name, value }) => {

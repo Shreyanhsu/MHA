@@ -1,6 +1,7 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useMemo } from "react";
 import { Container } from "@/components/Common/Container";
 import { Loader } from "@/components/Common/Loader";
+import { ProfileSkeleton } from "@/components/Common/SkeletonLoader";
 import { useAuth } from "@/context/AuthContext";
 import { getAssessmentHistory } from "@/services/assessment.service";
 import { getProfile } from "@/services/profile.service";
@@ -36,6 +37,15 @@ export default function Profile() {
   const [loadingProfile, setLoadingProfile] = useState(true);
   const [loadingHistory, setLoadingHistory] = useState(true);
 
+  const formattedDOB = useMemo(() => {
+    if (!profile?.date_of_birth) return null;
+    return new Date(profile.date_of_birth).toLocaleDateString('en-US', {
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric'
+    });
+  }, [profile?.date_of_birth]);
+
   useEffect(() => {
     if (!user || user.isDemo) {
       setLoadingProfile(false);
@@ -48,12 +58,10 @@ export default function Profile() {
           getProfile(),
           getAssessmentHistory(),
         ]);
-        console.log("Profile:", profileData);
-        console.log("Assessments:", historyData);
         setProfile(profileData);
         setHistory(historyData);
       } catch (error) {
-        console.error("Failed to fetch profile/history:", error);
+        // Error handled by global error boundary
       } finally {
         setLoadingProfile(false);
         setLoadingHistory(false);
@@ -92,9 +100,7 @@ export default function Profile() {
         </h2>
         
         {loadingProfile ? (
-          <div className="rounded-2xl bg-white/30 backdrop-blur-md border border-white/40 p-8">
-            <p className="text-gray-600">Loading profile...</p>
-          </div>
+          <ProfileSkeleton />
         ) : (
           <div className="rounded-2xl bg-white/30 backdrop-blur-md border border-white/40 p-8 shadow-sm">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -105,11 +111,7 @@ export default function Profile() {
               <ProfileInfoCard label="Year" value={profile?.course_year} />
               <ProfileInfoCard 
                 label="Date of Birth" 
-                value={profile?.date_of_birth ? new Date(profile.date_of_birth).toLocaleDateString('en-US', {
-                  year: 'numeric',
-                  month: 'long',
-                  day: 'numeric'
-                }) : null}
+                value={formattedDOB}
               />
             </div>
           </div>

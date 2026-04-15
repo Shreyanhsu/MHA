@@ -27,7 +27,7 @@ def get_my_profile(user: dict = Depends(require_auth)):
     res = (
         admin
         .table("profiles")
-        .select("*")
+        .select("id, full_name, date_of_birth, college_name, course_name, course_year, created_at")
         .eq("id", user["id"])
         .single()
         .execute()

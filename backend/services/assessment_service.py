@@ -3,6 +3,9 @@ from datetime import datetime
 from typing import List, Dict, Any, Optional
 from services.emotion_service import EmotionService
 import json
+import logging
+
+logger = logging.getLogger(__name__)
 
 
 class AssessmentService:
@@ -91,9 +94,9 @@ class AssessmentService:
                 assessment_id=assessment_id,
                 user_id=user_id
             )
-            print(f"[AssessmentService] Emotion session created for assessment {assessment_id}")
+            logger.info(f"Emotion session created for assessment {assessment_id}")
         except Exception as e:
-            print(f"[AssessmentService] Emotion session creation failed: {str(e)}")
+            logger.warning(f"Emotion session creation failed: {str(e)}")
 
         return {
             "assessment_id": assessment_id,
@@ -111,18 +114,15 @@ class AssessmentService:
     ):
         admin = get_supabase_admin()
 
-        print("\n================ SUBMIT DEBUG START ================")
-        print("User ID:", user_id)
-        print("Assessment ID:", assessment_id)
-        print("Raw Answers Payload:")
-        print(json.dumps(answers, indent=2))
+        logger.info(f"Submitting assessment {assessment_id} for user {user_id}")
+        logger.debug(f"Answers payload: {json.dumps(answers)}")
 
         # -------------------------------------------------
         # LOAD QUESTIONS (ONLY THOSE ANSWERED)
         # -------------------------------------------------
         question_ids = [a["question_id"] for a in answers]
 
-        print("[DEBUG] Question IDs received:", question_ids)
+        logger.debug(f"Question IDs received: {question_ids}")
 
         questions_res = (
             admin
@@ -133,7 +133,7 @@ class AssessmentService:
         )
 
         questions = {q["id"]: q for q in (questions_res.data or [])}
-        print("[DEBUG] Questions found in DB:", list(questions.keys()))
+        logger.debug(f"Questions found in DB: {list(questions.keys())}")
 
         # -------------------------------------------------
         # LOAD OPTIONS FOR LIKERT ANSWERS
@@ -144,7 +144,7 @@ class AssessmentService:
             if a.get("selected_option_id") is not None
         ]
 
-        print("[DEBUG] Option IDs received:", option_ids)
+        logger.debug(f"Option IDs received: {option_ids}")
 
         options = {}
         if option_ids:
@@ -157,7 +157,7 @@ class AssessmentService:
             )
             options = {o["id"]: o for o in (options_res.data or [])}
 
-        print("[DEBUG] Options found in DB:", list(options.keys()))
+        logger.debug(f"Options found in DB: {list(options.keys())}")
 
         mcq_rows = []
         text_rows = []
@@ -169,7 +169,7 @@ class AssessmentService:
         # PROCESS ANSWERS
         # -------------------------------------------------
         for idx, ans in enumerate(answers):
-            print(f"\n[PROCESSING ANSWER {idx}]", ans)
+            logger.debug(f"Processing answer {idx}: {ans}")
 
             question_id = ans.get("question_id")
 
@@ -179,12 +179,12 @@ class AssessmentService:
             q = questions[question_id]
             q_type = q["question_type"]
 
-            print(f"[DEBUG] Question {question_id} type:", q_type)
+            logger.debug(f"Question {question_id} type: {q_type}")
 
             # ---------- LIKERT ----------
             if q_type == "likert":
                 option_id = ans.get("selected_option_id")
-                print("[DEBUG] Selected option_id:", option_id)
+                logger.debug(f"Selected option_id: {option_id}")
 
                 if option_id is None or option_id not in options:
                     raise ValueError(
@@ -200,11 +200,7 @@ class AssessmentService:
                     else raw_score
                 )
 
-                print(
-                    "[DEBUG] Raw score:", raw_score,
-                    "Max score:", max_score,
-                    "Final score:", final_score
-                )
+                logger.debug(f"Raw score: {raw_score}, Max score: {max_score}, Final score: {final_score}")
 
                 total_score += final_score
                 max_possible_score += max_score
@@ -220,7 +216,7 @@ class AssessmentService:
             # ---------- OPEN TEXT ----------
             elif q_type == "open_text":
                 text = (ans.get("answer_text") or "").strip()
-                print("[DEBUG] Open text value:", repr(text))
+                logger.debug(f"Open text value: {repr(text)}")
 
                 if not text:
                     raise ValueError(
@@ -236,8 +232,7 @@ class AssessmentService:
             else:
                 raise ValueError(f"Unsupported question_type={q_type}")
 
-        print("\n[DEBUG] MCQ rows to insert:", mcq_rows)
-        print("[DEBUG] TEXT rows to insert:", text_rows)
+        logger.debug(f"MCQ rows to insert: {len(mcq_rows)}, TEXT rows: {len(text_rows)}")
 
         # -------------------------------------------------
         # 🔥 IDEMPOTENT FIX — CLEAR PREVIOUS ANSWERS
@@ -253,10 +248,10 @@ class AssessmentService:
                 .eq("assessment_id", assessment_id) \
                 .execute()
 
-            print("[DEBUG] Previous answers cleared successfully")
+            logger.debug("Previous answers cleared successfully")
 
         except Exception as db_err:
-            print("[DB ERROR] Failed clearing previous answers:", db_err)
+            logger.error(f"Failed clearing previous answers: {db_err}")
             raise
 
         # -------------------------------------------------
@@ -269,10 +264,10 @@ class AssessmentService:
             if text_rows:
                 admin.table("assessment_text_answers").insert(text_rows).execute()
 
-            print("[DEBUG] Answers inserted successfully")
+            logger.debug("Answers inserted successfully")
 
         except Exception as db_err:
-            print("[DB ERROR] Failed inserting answers:", db_err)
+            logger.error(f"Failed inserting answers: {db_err}")
             raise
 
         # -------------------------------------------------
@@ -310,9 +305,9 @@ class AssessmentService:
                 emotion_summary = EmotionService.aggregate_cv_emotions(
                     session["id"]
                 )
-                print("[AssessmentService] Emotion summary:", emotion_summary)
+                logger.info(f"Emotion summary generated: {emotion_summary}")
         except Exception as e:
-            print(f"[AssessmentService] Emotion aggregation failed: {str(e)}")
+            logger.warning(f"Emotion aggregation failed: {str(e)}")
 
         # -------------------------------------------------
         # UPDATE ASSESSMENT
@@ -324,7 +319,7 @@ class AssessmentService:
             "pressure_level": pressure_level,
         }).eq("id", assessment_id).eq("user_id", user_id).execute()
 
-        print("================ SUBMIT DEBUG END =================\n")
+        logger.info(f"Assessment {assessment_id} submitted successfully")
 
         return {
             "assessment_id": assessment_id,
@@ -430,7 +425,7 @@ class AssessmentService:
             if session and session.get("ended_at"):
                 emotion_summary = EmotionService.aggregate_cv_emotions(session["id"])
         except Exception as e:
-            print(f"[AssessmentService] Could not fetch emotion summary: {str(e)}")
+            logger.warning(f"Could not fetch emotion summary: {str(e)}")
 
         # 5️⃣ Build response
         mcq_answers = []

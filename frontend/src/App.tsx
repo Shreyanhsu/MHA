@@ -13,6 +13,7 @@ import ResetPassword from "@/pages/auth/ResetPassword";
 
 /* App Flow Pages */
 import Questionnaire from "@/pages/Questionnaire";
+import ProcessingResult from "@/pages/ProcessingResult";
 import Results from "@/pages/Results";
 import Homepage from "@/pages/Homepage";
 import Profile from "@/pages/Profile";
@@ -53,6 +54,7 @@ function App() {
             <Route path="/reset-password" element={<ResetPassword />} />
 
             {/* App Flow Pages */}
+            <Route path="/processing-result" element={<ProcessingResult />} />
             <Route path="/questionnaire" element={<Questionnaire />} />
             <Route path="/results" element={<Results />} />
             <Route path="/results/:assessmentId" element={<Results />} />

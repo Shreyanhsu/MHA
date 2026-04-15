@@ -1,7 +1,9 @@
 from datetime import datetime
 from typing import Dict, List, Optional
 from database.supabase_client import get_supabase_admin
+import logging
 
+logger = logging.getLogger(__name__)
 
 class EmotionService:
     # -------------------------------------------------
@@ -80,9 +82,9 @@ class EmotionService:
             })
 
         if rows:
-            print(f"[EmotionService] Inserting {len(rows)} snapshots into session {session_id}")
+            logger.info(f"Inserting {len(rows)} snapshots into session {session_id}")
             admin.table("emotion_snapshots").insert(rows).execute()
-            print(f"[EmotionService] ✅ Successfully inserted {len(rows)} snapshots")
+            logger.debug(f"Successfully inserted {len(rows)} snapshots")
 
     # -------------------------------------------------
     # AGGREGATE CV EMOTIONS

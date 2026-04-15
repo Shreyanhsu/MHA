@@ -61,12 +61,12 @@ export default function Questionnaire() {
   useEffect(() => {
     if (result) {
       stopWebcamEmotionSource();
-      console.log("Submission response:", result);
-      console.log("Navigating to ID:", result.assessment_id);
       if (result.assessment_id) {
-        navigate(`/results/${result.assessment_id}`);
-      } else {
-        console.error("Missing assessment_id in submit response", result);
+        // Navigate to processing page immediately for better UX
+        navigate("/processing-result", {
+          state: { assessmentId: result.assessment_id },
+          replace: true
+        });
       }
     }
   }, [result, navigate]);
