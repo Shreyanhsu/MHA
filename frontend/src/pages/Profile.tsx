@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Container } from "@/components/Common/Container";
+import { Loader } from "@/components/Common/Loader";
 import { useAuth } from "@/context/AuthContext";
 import { getAssessmentHistory } from "@/services/assessment.service";
 import { getProfile } from "@/services/profile.service";
@@ -62,11 +63,7 @@ export default function Profile() {
   }, [user]);
 
   if (initializing) {
-    return (
-      <Container className="pt-16 pb-32 max-w-3xl">
-        <p className="text-center text-gray-600">Loading...</p>
-      </Container>
-    );
+    return <Loader text="Loading profile..." />;
   }
 
   if (!user) {

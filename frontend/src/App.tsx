@@ -1,4 +1,6 @@
 import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { useAuth } from "@/context/AuthContext";
+import { Loader } from "@/components/Common/Loader";
 
 /* Navigation */
 import Navbar from "@/components/Navigation/Navbar";
@@ -15,8 +17,15 @@ import Results from "@/pages/Results";
 import Homepage from "@/pages/Homepage";
 import Profile from "@/pages/Profile";
 import NotFound from "@/pages/NotFound";
+import ErrorPage from "@/pages/ErrorPage";
 
 function App() {
+  const { initializing } = useAuth();
+
+  if (initializing) {
+    return <Loader fullScreen text="Loading..." />;
+  }
+
   return (
     <BrowserRouter>
       {/* ================= GLOBAL BACKGROUND SYSTEM ================= */}
@@ -50,7 +59,8 @@ function App() {
             <Route path="/profile" element={<Profile />} />
             <Route path="/" element={<Homepage />} />
 
-            {/* Fallback */}
+            {/* Error / Fallback */}
+            <Route path="/error" element={<ErrorPage />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </main>
