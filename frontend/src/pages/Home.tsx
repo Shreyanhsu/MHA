@@ -10,7 +10,7 @@ export default function Home() {
   if (loading) return null;
 
   // 🔐 If logged in → redirect
-  if (user) return <Navigate to="/dashboard" replace />;
+  if (user) return <Navigate to="/" replace />;
 
   return (
     /* We remove the bg-[#F5F5F7] here because it's in App.tsx. 

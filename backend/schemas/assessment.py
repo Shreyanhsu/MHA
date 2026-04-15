@@ -36,21 +36,36 @@ class StartAssessmentResponse(BaseModel):
 # SUBMIT ANSWERS (LIKERT + OPEN TEXT)
 # -------------------------------------------------
 class AnswerPayload(BaseModel):
+    """
+    Exactly ONE of the following must be provided:
+    - selected_option_id (for likert questions)
+    - answer_text (for open_text questions)
+    """
+
     question_id: int
     selected_option_id: Optional[int] = None
     answer_text: Optional[str] = None
 
     @model_validator(mode="after")
     def validate_answer(self):
-        if self.selected_option_id is None and self.answer_text is None:
+        selected = self.selected_option_id
+        text = self.answer_text
+
+        # ❌ Neither provided
+        if selected is None and (text is None or not text.strip()):
             raise ValueError(
-                "Either selected_option_id or answer_text must be provided"
+                "Either selected_option_id or non-empty answer_text must be provided"
             )
 
-        if self.selected_option_id is not None and self.answer_text is not None:
+        # ❌ Both provided
+        if selected is not None and text is not None:
             raise ValueError(
                 "Provide only one of selected_option_id or answer_text"
             )
+
+        # Normalize text (important for backend validation)
+        if text is not None:
+            self.answer_text = text.strip()
 
         return self
 
@@ -68,3 +83,4 @@ class SubmitAssessmentResponse(BaseModel):
     normalized_score: Optional[float]
     pressure_level: Optional[str]
     completed_at: datetime
+    emotion_summary: Optional[dict] = None

@@ -1,101 +1,180 @@
-import { useState } from "react";
+import { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 
-import { MENTAL_HEALTH_QUESTIONS } from "@/data/questions";
 import { Container } from "@/components/Common/Container";
 import { Button } from "@/components/Common/Button";
 import { ProgressBar } from "@/components/Questionnaire/ProgressBar";
 import { QuestionCard } from "@/components/Questionnaire/QuestionCard";
 
-type AnswerMap = Record<number, number>;
+import { useAssessment } from "@/hooks/useAssessment";
+import {
+  startWebcamEmotionSource,
+  stopWebcamEmotionSource,
+} from "@/emotion/webcamEmotionSource";
 
-function Questionnaire() {
+export default function Questionnaire() {
   const navigate = useNavigate();
 
-  // current question index
-  const [currentIndex, setCurrentIndex] = useState(0);
+  const {
+    questions,
+    currentQuestion,
+    currentIndex,
+    answers,
+    isLoading,
+    isSubmitting,
+    isLastQuestion,
+    start,
+    selectOption,
+    setTextAnswer,
+    next,
+    previous,
+    submit,
+    result,
+    error,
+    assessmentId,
+  } = useAssessment();
 
-  // store answers: { questionId: optionIndex }
-  const [answers, setAnswers] = useState<AnswerMap>({});
+  /* ---------------- START ASSESSMENT ---------------- */
+  useEffect(() => {
+    start().catch(() => {
+      alert("Unable to start assessment.");
+      navigate("/");
+    });
+  }, [start, navigate]);
 
-  const currentQuestion = MENTAL_HEALTH_QUESTIONS[currentIndex];
-  const totalQuestions = MENTAL_HEALTH_QUESTIONS.length;
+  /* ---------------- START WEBCAM + EMOTION ---------------- */
+  useEffect(() => {
+    if (!assessmentId) return;
 
-  const handleOptionSelect = (optionIndex: number) => {
-    setAnswers((prev) => ({
-      ...prev,
-      [currentQuestion.id]: optionIndex,
-    }));
-  };
+    startWebcamEmotionSource().catch(
+      (err) => {
+        console.error("Webcam / Emotion init failed:", err);
+      }
+    );
 
-  const handleNext = () => {
-    if (currentIndex < totalQuestions - 1) {
-      setCurrentIndex((prev) => prev + 1);
-    } else {
-      // last question → go to results
-      navigate("/results", { state: { answers } });
+    return () => {
+      stopWebcamEmotionSource();
+    };
+  }, [assessmentId]);
+
+  /* ---------------- REDIRECT ON SUBMIT ---------------- */
+  useEffect(() => {
+    if (result) {
+      stopWebcamEmotionSource();
+      if (result.assessment_id) {
+        // Navigate to processing page immediately for better UX
+        navigate("/processing-result", {
+          state: { assessmentId: result.assessment_id },
+          replace: true
+        });
+      }
     }
-  };
+  }, [result, navigate]);
 
-  const handlePrevious = () => {
-    if (currentIndex > 0) {
-      setCurrentIndex((prev) => prev - 1);
-    }
-  };
+  const currentAnswer = currentQuestion
+    ? answers[currentQuestion.id]
+    : undefined;
 
-  const selectedAnswer = answers[currentQuestion.id];
+  const hasOptions =
+    (currentQuestion?.options?.length ?? 0) > 0;
+
+  const isAnswered =
+    typeof currentAnswer === "number" ||
+    (typeof currentAnswer === "string" &&
+      currentAnswer.trim().length > 0);
+
+  const errorMessage = error instanceof Error ? error.message : 'Something went wrong.';
 
   return (
     <Container className="py-12 max-w-3xl">
-      <ProgressBar
-        current={currentIndex + 1}
-        total={totalQuestions}
-      />
+      {isLoading && <p className="text-center">Loading…</p>}
 
-      <QuestionCard
-        questionNumber={currentIndex + 1}
-        totalQuestions={totalQuestions}
-        question={currentQuestion.text}
-        description={currentQuestion.description}
-      >
-        <div className="space-y-3 mt-6">
-          {currentQuestion.options.map((option, index) => (
-            <button
-              key={index}
-              onClick={() => handleOptionSelect(index)}
-              className={`w-full text-left p-4 border rounded-lg transition
-                ${
-                  selectedAnswer === index
-                    ? "border-teal-600 bg-teal-50"
-                    : "border-gray-300 hover:border-teal-400"
-                }`}
+      {!isLoading && error ? (
+        <p className="text-red-600 text-center">
+          {errorMessage}
+        </p>
+      ) : null}
+
+      {!isLoading && !error && currentQuestion && (
+        <>
+          <ProgressBar
+            current={currentIndex + 1}
+            total={questions.length}
+          />
+
+          <QuestionCard
+            questionNumber={currentIndex + 1}
+            totalQuestions={questions.length}
+            question={currentQuestion.question_text}
+            description={currentQuestion.description}
+          >
+            {hasOptions ? (
+              <div className="space-y-3 mt-6">
+                {currentQuestion.options.map((option) => (
+                  <label
+                    key={option.id}
+                    className={`flex items-center gap-3 p-4 border rounded-lg cursor-pointer ${
+                      currentAnswer === option.id
+                        ? "border-teal-600 bg-teal-50"
+                        : "border-gray-300"
+                    }`}
+                  >
+                    <input
+                      type="radio"
+                      checked={currentAnswer === option.id}
+                      onChange={() =>
+                        selectOption(
+                          currentQuestion.id,
+                          option.id
+                        )
+                      }
+                    />
+                    <span>{option.text}</span>
+                  </label>
+                ))}
+              </div>
+            ) : (
+              <textarea
+                className="w-full mt-6 p-4 border rounded-lg"
+                rows={6}
+                value={(currentAnswer as string) || ""}
+                onChange={(e) =>
+                  setTextAnswer(
+                    currentQuestion.id,
+                    e.target.value
+                  )
+                }
+              />
+            )}
+          </QuestionCard>
+
+          <div className="flex justify-between mt-8">
+            <Button
+              variant="secondary"
+              onClick={previous}
+              disabled={currentIndex === 0}
             >
-              {option}
-            </button>
-          ))}
-        </div>
-      </QuestionCard>
+              Previous
+            </Button>
 
-      <div className="flex justify-between mt-8">
-        <Button
-          variant="secondary"
-          onClick={handlePrevious}
-          disabled={currentIndex === 0}
-        >
-          Previous
-        </Button>
-
-        <Button
-          onClick={handleNext}
-          disabled={selectedAnswer === undefined}
-        >
-          {currentIndex === totalQuestions - 1
-            ? "Submit"
-            : "Next"}
-        </Button>
-      </div>
+            {isLastQuestion ? (
+              <Button
+                onClick={submit}
+                disabled={!isAnswered || isSubmitting}
+              >
+                Submit
+              </Button>
+            ) : (
+              <Button
+                onClick={next}
+                disabled={!isAnswered}
+              >
+                Next
+              </Button>
+            )}
+          </div>
+        </>
+      )}
     </Container>
   );
 }
-
-export default Questionnaire;

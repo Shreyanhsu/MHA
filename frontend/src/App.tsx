@@ -1,4 +1,6 @@
 import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { useAuth } from "@/context/AuthContext";
+import { Loader } from "@/components/Common/Loader";
 
 /* Navigation */
 import Navbar from "@/components/Navigation/Navbar";
@@ -11,11 +13,20 @@ import ResetPassword from "@/pages/auth/ResetPassword";
 
 /* App Flow Pages */
 import Questionnaire from "@/pages/Questionnaire";
+import ProcessingResult from "@/pages/ProcessingResult";
 import Results from "@/pages/Results";
-import Dashboard from "@/pages/Dashboard";
+import Homepage from "@/pages/Homepage";
+import Profile from "@/pages/Profile";
 import NotFound from "@/pages/NotFound";
+import ErrorPage from "@/pages/ErrorPage";
 
 function App() {
+  const { initializing } = useAuth();
+
+  if (initializing) {
+    return <Loader fullScreen text="Loading..." />;
+  }
+
   return (
     <BrowserRouter>
       {/* ================= GLOBAL BACKGROUND SYSTEM ================= */}
@@ -36,18 +47,22 @@ function App() {
         {/* Route content lives above background but below navbar */}
         <main className="relative z-10">
           <Routes>
-            {/* Public Pages */}
-            <Route path="/" element={<Home />} />
+            {/* Public Pages (unauthenticated landing) */}
+            <Route path="/landing" element={<Home />} />
             <Route path="/login" element={<Login />} />
             <Route path="/signup" element={<Signup />} />
             <Route path="/reset-password" element={<ResetPassword />} />
 
             {/* App Flow Pages */}
+            <Route path="/processing-result" element={<ProcessingResult />} />
             <Route path="/questionnaire" element={<Questionnaire />} />
             <Route path="/results" element={<Results />} />
-            <Route path="/dashboard" element={<Dashboard />} />
+            <Route path="/results/:assessmentId" element={<Results />} />
+            <Route path="/profile" element={<Profile />} />
+            <Route path="/" element={<Homepage />} />
 
-            {/* Fallback */}
+            {/* Error / Fallback */}
+            <Route path="/error" element={<ErrorPage />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </main>

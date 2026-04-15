@@ -1,0 +1,83 @@
+Frontend Project Structure of: C:\Users\Shreyanshu\MHA\frontend
+
+├── .env
+├── .gitignore
+├── README.md
+├── eslint.config.js
+├── index.html
+├── package-lock.json
+├── package.json
+├── postcss.config.js
+├── structure.txt
+├── tailwind.config.js
+├── tsconfig.app.json
+├── tsconfig.json
+├── tsconfig.node.json
+├── vite.config.ts
+├── public
+│   └── vite.svg
+└── src
+    ├── App.css
+    ├── App.tsx
+    ├── index.css
+    ├── main.tsx
+    ├── components
+    │   ├── index.ts
+    │   ├── Common
+    │   │   ├── Badge.tsx
+    │   │   ├── Button.tsx
+    │   │   ├── Card.tsx
+    │   │   └── Container.tsx
+    │   ├── Hero
+    │   │   └── HeroSection.tsx
+    │   ├── Navigation
+    │   │   └── Navbar.tsx
+    │   ├── Questionnaire
+    │   │   ├── ProgressBar.tsx
+    │   │   └── QuestionCard.tsx
+    │   └── Results
+    │       └── ScoreGauge.tsx
+    ├── context
+    │   └── AuthContext.tsx
+    ├── data
+    │   ├── conditions.ts
+    │   ├── questions.ts
+    │   └── recommendations.ts
+    ├── hooks
+    │   ├── useAssessment.ts
+    │   ├── useLocalStorage.ts
+    │   └── useQuestionnaire.ts
+    ├── lib
+    │   ├── api.ts
+    │   ├── assessmentApi.ts
+    │   └── supabase.ts
+    ├── pages
+    │   ├── ConditionsLibrary.tsx
+    │   ├── Dashboard.tsx
+    │   ├── Home.tsx
+    │   ├── NotFound.tsx
+    │   ├── Questionnaire.tsx
+    │   ├── Results.tsx
+    │   └── auth
+    │       ├── Login.tsx
+    │       ├── ResetPassword.tsx
+    │       └── Signup.tsx
+    ├── routes
+    │   └── ProtectedRoute.tsx
+    ├── services
+    │   ├── assessment.service.ts
+    │   ├── auth.service.ts
+    │   ├── emotionAdapter.ts
+    │   ├── profile.service.ts
+    │   └── webcamEmotionSource.ts
+    ├── styles
+    │   ├── colors.ts
+    │   ├── spacing.ts
+    │   └── typography.ts
+    ├── types
+    │   ├── assessment.api.ts
+    │   ├── assessment.ts
+    │   └── index.ts
+    └── utils
+        ├── calculateScore.ts
+        └── classNames.ts

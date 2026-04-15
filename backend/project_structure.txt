@@ -1,0 +1,39 @@
+Project Structure of: C:\Users\Shreyanshu\MHA\backend
+
+├── .env
+├── __init__.py
+├── main.py
+├── requirements.txt
+├── core
+│   ├── __init__.py
+│   ├── auth_dependencies.py
+│   ├── config.py
+│   └── security.py
+├── database
+│   ├── __init__.py
+│   └── supabase_client.py
+├── repositories
+│   └── __init__.py
+├── routers
+│   ├── __init__.py
+│   ├── api.py
+│   ├── assessments.py
+│   ├── auth.py
+│   └── user.py
+├── schemas
+│   ├── __init__.py
+│   ├── assessment.py
+│   ├── auth.py
+│   └── profile.py
+├── services
+│   ├── __init__.py
+│   ├── assessment_service.py
+│   └── auth_service.py
+└── tests
+    ├── test_auth_login.py
+    ├── test_auth_me.py
+    ├── test_auth_protected_routes.py
+    ├── test_auth_reset_password.py
+    ├── test_auth_signup.py
+    ├── test_env.py
+    └── test_supabase_connection.py

@@ -1,8 +1,11 @@
-# backend/services/assessment_service.py
-
 from database.supabase_client import get_supabase_admin
 from datetime import datetime
-from typing import List, Dict, Any
+from typing import List, Dict, Any, Optional
+from services.emotion_service import EmotionService
+import json
+import logging
+
+logger = logging.getLogger(__name__)
 
 
 class AssessmentService:
@@ -83,14 +86,25 @@ class AssessmentService:
         )
 
         assessment = res.data[0]
+        assessment_id = assessment["id"]
+
+        # Start emotion session (BEST EFFORT)
+        try:
+            EmotionService.get_or_create_emotion_session(
+                assessment_id=assessment_id,
+                user_id=user_id
+            )
+            logger.info(f"Emotion session created for assessment {assessment_id}")
+        except Exception as e:
+            logger.warning(f"Emotion session creation failed: {str(e)}")
 
         return {
-            "assessment_id": assessment["id"],
+            "assessment_id": assessment_id,
             "started_at": assessment["started_at"],
         }
 
     # -------------------------------------------------
-    # SUBMIT ASSESSMENT (LIKERT + OPEN TEXT)
+    # SUBMIT ASSESSMENT (IDEMPOTENT + DEBUGGED)
     # -------------------------------------------------
     @staticmethod
     def submit_assessment(
@@ -100,20 +114,29 @@ class AssessmentService:
     ):
         admin = get_supabase_admin()
 
+        logger.info(f"Submitting assessment {assessment_id} for user {user_id}")
+        logger.debug(f"Answers payload: {json.dumps(answers)}")
+
         # -------------------------------------------------
-        # LOAD QUESTIONS METADATA
+        # LOAD QUESTIONS (ONLY THOSE ANSWERED)
         # -------------------------------------------------
+        question_ids = [a["question_id"] for a in answers]
+
+        logger.debug(f"Question IDs received: {question_ids}")
+
         questions_res = (
             admin
             .table("questions")
             .select("id, question_type, max_score, is_reverse_scored")
+            .in_("id", question_ids)
             .execute()
         )
 
         questions = {q["id"]: q for q in (questions_res.data or [])}
+        logger.debug(f"Questions found in DB: {list(questions.keys())}")
 
         # -------------------------------------------------
-        # LOAD OPTIONS ONLY FOR LIKERT ANSWERS
+        # LOAD OPTIONS FOR LIKERT ANSWERS
         # -------------------------------------------------
         option_ids = [
             a["selected_option_id"]
@@ -121,16 +144,20 @@ class AssessmentService:
             if a.get("selected_option_id") is not None
         ]
 
+        logger.debug(f"Option IDs received: {option_ids}")
+
         options = {}
         if option_ids:
             options_res = (
                 admin
                 .table("question_options")
-                .select("id, option_value, question_id")
+                .select("id, option_value")
                 .in_("id", option_ids)
                 .execute()
             )
             options = {o["id"]: o for o in (options_res.data or [])}
+
+        logger.debug(f"Options found in DB: {list(options.keys())}")
 
         mcq_rows = []
         text_rows = []
@@ -141,7 +168,9 @@ class AssessmentService:
         # -------------------------------------------------
         # PROCESS ANSWERS
         # -------------------------------------------------
-        for ans in answers:
+        for idx, ans in enumerate(answers):
+            logger.debug(f"Processing answer {idx}: {ans}")
+
             question_id = ans.get("question_id")
 
             if question_id not in questions:
@@ -150,18 +179,14 @@ class AssessmentService:
             q = questions[question_id]
             q_type = q["question_type"]
 
-            # -------------------------
-            # LIKERT QUESTION
-            # -------------------------
+            logger.debug(f"Question {question_id} type: {q_type}")
+
+            # ---------- LIKERT ----------
             if q_type == "likert":
                 option_id = ans.get("selected_option_id")
+                logger.debug(f"Selected option_id: {option_id}")
 
-                if option_id is None:
-                    raise ValueError(
-                        f"Missing selected_option_id for likert question {question_id}"
-                    )
-
-                if option_id not in options:
+                if option_id is None or option_id not in options:
                     raise ValueError(
                         f"Invalid selected_option_id={option_id} for question {question_id}"
                     )
@@ -169,15 +194,13 @@ class AssessmentService:
                 raw_score = options[option_id]["option_value"]
                 max_score = q["max_score"]
 
-                if max_score is None:
-                    raise ValueError(
-                        f"Likert question {question_id} missing max_score"
-                    )
+                final_score = (
+                    (max_score + 1) - raw_score
+                    if q["is_reverse_scored"]
+                    else raw_score
+                )
 
-                if q["is_reverse_scored"]:
-                    final_score = (max_score + 1) - raw_score
-                else:
-                    final_score = raw_score
+                logger.debug(f"Raw score: {raw_score}, Max score: {max_score}, Final score: {final_score}")
 
                 total_score += final_score
                 max_possible_score += max_score
@@ -190,40 +213,68 @@ class AssessmentService:
                     "final_score": final_score,
                 })
 
-            # -------------------------
-            # OPEN TEXT QUESTION
-            # -------------------------
+            # ---------- OPEN TEXT ----------
             elif q_type == "open_text":
-                text = ans.get("answer_text")
+                text = (ans.get("answer_text") or "").strip()
+                logger.debug(f"Open text value: {repr(text)}")
 
-                if not text or not text.strip():
+                if not text:
                     raise ValueError(
-                        f"Missing answer_text for open_text question {question_id}"
+                        f"Missing answer_text for question {question_id}"
                     )
 
                 text_rows.append({
                     "assessment_id": assessment_id,
                     "question_id": question_id,
-                    "answer_text": text.strip(),
+                    "answer_text": text,
                 })
 
             else:
                 raise ValueError(f"Unsupported question_type={q_type}")
 
+        logger.debug(f"MCQ rows to insert: {len(mcq_rows)}, TEXT rows: {len(text_rows)}")
+
+        # -------------------------------------------------
+        # 🔥 IDEMPOTENT FIX — CLEAR PREVIOUS ANSWERS
+        # -------------------------------------------------
+        try:
+            admin.table("assessment_answers") \
+                .delete() \
+                .eq("assessment_id", assessment_id) \
+                .execute()
+
+            admin.table("assessment_text_answers") \
+                .delete() \
+                .eq("assessment_id", assessment_id) \
+                .execute()
+
+            logger.debug("Previous answers cleared successfully")
+
+        except Exception as db_err:
+            logger.error(f"Failed clearing previous answers: {db_err}")
+            raise
+
         # -------------------------------------------------
         # INSERT ANSWERS
         # -------------------------------------------------
-        if mcq_rows:
-            admin.table("assessment_answers").insert(mcq_rows).execute()
+        try:
+            if mcq_rows:
+                admin.table("assessment_answers").insert(mcq_rows).execute()
 
-        if text_rows:
-            admin.table("assessment_text_answers").insert(text_rows).execute()
+            if text_rows:
+                admin.table("assessment_text_answers").insert(text_rows).execute()
+
+            logger.debug("Answers inserted successfully")
+
+        except Exception as db_err:
+            logger.error(f"Failed inserting answers: {db_err}")
+            raise
 
         # -------------------------------------------------
         # FINAL SCORING
         # -------------------------------------------------
-        normalized_score = None
-        pressure_level = None
+        normalized_score: Optional[float] = None
+        pressure_level: Optional[str] = None
 
         if max_possible_score > 0:
             normalized_score = round(
@@ -239,6 +290,28 @@ class AssessmentService:
 
         completed_at = datetime.utcnow().isoformat()
 
+        # -------------------------------------------------
+        # END EMOTION SESSION + AGGREGATE (BEST EFFORT)
+        # -------------------------------------------------
+        emotion_summary = None
+        try:
+            # Get active emotion session for this assessment
+            session = EmotionService.get_or_create_emotion_session(
+                assessment_id=assessment_id,
+                user_id=user_id
+            )
+            if session:
+                EmotionService.end_emotion_session(session["id"])
+                emotion_summary = EmotionService.aggregate_cv_emotions(
+                    session["id"]
+                )
+                logger.info(f"Emotion summary generated: {emotion_summary}")
+        except Exception as e:
+            logger.warning(f"Emotion aggregation failed: {str(e)}")
+
+        # -------------------------------------------------
+        # UPDATE ASSESSMENT
+        # -------------------------------------------------
         admin.table("assessments").update({
             "completed_at": completed_at,
             "total_score": total_score,
@@ -246,10 +319,161 @@ class AssessmentService:
             "pressure_level": pressure_level,
         }).eq("id", assessment_id).eq("user_id", user_id).execute()
 
+        logger.info(f"Assessment {assessment_id} submitted successfully")
+
         return {
             "assessment_id": assessment_id,
             "total_score": total_score,
             "normalized_score": normalized_score,
             "pressure_level": pressure_level,
             "completed_at": completed_at,
+            "emotion_summary": emotion_summary,
         }
+
+    # -------------------------------------------------
+    # GET ACTIVE ASSESSMENT
+    # -------------------------------------------------
+    @staticmethod
+    def get_active_assessment(user_id: str) -> dict | None:
+        admin = get_supabase_admin()
+
+        res = (
+            admin
+            .table("assessments")
+            .select("id, started_at")
+            .eq("user_id", user_id)
+            .is_("completed_at", None)
+            .order("started_at", desc=True)
+            .limit(1)
+            .execute()
+        )
+
+        if not res.data:
+            return None
+
+        assessment = res.data[0]
+
+        return {
+            "assessment_id": assessment["id"],
+            "status": "IN_PROGRESS",
+            "started_at": assessment["started_at"],
+            "expires_at": None,
+        }
+
+    # -------------------------------------------------
+    # GET ASSESSMENT RESULTS
+    # -------------------------------------------------
+    @staticmethod
+    def get_assessment_results(user_id: str, assessment_id: str):
+        admin = get_supabase_admin()
+
+        # 1️⃣ Fetch assessment
+        assessment_res = (
+            admin
+            .table("assessments")
+            .select("*")
+            .eq("id", assessment_id)
+            .eq("user_id", user_id)
+            .single()
+            .execute()
+        )
+
+        if not assessment_res.data:
+            raise Exception("Assessment not found")
+
+        assessment = assessment_res.data
+
+        if not assessment.get("completed_at"):
+            raise Exception("Assessment not completed yet")
+
+        # 2️⃣ Fetch MCQ answers with questions and options
+        mcq_res = (
+            admin
+            .table("assessment_answers")
+            .select("""
+                question_id,
+                selected_option_id,
+                raw_score,
+                final_score,
+                questions!inner(question_text, category, question_type),
+                question_options!inner(option_text, option_value)
+            """)
+            .eq("assessment_id", assessment_id)
+            .execute()
+        )
+
+        # 3️⃣ Fetch text answers with questions
+        text_res = (
+            admin
+            .table("assessment_text_answers")
+            .select("""
+                question_id,
+                answer_text,
+                questions!inner(question_text, category, question_type)
+            """)
+            .eq("assessment_id", assessment_id)
+            .execute()
+        )
+
+        # 4️⃣ Fetch emotion summary
+        emotion_summary = None
+        try:
+            session = EmotionService.get_or_create_emotion_session(
+                assessment_id=assessment_id,
+                user_id=user_id
+            )
+            if session and session.get("ended_at"):
+                emotion_summary = EmotionService.aggregate_cv_emotions(session["id"])
+        except Exception as e:
+            logger.warning(f"Could not fetch emotion summary: {str(e)}")
+
+        # 5️⃣ Build response
+        mcq_answers = []
+        for ans in (mcq_res.data or []):
+            mcq_answers.append({
+                "question_id": ans["question_id"],
+                "question_text": ans["questions"]["question_text"],
+                "category": ans["questions"]["category"],
+                "selected_option": ans["question_options"]["option_text"],
+                "raw_score": ans["raw_score"],
+                "final_score": ans["final_score"],
+            })
+
+        text_answers = []
+        for ans in (text_res.data or []):
+            text_answers.append({
+                "question_id": ans["question_id"],
+                "question_text": ans["questions"]["question_text"],
+                "category": ans["questions"]["category"],
+                "answer_text": ans["answer_text"],
+            })
+
+        return {
+            "assessment_id": assessment["id"],
+            "completed_at": assessment["completed_at"],
+            "total_score": assessment["total_score"],
+            "normalized_score": assessment["normalized_score"],
+            "pressure_level": assessment["pressure_level"],
+            "mcq_answers": mcq_answers,
+            "text_answers": text_answers,
+            "emotion_summary": emotion_summary,
+        }
+
+    # -------------------------------------------------
+    # GET ASSESSMENT HISTORY
+    # -------------------------------------------------
+    @staticmethod
+    def get_assessment_history(user_id: str):
+        admin = get_supabase_admin()
+
+        res = (
+            admin
+            .table("assessments")
+            .select("id, started_at, completed_at, normalized_score, pressure_level")
+            .eq("user_id", user_id)
+            .not_.is_("completed_at", None)
+            .order("completed_at", desc=True)
+            .execute()
+        )
+
+        return res.data or []

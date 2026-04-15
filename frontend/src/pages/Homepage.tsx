@@ -1,9 +1,21 @@
 import { useNavigate } from "react-router-dom";
 import { Container } from "@/components/Common/Container";
 import { Button } from "@/components/Common/Button";
+import { useAssessment } from "@/hooks/useAssessment";
 
-export default function Dashboard() {
+export default function Homepage() {
   const navigate = useNavigate();
+  const { start, isLoading } = useAssessment();
+
+  const handleStartAssessment = async () => {
+    try {
+      await start();              // ✅ backend session + questions
+      navigate("/questionnaire"); // ✅ safe navigation
+    } catch (error) {
+      // Let global error handling deal with this (401, network, etc.)
+      console.error("Failed to start assessment", error);
+    }
+  };
 
   return (
     <Container className="pt-16 pb-32 max-w-5xl">
@@ -26,15 +38,16 @@ export default function Dashboard() {
         <ActionCard
           title="Take a new assessment"
           description="Assess current stress levels, emotional state, and academic pressure using a structured, research-driven questionnaire."
-          actionLabel="Start Assessment"
-          onClick={() => navigate("/questionnaire")}
+          actionLabel={isLoading ? "Starting..." : "Start Assessment"}
+          onClick={handleStartAssessment}
+          disabled={isLoading}
         />
 
         <ActionCard
-          title="Review previous insights"
-          description="Observe trends across past assessments to understand how mental health patterns evolve over time."
-          actionLabel="View Results"
-          onClick={() => navigate("/results")}
+          title="Assessment History"
+          description="View your past assessments and track changes in your mental health over time."
+          actionLabel="View History"
+          onClick={() => navigate("/profile")}
           muted
         />
       </div>
@@ -102,12 +115,14 @@ function ActionCard({
   actionLabel,
   onClick,
   muted = false,
+  disabled = false,
 }: {
   title: string;
   description: string;
   actionLabel: string;
   onClick: () => void;
   muted?: boolean;
+  disabled?: boolean;
 }) {
   return (
     <div
@@ -130,7 +145,11 @@ function ActionCard({
         {description}
       </p>
 
-      <Button className="mt-6" onClick={onClick}>
+      <Button
+        className="mt-6"
+        onClick={onClick}
+        disabled={disabled}
+      >
         {actionLabel}
       </Button>
     </div>
