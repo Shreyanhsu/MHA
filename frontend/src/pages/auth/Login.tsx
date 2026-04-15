@@ -26,23 +26,17 @@ export default function Login() {
     setError("");
 
     try {
-if (email === DEMO_EMAIL && password === DEMO_PASSWORD) {
-  await loginDemo();
-  navigate("/");
-  return;
-}
+      if (email === DEMO_EMAIL && password === DEMO_PASSWORD) {
+        await loginDemo();
+        navigate("/");
+        return;
+      }
 
-await login(email, password);
-navigate("/");
-
+      await login(email, password);
+      navigate("/");
     } catch (err: any) {
       setError(err.message || "Login failed");
     }
-  };
-
-  const fillDemoCredentials = () => {
-    setEmail(DEMO_EMAIL);
-    setPassword(DEMO_PASSWORD);
   };
 
   return (

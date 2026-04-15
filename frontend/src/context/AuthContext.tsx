@@ -29,7 +29,6 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
-  const [accessToken, setAccessToken] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [initializing, setInitializing] = useState(true);
 
@@ -37,7 +36,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const token = localStorage.getItem("access_token");
     if (token) {
       setAuthToken(token);
-      setAccessToken(token);
       getCurrentUser()
         .then((me) => setUser(me))
         .catch(() => {
@@ -56,7 +54,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     try {
       const data = await loginApi(email, password);
 
-      setAccessToken(data.access_token);
       setAuthToken(data.access_token);
       localStorage.setItem("access_token", data.access_token);
 
@@ -79,7 +76,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   /* ---------- LOGOUT ---------- */
   const logout = () => {
     setUser(null);
-    setAccessToken(null);
     setAuthToken(null);
     localStorage.removeItem("access_token");
   };

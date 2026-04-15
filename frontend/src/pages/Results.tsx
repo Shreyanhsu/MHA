@@ -56,11 +56,6 @@ interface AssessmentResult {
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
-const CHART_COLORS = [
-  "#0d9488", "#3b82f6", "#f59e0b", "#ef4444",
-  "#8b5cf6", "#ec4899", "#14b8a6", "#f97316",
-];
-
 const LIKERT_MAX = 5;
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
@@ -268,7 +263,6 @@ export default function Results() {
   // ─── Computed display values ──────────────────────────────────────────────
 
   const ps = pressureStyle(result.pressure_level);
-  const dominantEmotion = emotionData[0]?.name ?? null;
   const totalAnswered = (result.mcq_answers?.length ?? 0) + (result.text_answers?.length ?? 0);
 
   const scoreNote =

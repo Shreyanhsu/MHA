@@ -76,22 +76,24 @@ export default function Questionnaire() {
     : undefined;
 
   const hasOptions =
-    currentQuestion?.options?.length > 0;
+    (currentQuestion?.options?.length ?? 0) > 0;
 
   const isAnswered =
     typeof currentAnswer === "number" ||
     (typeof currentAnswer === "string" &&
       currentAnswer.trim().length > 0);
 
+  const errorMessage = error instanceof Error ? error.message : 'Something went wrong.';
+
   return (
     <Container className="py-12 max-w-3xl">
       {isLoading && <p className="text-center">Loading…</p>}
 
-      {!isLoading && error && (
+      {!isLoading && error ? (
         <p className="text-red-600 text-center">
-          Something went wrong.
+          {errorMessage}
         </p>
-      )}
+      ) : null}
 
       {!isLoading && !error && currentQuestion && (
         <>
