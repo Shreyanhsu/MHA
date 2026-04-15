@@ -8,6 +8,7 @@ from fastapi import FastAPI
 from routers.api import router as api_router
 from routers.assessments import router as assessments_router
 from routers.dashboard import router as dashboard_router
+from routers.admin import router as admin_router
 from middleware.performance import PerformanceMiddleware
 
 app = FastAPI(title="MHA Backend")
@@ -37,3 +38,4 @@ def health():
 app.include_router(api_router)
 app.include_router(assessments_router)
 app.include_router(dashboard_router)
+app.include_router(admin_router)
