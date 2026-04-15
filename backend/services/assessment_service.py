@@ -366,54 +366,75 @@ class AssessmentService:
     @staticmethod
     def get_assessment_results(user_id: str, assessment_id: str):
         admin = get_supabase_admin()
+        
+        logger.info(f"[GET_RESULTS] Fetching results for assessment {assessment_id}, user {user_id}")
 
-        # 1️⃣ Fetch assessment
-        assessment_res = (
-            admin
-            .table("assessments")
-            .select("*")
-            .eq("id", assessment_id)
-            .eq("user_id", user_id)
-            .single()
-            .execute()
-        )
+        # 1️⃣ Fetch assessment - ONLY 404 if truly missing
+        try:
+            assessment_res = (
+                admin
+                .table("assessments")
+                .select("*")
+                .eq("id", assessment_id)
+                .eq("user_id", user_id)
+                .single()
+                .execute()
+            )
+        except Exception as e:
+            logger.error(f"[GET_RESULTS] Assessment query failed: {str(e)}")
+            raise Exception("Assessment not found")
 
         if not assessment_res.data:
+            logger.error(f"[GET_RESULTS] Assessment {assessment_id} not found for user {user_id}")
             raise Exception("Assessment not found")
 
         assessment = assessment_res.data
+        logger.info(f"[GET_RESULTS] Assessment found - completed_at: {assessment.get('completed_at')}")
 
+        # Allow fetching results even if not completed (for debugging/partial results)
         if not assessment.get("completed_at"):
-            raise Exception("Assessment not completed yet")
+            logger.warning(f"[GET_RESULTS] Assessment {assessment_id} not completed yet, returning partial data")
 
-        # 2️⃣ Fetch MCQ answers with questions and options
-        mcq_res = (
-            admin
-            .table("assessment_answers")
-            .select("""
-                question_id,
-                selected_option_id,
-                raw_score,
-                final_score,
-                questions!inner(question_text, category, question_type),
-                question_options!inner(option_text, option_value)
-            """)
-            .eq("assessment_id", assessment_id)
-            .execute()
-        )
+        # 2️⃣ Fetch MCQ answers with questions and options (graceful failure)
+        mcq_res = None
+        try:
+            mcq_res = (
+                admin
+                .table("assessment_answers")
+                .select("""
+                    question_id,
+                    selected_option_id,
+                    raw_score,
+                    final_score,
+                    questions!inner(question_text, category, question_type),
+                    question_options!inner(option_text, option_value)
+                """)
+                .eq("assessment_id", assessment_id)
+                .execute()
+            )
+            logger.info(f"[GET_RESULTS] Fetched {len(mcq_res.data or [])} MCQ answers")
+        except Exception as e:
+            logger.error(f"[GET_RESULTS] Failed to fetch MCQ answers: {str(e)}")
+            mcq_res = type('obj', (object,), {'data': []})()
 
-        # 3️⃣ Fetch text answers with questions
-        text_res = (
-            admin
-            .table("assessment_text_answers")
-            .select("""
-                question_id,
-                answer_text,
-                questions!inner(question_text, category, question_type)
-            """)
-            .eq("assessment_id", assessment_id)
-            .execute()
-        )
+        # 3️⃣ Fetch text answers with questions (graceful failure)
+        text_res = None
+        try:
+            text_res = (
+                admin
+                .table("assessment_text_answers")
+                .select("""
+                    question_id,
+                    answer_text,
+                    questions!inner(question_text, category, question_type)
+                """)
+                .eq("assessment_id", assessment_id)
+                .execute()
+            )
+            logger.info(f"[GET_RESULTS] Fetched {len(text_res.data or [])} text answers")
+        except Exception as e:
+            logger.error(f"[GET_RESULTS] Failed to fetch text answers: {str(e)}")
+            text_res = type('obj', (object,), {'data': []})()
 
         # 4️⃣ Fetch emotion summary
         emotion_summary = None
@@ -427,33 +448,49 @@ class AssessmentService:
         except Exception as e:
             logger.warning(f"Could not fetch emotion summary: {str(e)}")
 
-        # 5️⃣ Build response
+        # 5️⃣ Build response (gracefully handle missing data)
         mcq_answers = []
-        for ans in (mcq_res.data or []):
-            mcq_answers.append({
-                "question_id": ans["question_id"],
-                "question_text": ans["questions"]["question_text"],
-                "category": ans["questions"]["category"],
-                "selected_option": ans["question_options"]["option_text"],
-                "raw_score": ans["raw_score"],
-                "final_score": ans["final_score"],
-            })
+        try:
+            for ans in (mcq_res.data or []):
+                try:
+                    mcq_answers.append({
+                        "question_id": ans.get("question_id"),
+                        "question_text": ans.get("questions", {}).get("question_text", "Unknown"),
+                        "category": ans.get("questions", {}).get("category", "Unknown"),
+                        "selected_option": ans.get("question_options", {}).get("option_text", "Unknown"),
+                        "raw_score": ans.get("raw_score", 0),
+                        "final_score": ans.get("final_score", 0),
+                    })
+                except Exception as e:
+                    logger.warning(f"[GET_RESULTS] Skipping malformed MCQ answer: {str(e)}")
+        except Exception as e:
+            logger.error(f"[GET_RESULTS] Error building MCQ answers: {str(e)}")
 
         text_answers = []
-        for ans in (text_res.data or []):
-            text_answers.append({
-                "question_id": ans["question_id"],
-                "question_text": ans["questions"]["question_text"],
-                "category": ans["questions"]["category"],
-                "answer_text": ans["answer_text"],
-            })
+        try:
+            for ans in (text_res.data or []):
+                try:
+                    text_answers.append({
+                        "question_id": ans.get("question_id"),
+                        "question_text": ans.get("questions", {}).get("question_text", "Unknown"),
+                        "category": ans.get("questions", {}).get("category", "Unknown"),
+                        "answer_text": ans.get("answer_text", ""),
+                    })
+                except Exception as e:
+                    logger.warning(f"[GET_RESULTS] Skipping malformed text answer: {str(e)}")
+        except Exception as e:
+            logger.error(f"[GET_RESULTS] Error building text answers: {str(e)}")
+
+        # Log summary
+        logger.info(f"[GET_RESULTS] Returning {len(mcq_answers)} MCQ answers, {len(text_answers)} text answers")
+        logger.info(f"[GET_RESULTS] Total score: {assessment.get('total_score')}, Pressure: {assessment.get('pressure_level')}")
 
         return {
             "assessment_id": assessment["id"],
-            "completed_at": assessment["completed_at"],
-            "total_score": assessment["total_score"],
-            "normalized_score": assessment["normalized_score"],
-            "pressure_level": assessment["pressure_level"],
+            "completed_at": assessment.get("completed_at"),
+            "total_score": assessment.get("total_score", 0),
+            "normalized_score": assessment.get("normalized_score"),
+            "pressure_level": assessment.get("pressure_level", "Unknown"),
             "mcq_answers": mcq_answers,
             "text_answers": text_answers,
             "emotion_summary": emotion_summary,

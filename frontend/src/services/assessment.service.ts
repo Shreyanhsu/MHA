@@ -67,8 +67,17 @@ export const getActiveAssessment = async (): Promise<{
  * GET /assessments/{assessment_id}/results
  */
 export const getAssessmentResults = async (assessmentId: string) => {
-  const { data } = await assessmentApi.get(`/assessments/${assessmentId}/results`);
-  return data;
+  console.log("[getAssessmentResults] Assessment ID:", assessmentId);
+  console.log("[getAssessmentResults] Full URL:", `${assessmentApi.defaults.baseURL}/assessments/${assessmentId}/results`);
+  
+  try {
+    const { data } = await assessmentApi.get(`/assessments/${assessmentId}/results`);
+    console.log("[getAssessmentResults] Success:", data);
+    return data;
+  } catch (error: any) {
+    console.error("[getAssessmentResults] Error:", error.response?.status, error.response?.data);
+    throw error;
+  }
 };
 
 /**

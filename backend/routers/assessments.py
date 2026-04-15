@@ -98,15 +98,33 @@ def get_assessment_results(
     - User answers (MCQ + text)
     - Emotion summary
     """
+    import logging
+    logger = logging.getLogger(__name__)
+    
+    logger.info(f"[GET RESULTS] Assessment ID: {assessment_id}, User ID: {user['id']}")
+    
     try:
-        return AssessmentService.get_assessment_results(
+        result = AssessmentService.get_assessment_results(
             user_id=user["id"],
             assessment_id=assessment_id,
         )
+        logger.info(f"[GET RESULTS] Success for assessment {assessment_id}")
+        return result
     except Exception as e:
+        error_msg = str(e)
+        logger.error(f"[GET RESULTS] Error for assessment {assessment_id}: {error_msg}")
+        
+        # Only 404 if assessment truly doesn't exist
+        if "not found" in error_msg.lower():
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail=error_msg,
+            )
+        
+        # Other errors are 500 (data issues, not missing resource)
         raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail=str(e),
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Failed to fetch results: {error_msg}",
         )
 
 
