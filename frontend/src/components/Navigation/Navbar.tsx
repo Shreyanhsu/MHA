@@ -1,14 +1,28 @@
+import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "@/context/AuthContext";
+import { adminApi } from "@/services/admin.service";
 
 export default function Navbar() {
   const { user, logout, loading } = useAuth();
   const navigate = useNavigate();
+  const [isAdmin, setIsAdmin] = useState(false);
+
+  const isAuthenticated = Boolean(user);
+
+  useEffect(() => {
+    if (!isAuthenticated) {
+      setIsAdmin(false);
+      return;
+    }
+    adminApi
+      .verify()
+      .then(() => setIsAdmin(true))
+      .catch(() => setIsAdmin(false));
+  }, [isAuthenticated]);
 
   // Optional: prevent flicker during hydration
   if (loading) return null;
-
-  const isAuthenticated = Boolean(user);
 
   return (
     <header
@@ -84,6 +98,23 @@ export default function Navbar() {
               >
                 Profile
               </Link>
+
+              {isAdmin && (
+                <Link
+                  to="/admin"
+                  className="
+                    px-3 py-1.5
+                    text-xs font-semibold uppercase tracking-wider
+                    bg-teal-600 text-white
+                    rounded-full
+                    hover:bg-teal-500
+                    transition-all
+                    shadow-lg shadow-teal-600/20
+                  "
+                >
+                  Admin
+                </Link>
+              )}
 
               <button
                 onClick={() => {
