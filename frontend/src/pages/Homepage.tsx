@@ -3,7 +3,7 @@ import { Container } from "@/components/Common/Container";
 import { Button } from "@/components/Common/Button";
 import { useAssessment } from "@/hooks/useAssessment";
 
-export default function Dashboard() {
+export default function Homepage() {
   const navigate = useNavigate();
   const { start, isLoading } = useAssessment();
 
@@ -44,10 +44,10 @@ export default function Dashboard() {
         />
 
         <ActionCard
-          title="Review previous insights"
-          description="Observe trends across past assessments to understand how mental health patterns evolve over time."
-          actionLabel="View Results"
-          onClick={() => navigate("/results")}
+          title="Assessment History"
+          description="View your past assessments and track changes in your mental health over time."
+          actionLabel="View History"
+          onClick={() => navigate("/profile")}
           muted
         />
       </div>

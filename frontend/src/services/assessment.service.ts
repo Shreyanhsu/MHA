@@ -62,3 +62,21 @@ export const getActiveAssessment = async (): Promise<{
   return data;
 };
 
+/**
+ * Fetch assessment results
+ * GET /assessments/{assessment_id}/results
+ */
+export const getAssessmentResults = async (assessmentId: string) => {
+  const { data } = await assessmentApi.get(`/assessments/${assessmentId}/results`);
+  return data;
+};
+
+/**
+ * Fetch assessment history
+ * GET /assessments/history
+ */
+export const getAssessmentHistory = async () => {
+  const { data } = await assessmentApi.get("/assessments/history");
+  return data;
+};
+

@@ -7,6 +7,10 @@ import { ProgressBar } from "@/components/Questionnaire/ProgressBar";
 import { QuestionCard } from "@/components/Questionnaire/QuestionCard";
 
 import { useAssessment } from "@/hooks/useAssessment";
+import {
+  startWebcamEmotionSource,
+  stopWebcamEmotionSource,
+} from "@/emotion/webcamEmotionSource";
 
 export default function Questionnaire() {
   const navigate = useNavigate();
@@ -16,12 +20,9 @@ export default function Questionnaire() {
     currentQuestion,
     currentIndex,
     answers,
-
     isLoading,
     isSubmitting,
     isLastQuestion,
-    progressPercent,
-
     start,
     selectOption,
     setTextAnswer,
@@ -30,64 +31,70 @@ export default function Questionnaire() {
     submit,
     result,
     error,
+    assessmentId,
   } = useAssessment();
 
-  /* ----------------------------------
-     Start / Resume assessment on mount
-  ----------------------------------- */
+  /* ---------------- START ASSESSMENT ---------------- */
   useEffect(() => {
     start().catch(() => {
       alert("Unable to start assessment.");
-      navigate("/dashboard");
+      navigate("/");
     });
   }, [start, navigate]);
 
-  /* ----------------------------------
-     Redirect on successful submit
-  ----------------------------------- */
+  /* ---------------- START WEBCAM + EMOTION ---------------- */
+  useEffect(() => {
+    if (!assessmentId) return;
+
+    startWebcamEmotionSource().catch(
+      (err) => {
+        console.error("Webcam / Emotion init failed:", err);
+      }
+    );
+
+    return () => {
+      stopWebcamEmotionSource();
+    };
+  }, [assessmentId]);
+
+  /* ---------------- REDIRECT ON SUBMIT ---------------- */
   useEffect(() => {
     if (result) {
-      navigate("/results");
+      stopWebcamEmotionSource();
+      if (result.assessment_id) {
+        // Navigate to processing page immediately for better UX
+        navigate("/processing-result", {
+          state: { assessmentId: result.assessment_id },
+          replace: true
+        });
+      }
     }
   }, [result, navigate]);
 
-  /* ----------------------------------
-     Derived UI state (SAFE)
-  ----------------------------------- */
   const currentAnswer = currentQuestion
     ? answers[currentQuestion.id]
     : undefined;
 
   const hasOptions =
-    !!currentQuestion &&
-    Array.isArray(currentQuestion.options) &&
-    currentQuestion.options.length > 0;
+    (currentQuestion?.options?.length ?? 0) > 0;
 
   const isAnswered =
     typeof currentAnswer === "number" ||
     (typeof currentAnswer === "string" &&
       currentAnswer.trim().length > 0);
 
-  /* ----------------------------------
-     Render (NO EARLY RETURNS)
-  ----------------------------------- */
+  const errorMessage = error instanceof Error ? error.message : 'Something went wrong.';
+
   return (
     <Container className="py-12 max-w-3xl">
-      {/* -------- LOADING STATE -------- */}
-      {isLoading && (
-        <p className="text-gray-600 text-center">
-          Loading assessment…
-        </p>
-      )}
+      {isLoading && <p className="text-center">Loading…</p>}
 
-      {/* -------- ERROR STATE -------- */}
-      {!isLoading && error && (
+      {!isLoading && error ? (
         <p className="text-red-600 text-center">
-          Something went wrong. Please restart the assessment.
+          {errorMessage}
         </p>
-      )}
+      ) : null}
 
-      {/* -------- MAIN QUESTION UI -------- */}
       {!isLoading && !error && currentQuestion && (
         <>
           <ProgressBar
@@ -101,18 +108,16 @@ export default function Questionnaire() {
             question={currentQuestion.question_text}
             description={currentQuestion.description}
           >
-            {/* -------- MCQ QUESTIONS -------- */}
-            {hasOptions && (
+            {hasOptions ? (
               <div className="space-y-3 mt-6">
                 {currentQuestion.options.map((option) => (
                   <label
                     key={option.id}
-                    className={`flex items-center gap-3 p-4 border rounded-lg cursor-pointer transition
-                      ${
-                        currentAnswer === option.id
-                          ? "border-teal-600 bg-teal-50"
-                          : "border-gray-300 hover:border-teal-400"
-                      }`}
+                    className={`flex items-center gap-3 p-4 border rounded-lg cursor-pointer ${
+                      currentAnswer === option.id
+                        ? "border-teal-600 bg-teal-50"
+                        : "border-gray-300"
+                    }`}
                   >
                     <input
                       type="radio"
@@ -123,20 +128,15 @@ export default function Questionnaire() {
                           option.id
                         )
                       }
-                      className="accent-teal-600"
                     />
                     <span>{option.text}</span>
                   </label>
                 ))}
               </div>
-            )}
-
-            {/* -------- FREE TEXT QUESTIONS -------- */}
-            {!hasOptions && (
+            ) : (
               <textarea
-                className="w-full mt-6 p-4 border rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500"
+                className="w-full mt-6 p-4 border rounded-lg"
                 rows={6}
-                placeholder="Type your answer here…"
                 value={(currentAnswer as string) || ""}
                 onChange={(e) =>
                   setTextAnswer(
@@ -148,7 +148,6 @@ export default function Questionnaire() {
             )}
           </QuestionCard>
 
-          {/* -------- NAVIGATION -------- */}
           <div className="flex justify-between mt-8">
             <Button
               variant="secondary"
@@ -163,7 +162,7 @@ export default function Questionnaire() {
                 onClick={submit}
                 disabled={!isAnswered || isSubmitting}
               >
-                {isSubmitting ? "Submitting…" : "Submit"}
+                Submit
               </Button>
             ) : (
               <Button

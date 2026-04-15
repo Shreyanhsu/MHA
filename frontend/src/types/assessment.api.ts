@@ -11,6 +11,7 @@ export interface AssessmentQuestionAPI {
   question_type: string;
   max_score: number;
   is_reverse_scored: boolean;
+  description?: string;
   options: AssessmentOptionAPI[];
 }
 
@@ -36,7 +37,7 @@ export interface StartAssessmentResponse {
 export interface SubmitAssessmentPayload {
   answers: {
     question_id: number;
-    selected_option_id: number;
+    selected_option_id?: number;
     answer_text?: string;
   }[];
 }

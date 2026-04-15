@@ -1,4 +1,4 @@
-import { Question } from '@/types/assessment';
+import type { Question } from '@/types/assessment';
 
 interface ScoreBreakdown {
   totalScore: number;  // 0-100
