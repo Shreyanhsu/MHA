@@ -395,20 +395,13 @@ class AssessmentService:
         if not assessment.get("completed_at"):
             logger.warning(f"[GET_RESULTS] Assessment {assessment_id} not completed yet, returning partial data")
 
-        # 2️⃣ Fetch MCQ answers with questions and options (graceful failure)
+        # 2️⃣ Fetch MCQ answers WITHOUT JOIN (manual fetch approach)
         mcq_res = None
         try:
             mcq_res = (
                 admin
                 .table("assessment_answers")
-                .select("""
-                    question_id,
-                    selected_option_id,
-                    raw_score,
-                    final_score,
-                    questions!inner(question_text, category, question_type),
-                    question_options!inner(option_text, option_value)
-                """)
+                .select("question_id, selected_option_id, raw_score, final_score")
                 .eq("assessment_id", assessment_id)
                 .execute()
             )
@@ -417,17 +410,13 @@ class AssessmentService:
             logger.error(f"[GET_RESULTS] Failed to fetch MCQ answers: {str(e)}")
             mcq_res = type('obj', (object,), {'data': []})()
 
-        # 3️⃣ Fetch text answers with questions (graceful failure)
+        # 3️⃣ Fetch text answers WITHOUT JOIN
         text_res = None
         try:
             text_res = (
                 admin
                 .table("assessment_text_answers")
-                .select("""
-                    question_id,
-                    answer_text,
-                    questions!inner(question_text, category, question_type)
-                """)
+                .select("question_id, answer_text")
                 .eq("assessment_id", assessment_id)
                 .execute()
             )
@@ -435,8 +424,60 @@ class AssessmentService:
         except Exception as e:
             logger.error(f"[GET_RESULTS] Failed to fetch text answers: {str(e)}")
             text_res = type('obj', (object,), {'data': []})()
+        
+        # 4️⃣ Batch fetch related data (OPTIMIZED - no N+1 queries)
+        # Collect all unique question IDs
+        question_ids = set()
+        for ans in (mcq_res.data or []):
+            if ans.get("question_id"):
+                question_ids.add(ans["question_id"])
+        for ans in (text_res.data or []):
+            if ans.get("question_id"):
+                question_ids.add(ans["question_id"])
+        
+        # Collect all unique option IDs
+        option_ids = set()
+        for ans in (mcq_res.data or []):
+            if ans.get("selected_option_id"):
+                option_ids.add(ans["selected_option_id"])
+        
+        logger.info(f"[GET_RESULTS] Fetching {len(question_ids)} unique questions and {len(option_ids)} unique options")
+        
+        # Batch fetch questions
+        questions_map = {}
+        if question_ids:
+            try:
+                questions_res = (
+                    admin
+                    .table("questions")
+                    .select("id, question_text, category, question_type")
+                    .in_("id", list(question_ids))
+                    .execute()
+                )
+                questions_map = {q["id"]: q for q in (questions_res.data or [])}
+                logger.info(f"[GET_RESULTS] Fetched {len(questions_map)} questions")
+                print(f"Questions fetched: {len(questions_map)}")
+            except Exception as e:
+                logger.error(f"[GET_RESULTS] Failed to fetch questions: {str(e)}")
+        
+        # Batch fetch options
+        options_map = {}
+        if option_ids:
+            try:
+                options_res = (
+                    admin
+                    .table("question_options")
+                    .select("id, option_text, option_value")
+                    .in_("id", list(option_ids))
+                    .execute()
+                )
+                options_map = {opt["id"]: opt for opt in (options_res.data or [])}
+                logger.info(f"[GET_RESULTS] Fetched {len(options_map)} options")
+                print(f"Options fetched: {len(options_map)}")
+            except Exception as e:
+                logger.error(f"[GET_RESULTS] Failed to fetch options: {str(e)}")
 
-        # 4️⃣ Fetch emotion summary
+        # 5️⃣ Fetch emotion summary
         emotion_summary = None
         try:
             session = EmotionService.get_or_create_emotion_session(
@@ -448,53 +489,79 @@ class AssessmentService:
         except Exception as e:
             logger.warning(f"Could not fetch emotion summary: {str(e)}")
 
-        # 5️⃣ Build response (gracefully handle missing data)
+        # 6️⃣ Build response using manual data combination (NO JOINs)
         mcq_answers = []
-        try:
-            for ans in (mcq_res.data or []):
-                try:
-                    mcq_answers.append({
-                        "question_id": ans.get("question_id"),
-                        "question_text": ans.get("questions", {}).get("question_text", "Unknown"),
-                        "category": ans.get("questions", {}).get("category", "Unknown"),
-                        "selected_option": ans.get("question_options", {}).get("option_text", "Unknown"),
-                        "raw_score": ans.get("raw_score", 0),
-                        "final_score": ans.get("final_score", 0),
-                    })
-                except Exception as e:
-                    logger.warning(f"[GET_RESULTS] Skipping malformed MCQ answer: {str(e)}")
-        except Exception as e:
-            logger.error(f"[GET_RESULTS] Error building MCQ answers: {str(e)}")
+        for ans in (mcq_res.data or []):
+            question_id = ans.get("question_id")
+            option_id = ans.get("selected_option_id")
+            
+            # Lookup question data from map
+            question_data = questions_map.get(question_id)
+            if not question_data:
+                logger.error(f"[GET_RESULTS] Question not found for ID: {question_id}")
+                raise Exception(f"Question not found for ID: {question_id}")
+            
+            # Lookup option data from map
+            option_data = options_map.get(option_id)
+            if not option_data:
+                logger.error(f"[GET_RESULTS] Option not found for ID: {option_id}")
+                raise Exception(f"Option not found for ID: {option_id}")
+            
+            mcq_answers.append({
+                "question_id": question_id,
+                "question_text": question_data["question_text"],
+                "category": question_data["category"],
+                "selected_option": option_data["option_text"],
+                "raw_score": ans.get("raw_score", 0),
+                "final_score": ans.get("final_score", 0),
+            })
 
         text_answers = []
-        try:
-            for ans in (text_res.data or []):
-                try:
-                    text_answers.append({
-                        "question_id": ans.get("question_id"),
-                        "question_text": ans.get("questions", {}).get("question_text", "Unknown"),
-                        "category": ans.get("questions", {}).get("category", "Unknown"),
-                        "answer_text": ans.get("answer_text", ""),
-                    })
-                except Exception as e:
-                    logger.warning(f"[GET_RESULTS] Skipping malformed text answer: {str(e)}")
-        except Exception as e:
-            logger.error(f"[GET_RESULTS] Error building text answers: {str(e)}")
+        for ans in (text_res.data or []):
+            question_id = ans.get("question_id")
+            
+            # Lookup question data from map
+            question_data = questions_map.get(question_id)
+            if not question_data:
+                logger.error(f"[GET_RESULTS] Question not found for text answer ID: {question_id}")
+                raise Exception(f"Question not found for ID: {question_id}")
+            
+            text_answers.append({
+                "question_id": question_id,
+                "question_text": question_data["question_text"],
+                "category": question_data["category"],
+                "answer_text": ans.get("answer_text", ""),
+            })
 
-        # Log summary
+        # Log summary with category breakdown
         logger.info(f"[GET_RESULTS] Returning {len(mcq_answers)} MCQ answers, {len(text_answers)} text answers")
         logger.info(f"[GET_RESULTS] Total score: {assessment.get('total_score')}, Pressure: {assessment.get('pressure_level')}")
+        
+        # Log categories found
+        categories_found = set()
+        for ans in mcq_answers:
+            if ans.get("category"):
+                categories_found.add(ans["category"])
+        for ans in text_answers:
+            if ans.get("category"):
+                categories_found.add(ans["category"])
+        
+        logger.info(f"[GET_RESULTS] Categories found: {list(categories_found)}")
+        print(f"\n✅ Categories successfully loaded: {list(categories_found)}")
 
-        return {
+        result = {
             "assessment_id": assessment["id"],
             "completed_at": assessment.get("completed_at"),
             "total_score": assessment.get("total_score", 0),
             "normalized_score": assessment.get("normalized_score"),
-            "pressure_level": assessment.get("pressure_level", "Unknown"),
+            "pressure_level": assessment.get("pressure_level"),
             "mcq_answers": mcq_answers,
             "text_answers": text_answers,
             "emotion_summary": emotion_summary,
         }
+        
+        logger.info(f"[GET_RESULTS] ✅ Successfully built result with {len(categories_found)} categories")
+        return result
 
     # -------------------------------------------------
     # GET ASSESSMENT HISTORY
