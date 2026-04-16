@@ -119,9 +119,9 @@ export default function Charts({ categoryData, emotionData, emotionColor, LIKERT
       {/* ── EMOTION PIE CHART ──────────────────────────────────────────────── */}
       {emotionData.length > 0 && (
         <div className="mt-14">
-          <h2 className="text-2xl font-semibold text-gray-800 mb-1">Emotion Distribution</h2>
+          <h2 className="text-2xl font-semibold text-gray-800 mb-1">Facial Emotion Distribution</h2>
           <p className="text-sm text-gray-500 mb-6">
-            Detected emotions during your assessment
+            Secondary signal from facial expressions captured during your assessment
           </p>
           <div className="rounded-2xl bg-white/40 backdrop-blur-md border border-white/50 p-6">
             <ResponsiveContainer width="100%" height={300}>
