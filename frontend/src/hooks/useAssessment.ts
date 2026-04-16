@@ -20,7 +20,7 @@ import type {
 
 // Feature flag: set to true to enable webcam-based emotion detection.
 // Webcam is non-blocking and isolated from assessment flow.
-const ENABLE_WEBCAM_EMOTION = false;
+const ENABLE_WEBCAM_EMOTION = true;
 
 /* ---------------------------------------------
    TYPES

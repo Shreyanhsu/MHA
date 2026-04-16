@@ -1,7 +1,7 @@
 {
   "routes": [
     {
-      "src": "^/(assets/.*|.*\\.(js|css|png|jpg|jpeg|svg|ico|json))$",
+      "src": "^/(assets/.*|models/.*|.*\\.(js|css|png|jpg|jpeg|svg|ico|json|bin))$",
       "dest": "/$1"
     },
     {
