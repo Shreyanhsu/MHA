@@ -30,20 +30,48 @@ export const assessmentApi = axios.create({
 });
 
 /**
- * Attach token dynamically to EVERY request
+ * Attach token dynamically to EVERY request.
+ * Belt-and-suspenders: also check localStorage if module-level token is null
+ * (handles race where API call fires before AuthContext useEffect runs).
  */
 const attachAuth = (config: any) => {
-  if (!authToken) {
-    console.warn("[API] Missing auth token");
-    return config;
+  let token = authToken;
+
+  if (!token) {
+    token = localStorage.getItem("access_token");
+    if (token) authToken = token;
   }
 
-  config.headers.Authorization = `Bearer ${authToken}`;
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`;
+  }
+
   return config;
 };
 
 api.interceptors.request.use(attachAuth);
 assessmentApi.interceptors.request.use(attachAuth);
+
+/**
+ * Handle 401 responses — clear stale token and redirect to login.
+ */
+const handle401 = (error: any) => {
+  if (error?.response?.status === 401) {
+    console.warn("[API] 401 Unauthorized — clearing token");
+    authToken = null;
+    localStorage.removeItem("access_token");
+
+    // Only redirect if not already on login/landing pages
+    const path = window.location.pathname;
+    if (path !== "/login" && path !== "/landing" && path !== "/signup") {
+      window.location.href = "/login";
+    }
+  }
+  return Promise.reject(error);
+};
+
+api.interceptors.response.use((r) => r, handle401);
+assessmentApi.interceptors.response.use((r) => r, handle401);
 
 /**
  * Called by AuthContext

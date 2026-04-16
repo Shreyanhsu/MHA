@@ -7,10 +7,6 @@ import { ProgressBar } from "@/components/Questionnaire/ProgressBar";
 import { QuestionCard } from "@/components/Questionnaire/QuestionCard";
 
 import { useAssessment } from "@/hooks/useAssessment";
-import {
-  startWebcamEmotionSource,
-  stopWebcamEmotionSource,
-} from "@/emotion/webcamEmotionSource";
 
 export default function Questionnaire() {
   const navigate = useNavigate();
@@ -31,7 +27,6 @@ export default function Questionnaire() {
     submit,
     result,
     error,
-    assessmentId,
   } = useAssessment();
 
   /* ---------------- START ASSESSMENT ---------------- */
@@ -42,25 +37,9 @@ export default function Questionnaire() {
     });
   }, [start, navigate]);
 
-  /* ---------------- START WEBCAM + EMOTION ---------------- */
-  useEffect(() => {
-    if (!assessmentId) return;
-
-    startWebcamEmotionSource().catch(
-      (err) => {
-        console.error("Webcam / Emotion init failed:", err);
-      }
-    );
-
-    return () => {
-      stopWebcamEmotionSource();
-    };
-  }, [assessmentId]);
-
   /* ---------------- REDIRECT ON SUBMIT ---------------- */
   useEffect(() => {
     if (result) {
-      stopWebcamEmotionSource();
       if (result.assessment_id) {
         // Navigate to processing page immediately for better UX
         navigate("/processing-result", {

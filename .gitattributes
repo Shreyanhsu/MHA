@@ -1,0 +1,10 @@
+# Auto detect text files and perform LF normalization
+* text=auto
+
+# Force binary for model shard/weight files (prevent CRLF corruption)
+*.shard* binary
+*-shard* binary
+*.bin binary
+*.pb binary
+*.weights binary
+frontend/public/models/** binary
