@@ -22,8 +22,8 @@ import type {
 } from "@/types/assessment.api";
 
 // Feature flag: set to true to enable webcam-based emotion detection.
-// Disabled by default to prevent tensor/model errors from blocking assessments.
-const ENABLE_WEBCAM_EMOTION = false;
+// Webcam is non-blocking and isolated from assessment flow.
+const ENABLE_WEBCAM_EMOTION = true;
 
 /* ---------------------------------------------
    TYPES

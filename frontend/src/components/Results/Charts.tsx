@@ -12,8 +12,6 @@ import {
   PolarAngleAxis,
   PolarRadiusAxis,
   Legend,
-  PieChart,
-  Pie,
   Cell,
 } from "recharts";
 
@@ -24,19 +22,27 @@ interface CategoryDataItem {
   pct: number;
 }
 
-interface EmotionDataItem {
-  name: string;
-  value: number;
+interface EmotionLevelItem {
+  emotion: string;
+  label: string;
+  intensity: "high" | "moderate" | "low";
+  score: number;
+  categoryLabel: string;
 }
 
 interface ChartsProps {
   categoryData: CategoryDataItem[];
-  emotionData: EmotionDataItem[];
-  emotionColor: (name: string) => { bg: string; text: string; ring: string; hex: string };
+  emotionLevels: EmotionLevelItem[];
   LIKERT_MAX: number;
 }
 
-export default function Charts({ categoryData, emotionData, emotionColor, LIKERT_MAX }: ChartsProps) {
+const INTENSITY_COLORS: Record<string, string> = {
+  high: "#dc2626",
+  moderate: "#d97706",
+  low: "#16a34a",
+};
+
+export default function Charts({ categoryData, emotionLevels, LIKERT_MAX }: ChartsProps) {
   return (
     <>
       {/* ── CATEGORY CHARTS ────────────────────────────────────────────────── */}
@@ -116,33 +122,64 @@ export default function Charts({ categoryData, emotionData, emotionColor, LIKERT
         </div>
       )}
 
-      {/* ── EMOTION PIE CHART ──────────────────────────────────────────────── */}
-      {emotionData.length > 0 && (
+      {/* ── EMOTION LEVELS CHART (derived from answers) ────────────────────── */}
+      {emotionLevels.length > 0 && (
         <div className="mt-14">
-          <h2 className="text-2xl font-semibold text-gray-800 mb-1">Facial Emotion Distribution</h2>
+          <h2 className="text-2xl font-semibold text-gray-800 mb-1">Emotion Intensity</h2>
           <p className="text-sm text-gray-500 mb-6">
-            Secondary signal from facial expressions captured during your assessment
+            Derived from your questionnaire responses (higher = more concern)
           </p>
           <div className="rounded-2xl bg-white/40 backdrop-blur-md border border-white/50 p-6">
-            <ResponsiveContainer width="100%" height={300}>
-              <PieChart>
-                <Pie
-                  data={emotionData}
-                  cx="50%"
-                  cy="50%"
-                  labelLine={false}
-                  label={({ name, percent }) => `${name} ${((percent ?? 0) * 100).toFixed(0)}%`}
-                  outerRadius={100}
-                  fill="#8884d8"
-                  dataKey="value"
-                >
-                  {emotionData.map((entry, index) => (
-                    <Cell key={`cell-${index}`} fill={emotionColor(entry.name).hex} />
+            <ResponsiveContainer width="100%" height={Math.max(200, emotionLevels.length * 56)}>
+              <BarChart
+                data={emotionLevels}
+                layout="vertical"
+                margin={{ top: 4, right: 30, left: 10, bottom: 4 }}
+              >
+                <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" horizontal={false} />
+                <XAxis
+                  type="number"
+                  domain={[0, LIKERT_MAX]}
+                  tick={{ fontSize: 11, fill: "#6b7280" }}
+                  tickCount={6}
+                />
+                <YAxis
+                  type="category"
+                  dataKey="label"
+                  tick={{ fontSize: 12, fill: "#374151" }}
+                  width={110}
+                />
+                <Tooltip
+                  contentStyle={{
+                    borderRadius: "12px",
+                    border: "none",
+                    background: "rgba(255,255,255,0.95)",
+                  }}
+                  formatter={(v: any, _name: any, entry: any) => [
+                    `${v} / ${LIKERT_MAX} (${entry?.payload?.intensity})`,
+                    "Score",
+                  ]}
+                />
+                <Bar dataKey="score" radius={[0, 6, 6, 0]} maxBarSize={32}>
+                  {emotionLevels.map((entry, index) => (
+                    <Cell
+                      key={`cell-${index}`}
+                      fill={INTENSITY_COLORS[entry.intensity] || "#6b7280"}
+                    />
                   ))}
-                </Pie>
-                <Tooltip />
-              </PieChart>
+                </Bar>
+              </BarChart>
             </ResponsiveContainer>
+
+            {/* Legend */}
+            <div className="flex justify-center gap-6 mt-4">
+              {Object.entries(INTENSITY_COLORS).map(([level, color]) => (
+                <div key={level} className="flex items-center gap-1.5">
+                  <span className="w-3 h-3 rounded-full" style={{ backgroundColor: color }} />
+                  <span className="text-xs text-gray-600 capitalize">{level}</span>
+                </div>
+              ))}
+            </div>
           </div>
         </div>
       )}

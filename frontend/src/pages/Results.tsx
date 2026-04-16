@@ -38,6 +38,13 @@ interface EmotionAnalysis {
   facial_dominant: string | null;
 }
 
+interface EmotionSummaryItem {
+  intensity: "high" | "moderate" | "low";
+  score: number;
+  category: string;
+  label: string;
+}
+
 interface AssessmentResult {
   assessment_id: string;
   completed_at: string;
@@ -46,7 +53,11 @@ interface AssessmentResult {
   pressure_level: string;
   mcq_answers: McqAnswer[];
   text_answers: TextAnswer[];
-  emotion_summary: Record<string, number> | null;
+  // PRIMARY: derived from answers
+  category_scores?: Record<string, number>;
+  emotion_summary: Record<string, EmotionSummaryItem> | null;
+  insights?: string[];
+  // BACKWARD COMPAT
   emotion_analysis: EmotionAnalysis | null;
 }
 
@@ -144,34 +155,6 @@ function buildRecommendations(
   return recs.slice(0, 4);
 }
 
-function emotionColor(name: string): { bg: string; text: string; ring: string; hex: string } {
-  const n = name.toLowerCase();
-  if (n === "happy")     return { bg: "bg-green-100",  text: "text-green-700",  ring: "ring-green-300",  hex: "#16a34a" };
-  if (n === "surprised") return { bg: "bg-blue-100",   text: "text-blue-700",   ring: "ring-blue-300",   hex: "#2563eb" };
-  if (n === "neutral")   return { bg: "bg-gray-100",   text: "text-gray-600",   ring: "ring-gray-300",   hex: "#6b7280" };
-  if (n === "sad")       return { bg: "bg-indigo-100", text: "text-indigo-700", ring: "ring-indigo-300", hex: "#4338ca" };
-  if (n === "fearful")   return { bg: "bg-purple-100", text: "text-purple-700", ring: "ring-purple-300", hex: "#7c3aed" };
-  if (n === "angry")     return { bg: "bg-red-100",    text: "text-red-700",    ring: "ring-red-300",    hex: "#dc2626" };
-  if (n === "disgusted") return { bg: "bg-orange-100", text: "text-orange-700", ring: "ring-orange-300", hex: "#ea580c" };
-  if (n === "contempt")  return { bg: "bg-yellow-100", text: "text-yellow-700", ring: "ring-yellow-300", hex: "#d97706" };
-  return { bg: "bg-teal-100", text: "text-teal-700", ring: "ring-teal-300", hex: "#0d9488" };
-}
-
-function emotionInsight(name: string, pct: number): { label: string; body: string } {
-  const n = name.toLowerCase();
-  const intensity = pct > 50 ? "strongly" : pct > 25 ? "moderately" : "mildly";
-  const map: Record<string, { label: string; body: string }> = {
-    happy:     { label: "Positive State",  body: `You appeared ${intensity} happy during the assessment. This is a healthy emotional indicator and suggests good resilience.` },
-    surprised: { label: "Alert / Curious", body: `A ${intensity} surprised expression suggests heightened alertness. This can indicate engagement or unexpected stress reactions.` },
-    neutral:   { label: "Calm & Stable",   body: `A predominantly neutral expression signals emotional stability. You likely processed questions in a composed, reflective state.` },
-    sad:       { label: "Low Mood",        body: `Signs of ${intensity} sadness were detected. This may reflect emotional fatigue, low motivation, or underlying distress.` },
-    fearful:   { label: "Anxiety / Worry", body: `${intensity.charAt(0).toUpperCase() + intensity.slice(1)} fear signals suggest anxiety or apprehension — common under academic or social pressure.` },
-    angry:     { label: "Frustration",     body: `${intensity.charAt(0).toUpperCase() + intensity.slice(1)} anger detected. This may indicate frustration with academic workload, environment, or unmet expectations.` },
-    disgusted: { label: "Aversion",        body: `A ${intensity} disgust expression can reflect strong negative reactions to specific situations or thought patterns.` },
-    contempt:  { label: "Detachment",      body: `${intensity.charAt(0).toUpperCase() + intensity.slice(1)} contempt may signal disengagement or feelings of being unsupported in your environment.` },
-  };
-  return map[n] ?? { label: "Detected Emotion", body: `The emotion "${name}" was ${intensity} detected during the assessment.` };
-}
 
 export default function Results() {
   const location = useLocation();
@@ -243,14 +226,17 @@ export default function Results() {
       });
   }, [result]);
 
-  const emotionData = useMemo(() => {
+  const emotionLevels = useMemo(() => {
     if (!result?.emotion_summary) return [];
     return Object.entries(result.emotion_summary)
-      .sort((a, b) => b[1] - a[1])
-      .map(([name, value]) => ({
-        name: name.charAt(0).toUpperCase() + name.slice(1),
-        value: parseFloat((value * 100).toFixed(1)),
-      }));
+      .map(([emotion, data]) => ({
+        emotion,
+        label: emotion.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase()),
+        intensity: data.intensity,
+        score: data.score,
+        categoryLabel: data.label,
+      }))
+      .sort((a, b) => b.score - a.score);
   }, [result]);
 
   const ea = result?.emotion_analysis ?? null;
@@ -352,8 +338,7 @@ export default function Results() {
       <Suspense fallback={<ChartSkeleton />}>
         <Charts
           categoryData={categoryData}
-          emotionData={emotionData}
-          emotionColor={emotionColor}
+          emotionLevels={emotionLevels}
           LIKERT_MAX={LIKERT_MAX}
         />
       </Suspense>
@@ -466,60 +451,58 @@ export default function Results() {
             </div>
           </div>
 
-          {/* Insight Text */}
-          {ea.insight && (
+          {/* Insight Text — prefer insights array, fallback to ea.insight */}
+          {((result?.insights?.length ?? 0) > 0 || ea.insight) && (
             <div className="rounded-2xl bg-indigo-50/70 backdrop-blur-md border border-indigo-100 p-6">
-              <h3 className="font-semibold text-indigo-800 mb-2">Assessment Insight</h3>
-              <p className="text-sm text-indigo-700 leading-relaxed">{ea.insight}</p>
+              <h3 className="font-semibold text-indigo-800 mb-2">Assessment Insights</h3>
+              {(result?.insights?.length ?? 0) > 0 ? (
+                <ul className="space-y-2">
+                  {result!.insights!.map((text, i) => (
+                    <li key={i} className="text-sm text-indigo-700 leading-relaxed flex items-start gap-2">
+                      <span className="mt-1 w-1.5 h-1.5 rounded-full bg-indigo-400 flex-none" />
+                      {text}
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="text-sm text-indigo-700 leading-relaxed">{ea.insight}</p>
+              )}
             </div>
           )}
         </div>
       )}
 
-      {/* ── FACIAL EMOTION DETAILS (secondary) ─────────────────────────────── */}
-      {emotionData.length > 0 && (
+      {/* ── DERIVED EMOTION LEVELS ──────────────────────────────────────── */}
+      {emotionLevels.length > 0 && (
         <div className="mt-12">
-          <h2 className="text-2xl font-semibold text-gray-800 mb-2">Facial Expression Data</h2>
+          <h2 className="text-2xl font-semibold text-gray-800 mb-2">Emotional Well-being</h2>
           <p className="text-sm text-gray-500 mb-6">
-            Secondary signal captured during your assessment
+            Derived from your questionnaire responses — not dependent on webcam data
           </p>
 
-          <div className="flex flex-wrap gap-3 mb-6">
-            {emotionData.slice(0, 3).map(({ name, value }, i) => {
-              const ec = emotionColor(name);
-              const labels = ["Dominant", "Secondary", "Tertiary"];
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            {emotionLevels.map(({ emotion, label, intensity, score, categoryLabel }) => {
+              const intensityStyle =
+                intensity === "high"
+                  ? { bg: "bg-red-50/80", border: "border-red-200", text: "text-red-700", badge: "bg-red-100 text-red-700" }
+                  : intensity === "moderate"
+                  ? { bg: "bg-amber-50/80", border: "border-amber-200", text: "text-amber-700", badge: "bg-amber-100 text-amber-700" }
+                  : { bg: "bg-green-50/80", border: "border-green-200", text: "text-green-700", badge: "bg-green-100 text-green-700" };
               return (
                 <div
-                  key={name}
-                  className={`flex items-center gap-2 px-4 py-2 rounded-full ring-1 ${ec.bg} ${ec.ring}`}
-                >
-                  <span className={`text-xs font-medium ${ec.text} opacity-70`}>
-                    {labels[i]}
-                  </span>
-                  <span className={`text-sm font-bold capitalize ${ec.text}`}>{name}</span>
-                  <span className={`text-xs ${ec.text} opacity-80`}>{value}%</span>
-                </div>
-              );
-            })}
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {emotionData.map(({ name, value }) => {
-              const ec = emotionColor(name);
-              const insight = emotionInsight(name, value);
-              return (
-                <div
-                  key={name}
-                  className={`rounded-2xl border p-5 ${ec.bg} ring-1 ${ec.ring}`}
+                  key={emotion}
+                  className={`rounded-2xl backdrop-blur-md border p-5 ${intensityStyle.bg} ${intensityStyle.border}`}
                 >
                   <div className="flex items-center justify-between mb-2">
-                    <span className={`text-xs font-semibold uppercase tracking-wide ${ec.text} opacity-70`}>
-                      {insight.label}
+                    <h3 className={`font-semibold ${intensityStyle.text}`}>{label}</h3>
+                    <span className={`text-xs font-bold uppercase px-2.5 py-0.5 rounded-full ${intensityStyle.badge}`}>
+                      {intensity}
                     </span>
-                    <span className={`text-sm font-bold ${ec.text}`}>{value}%</span>
                   </div>
-                  <p className={`text-base font-bold capitalize mb-2 ${ec.text}`}>{name}</p>
-                  <p className="text-sm text-gray-600 leading-snug">{insight.body}</p>
+                  <p className="text-sm text-gray-600 mb-2">
+                    Score: <span className="font-semibold">{score.toFixed(1)}</span> / {LIKERT_MAX}
+                  </p>
+                  <p className="text-xs text-gray-500">Category: {categoryLabel}</p>
                 </div>
               );
             })}
