@@ -3,6 +3,7 @@ from datetime import datetime
 from typing import List, Dict, Any, Optional
 from services.emotion_service import EmotionService
 from services.emotion_derivation import build_emotion_analysis
+from services.scoring import compute_results
 import json
 import logging
 
@@ -347,14 +348,37 @@ class AssessmentService:
         logger.info(f"Emotion analysis: {emotion_analysis}")
 
         # -------------------------------------------------
-        # UPDATE ASSESSMENT
+        # COMPUTE CANONICAL RESULTS (scoring.py)
         # -------------------------------------------------
-        admin.table("assessments").update({
+        computed = compute_results(
+            mcq_answers=answers_with_category,
+            normalized_score=normalized_score,
+            pressure_level=pressure_level,
+            total_score=total_score,
+        )
+        logger.info(f"Computed results (scoring v{computed.get('scoring_version')}): {list(computed.keys())}")
+
+        # -------------------------------------------------
+        # UPDATE ASSESSMENT (with computed_results cache)
+        # -------------------------------------------------
+        update_payload = {
             "completed_at": completed_at,
             "total_score": total_score,
             "normalized_score": normalized_score,
             "pressure_level": pressure_level,
-        }).eq("id", assessment_id).eq("user_id", user_id).execute()
+        }
+
+        # Store computed_results + raw answers JSONB if columns exist
+        try:
+            update_payload["computed_results"] = json.loads(json.dumps(computed))
+            update_payload["last_computed_at"] = completed_at
+            update_payload["answers"] = json.loads(json.dumps(answers))
+        except Exception as e:
+            logger.warning(f"Could not serialize computed_results: {e}")
+
+        admin.table("assessments").update(
+            update_payload
+        ).eq("id", assessment_id).eq("user_id", user_id).execute()
 
         logger.info(f"Assessment {assessment_id} submitted successfully")
 
@@ -364,7 +388,7 @@ class AssessmentService:
             "normalized_score": normalized_score,
             "pressure_level": pressure_level,
             "completed_at": completed_at,
-            "emotion_summary": facial_summary,
+            "emotion_summary": computed.get("emotion_summary"),
             "emotion_analysis": emotion_analysis,
         }
 
@@ -399,15 +423,15 @@ class AssessmentService:
         }
 
     # -------------------------------------------------
-    # GET ASSESSMENT RESULTS
+    # GET ASSESSMENT RESULTS (with computed_results cache)
     # -------------------------------------------------
     @staticmethod
     def get_assessment_results(user_id: str, assessment_id: str):
         admin = get_supabase_admin()
-        
+
         logger.info(f"[GET_RESULTS] Fetching results for assessment {assessment_id}, user {user_id}")
 
-        # 1️⃣ Fetch assessment - ONLY 404 if truly missing
+        # 1️⃣ Fetch assessment (single DB call) - ONLY 404 if truly missing
         try:
             assessment_res = (
                 admin
@@ -423,181 +447,43 @@ class AssessmentService:
             raise Exception("Assessment not found")
 
         if not assessment_res.data:
-            logger.error(f"[GET_RESULTS] Assessment {assessment_id} not found for user {user_id}")
             raise Exception("Assessment not found")
 
         assessment = assessment_res.data
         logger.info(f"[GET_RESULTS] Assessment found - completed_at: {assessment.get('completed_at')}")
 
-        # Allow fetching results even if not completed (for debugging/partial results)
         if not assessment.get("completed_at"):
             logger.warning(f"[GET_RESULTS] Assessment {assessment_id} not completed yet, returning partial data")
 
-        # 2️⃣ Fetch MCQ answers WITHOUT JOIN (manual fetch approach)
-        mcq_res = None
-        try:
-            mcq_res = (
-                admin
-                .table("assessment_answers")
-                .select("question_id, selected_option_id, raw_score, final_score")
-                .eq("assessment_id", assessment_id)
-                .execute()
+        # 2️⃣ Check for cached computed_results — skip recomputation if present
+        cached = assessment.get("computed_results")
+        if cached and isinstance(cached, dict) and cached.get("scoring_version"):
+            logger.info(f"[GET_RESULTS] Using cached computed_results (v{cached.get('scoring_version')})")
+        else:
+            cached = None
+
+        # 3️⃣ Fetch answer display data (always needed for the results page)
+        mcq_answers, text_answers = AssessmentService._fetch_answer_display_data(
+            admin, assessment_id
+        )
+
+        # 4️⃣ Compute results if not cached
+        if not cached:
+            logger.info("[GET_RESULTS] No cached results — computing from answers")
+            cached = AssessmentService._compute_and_cache(
+                admin, assessment, assessment_id, user_id, mcq_answers
             )
-            logger.info(f"[GET_RESULTS] Fetched {len(mcq_res.data or [])} MCQ answers")
-        except Exception as e:
-            logger.error(f"[GET_RESULTS] Failed to fetch MCQ answers: {str(e)}")
-            mcq_res = type('obj', (object,), {'data': []})()
 
-        # 3️⃣ Fetch text answers WITHOUT JOIN
-        text_res = None
-        try:
-            text_res = (
-                admin
-                .table("assessment_text_answers")
-                .select("question_id, answer_text")
-                .eq("assessment_id", assessment_id)
-                .execute()
-            )
-            logger.info(f"[GET_RESULTS] Fetched {len(text_res.data or [])} text answers")
-        except Exception as e:
-            logger.error(f"[GET_RESULTS] Failed to fetch text answers: {str(e)}")
-            text_res = type('obj', (object,), {'data': []})()
-        
-        # 4️⃣ Batch fetch related data (OPTIMIZED - no N+1 queries)
-        # Collect all unique question IDs
-        question_ids = set()
-        for ans in (mcq_res.data or []):
-            if ans.get("question_id"):
-                question_ids.add(ans["question_id"])
-        for ans in (text_res.data or []):
-            if ans.get("question_id"):
-                question_ids.add(ans["question_id"])
-        
-        # Collect all unique option IDs
-        option_ids = set()
-        for ans in (mcq_res.data or []):
-            if ans.get("selected_option_id"):
-                option_ids.add(ans["selected_option_id"])
-        
-        logger.info(f"[GET_RESULTS] Fetching {len(question_ids)} unique questions and {len(option_ids)} unique options")
-        
-        # Batch fetch questions
-        questions_map = {}
-        if question_ids:
-            try:
-                questions_res = (
-                    admin
-                    .table("questions")
-                    .select("id, question_text, category, question_type")
-                    .in_("id", list(question_ids))
-                    .execute()
-                )
-                questions_map = {q["id"]: q for q in (questions_res.data or [])}
-                logger.info(f"[GET_RESULTS] Fetched {len(questions_map)} questions")
-                print(f"Questions fetched: {len(questions_map)}")
-            except Exception as e:
-                logger.error(f"[GET_RESULTS] Failed to fetch questions: {str(e)}")
-        
-        # Batch fetch options
-        options_map = {}
-        if option_ids:
-            try:
-                options_res = (
-                    admin
-                    .table("question_options")
-                    .select("id, option_text, option_value")
-                    .in_("id", list(option_ids))
-                    .execute()
-                )
-                options_map = {opt["id"]: opt for opt in (options_res.data or [])}
-                logger.info(f"[GET_RESULTS] Fetched {len(options_map)} options")
-                print(f"Options fetched: {len(options_map)}")
-            except Exception as e:
-                logger.error(f"[GET_RESULTS] Failed to fetch options: {str(e)}")
-
-        # 5️⃣ Fetch facial emotion summary (secondary signal)
-        facial_summary = None
-        try:
-            session = EmotionService.get_or_create_emotion_session(
-                assessment_id=assessment_id,
-                user_id=user_id
-            )
-            if session and session.get("ended_at"):
-                facial_summary = EmotionService.aggregate_cv_emotions(session["id"])
-        except Exception as e:
-            logger.warning(f"Could not fetch emotion summary: {str(e)}")
-
-        # 6️⃣ Build response using manual data combination (NO JOINs)
-        mcq_answers = []
-        for ans in (mcq_res.data or []):
-            question_id = ans.get("question_id")
-            option_id = ans.get("selected_option_id")
-            
-            # Lookup question data from map
-            question_data = questions_map.get(question_id)
-            if not question_data:
-                logger.error(f"[GET_RESULTS] Question not found for ID: {question_id}")
-                raise Exception(f"Question not found for ID: {question_id}")
-            
-            # Lookup option data from map
-            option_data = options_map.get(option_id)
-            if not option_data:
-                logger.error(f"[GET_RESULTS] Option not found for ID: {option_id}")
-                raise Exception(f"Option not found for ID: {option_id}")
-            
-            mcq_answers.append({
-                "question_id": question_id,
-                "question_text": question_data["question_text"],
-                "category": question_data["category"],
-                "selected_option": option_data["option_text"],
-                "raw_score": ans.get("raw_score", 0),
-                "final_score": ans.get("final_score", 0),
-            })
-
-        text_answers = []
-        for ans in (text_res.data or []):
-            question_id = ans.get("question_id")
-            
-            # Lookup question data from map
-            question_data = questions_map.get(question_id)
-            if not question_data:
-                logger.error(f"[GET_RESULTS] Question not found for text answer ID: {question_id}")
-                raise Exception(f"Question not found for ID: {question_id}")
-            
-            text_answers.append({
-                "question_id": question_id,
-                "question_text": question_data["question_text"],
-                "category": question_data["category"],
-                "answer_text": ans.get("answer_text", ""),
-            })
-
-        # Log summary with category breakdown
-        logger.info(f"[GET_RESULTS] Returning {len(mcq_answers)} MCQ answers, {len(text_answers)} text answers")
-        logger.info(f"[GET_RESULTS] Total score: {assessment.get('total_score')}, Pressure: {assessment.get('pressure_level')}")
-        
-        # Log categories found
-        categories_found = set()
-        for ans in mcq_answers:
-            if ans.get("category"):
-                categories_found.add(ans["category"])
-        for ans in text_answers:
-            if ans.get("category"):
-                categories_found.add(ans["category"])
-        
-        logger.info(f"[GET_RESULTS] Categories found: {list(categories_found)}")
-        print(f"\n✅ Categories successfully loaded: {list(categories_found)}")
-
-        # 7️⃣ Derive emotion analysis from MCQ answers
-        emotion_analysis = None
-        try:
-            emotion_analysis = build_emotion_analysis(
-                mcq_answers=mcq_answers,
-                normalized_score=assessment.get("normalized_score"),
-                facial_summary=facial_summary,
-            )
-            logger.info(f"[GET_RESULTS] Emotion analysis: {emotion_analysis}")
-        except Exception as e:
-            logger.warning(f"[GET_RESULTS] Emotion derivation failed: {str(e)}")
+        # 5️⃣ Build backward-compatible emotion_analysis from computed results
+        emotion_analysis = {
+            "category_scores": cached.get("category_scores", {}),
+            "category_labels": cached.get("category_labels", {}),
+            "primary_emotion": cached.get("primary_emotion", "stable"),
+            "confidence": cached.get("confidence", 0.75),
+            "risk_level": cached.get("risk_level", "Low"),
+            "insight": (cached.get("insights") or [""])[0],
+            "facial_dominant": None,
+        }
 
         result = {
             "assessment_id": assessment["id"],
@@ -607,12 +493,150 @@ class AssessmentService:
             "pressure_level": assessment.get("pressure_level"),
             "mcq_answers": mcq_answers,
             "text_answers": text_answers,
-            "emotion_summary": facial_summary,
+            # PRIMARY: derived from answers via scoring.py
+            "category_scores": cached.get("category_scores", {}),
+            "emotion_summary": cached.get("emotion_summary", {}),
+            "insights": cached.get("insights", []),
+            # BACKWARD COMPAT
             "emotion_analysis": emotion_analysis,
         }
-        
-        logger.info(f"[GET_RESULTS] ✅ Successfully built result with {len(categories_found)} categories")
+
+        logger.info(f"[GET_RESULTS] ✅ Returning results with {len(mcq_answers)} MCQ, {len(text_answers)} text answers")
         return result
+
+    # -------------------------------------------------
+    # HELPER: Fetch answer display data (MCQ + text with question info)
+    # -------------------------------------------------
+    @staticmethod
+    def _fetch_answer_display_data(admin, assessment_id: str):
+        """Fetch MCQ and text answers with question/option display data."""
+
+        # Fetch raw answer rows
+        try:
+            mcq_res = (
+                admin.table("assessment_answers")
+                .select("question_id, selected_option_id, raw_score, final_score")
+                .eq("assessment_id", assessment_id)
+                .execute()
+            )
+        except Exception as e:
+            logger.error(f"[GET_RESULTS] Failed to fetch MCQ answers: {e}")
+            mcq_res = type('obj', (object,), {'data': []})()
+
+        try:
+            text_res = (
+                admin.table("assessment_text_answers")
+                .select("question_id, answer_text")
+                .eq("assessment_id", assessment_id)
+                .execute()
+            )
+        except Exception as e:
+            logger.error(f"[GET_RESULTS] Failed to fetch text answers: {e}")
+            text_res = type('obj', (object,), {'data': []})()
+
+        # Collect unique IDs for batch fetch
+        question_ids = set()
+        option_ids = set()
+        for ans in (mcq_res.data or []):
+            if ans.get("question_id"):
+                question_ids.add(ans["question_id"])
+            if ans.get("selected_option_id"):
+                option_ids.add(ans["selected_option_id"])
+        for ans in (text_res.data or []):
+            if ans.get("question_id"):
+                question_ids.add(ans["question_id"])
+
+        # Batch fetch questions
+        questions_map = {}
+        if question_ids:
+            try:
+                questions_res = (
+                    admin.table("questions")
+                    .select("id, question_text, category, question_type")
+                    .in_("id", list(question_ids))
+                    .execute()
+                )
+                questions_map = {q["id"]: q for q in (questions_res.data or [])}
+            except Exception as e:
+                logger.error(f"[GET_RESULTS] Failed to fetch questions: {e}")
+
+        # Batch fetch options
+        options_map = {}
+        if option_ids:
+            try:
+                options_res = (
+                    admin.table("question_options")
+                    .select("id, option_text, option_value")
+                    .in_("id", list(option_ids))
+                    .execute()
+                )
+                options_map = {opt["id"]: opt for opt in (options_res.data or [])}
+            except Exception as e:
+                logger.error(f"[GET_RESULTS] Failed to fetch options: {e}")
+
+        # Build enriched MCQ answers
+        mcq_answers = []
+        for ans in (mcq_res.data or []):
+            qid = ans.get("question_id")
+            oid = ans.get("selected_option_id")
+            q = questions_map.get(qid)
+            o = options_map.get(oid)
+            if not q:
+                raise Exception(f"Question not found for ID: {qid}")
+            if not o:
+                raise Exception(f"Option not found for ID: {oid}")
+            mcq_answers.append({
+                "question_id": qid,
+                "question_text": q["question_text"],
+                "category": q["category"],
+                "selected_option": o["option_text"],
+                "raw_score": ans.get("raw_score", 0),
+                "final_score": ans.get("final_score", 0),
+            })
+
+        # Build enriched text answers
+        text_answers = []
+        for ans in (text_res.data or []):
+            qid = ans.get("question_id")
+            q = questions_map.get(qid)
+            if not q:
+                raise Exception(f"Question not found for ID: {qid}")
+            text_answers.append({
+                "question_id": qid,
+                "question_text": q["question_text"],
+                "category": q["category"],
+                "answer_text": ans.get("answer_text", ""),
+            })
+
+        logger.info(f"[GET_RESULTS] Fetched {len(mcq_answers)} MCQ, {len(text_answers)} text answers")
+        return mcq_answers, text_answers
+
+    # -------------------------------------------------
+    # HELPER: Compute results from answers and cache them
+    # -------------------------------------------------
+    @staticmethod
+    def _compute_and_cache(admin, assessment, assessment_id, user_id, mcq_answers):
+        """Compute results from MCQ answers and cache in assessments table."""
+
+        computed = compute_results(
+            mcq_answers=mcq_answers,
+            normalized_score=assessment.get("normalized_score"),
+            pressure_level=assessment.get("pressure_level"),
+            total_score=assessment.get("total_score"),
+        )
+        logger.info(f"[GET_RESULTS] Computed results (v{computed.get('scoring_version')})")
+
+        # Attempt to cache in DB (graceful if columns don't exist yet)
+        try:
+            admin.table("assessments").update({
+                "computed_results": json.loads(json.dumps(computed)),
+                "last_computed_at": datetime.utcnow().isoformat(),
+            }).eq("id", assessment_id).eq("user_id", user_id).execute()
+            logger.info("[GET_RESULTS] Cached computed_results in DB")
+        except Exception as e:
+            logger.warning(f"[GET_RESULTS] Could not cache computed_results: {e}")
+
+        return computed
 
     # -------------------------------------------------
     # GET ASSESSMENT HISTORY
