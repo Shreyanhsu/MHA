@@ -2,6 +2,7 @@ from database.supabase_client import get_supabase_admin
 from datetime import datetime
 from typing import List, Dict, Any, Optional
 from services.emotion_service import EmotionService
+from services.emotion_derivation import build_emotion_analysis
 import json
 import logging
 
@@ -293,21 +294,57 @@ class AssessmentService:
         # -------------------------------------------------
         # END EMOTION SESSION + AGGREGATE (BEST EFFORT)
         # -------------------------------------------------
-        emotion_summary = None
+        facial_summary = None
         try:
-            # Get active emotion session for this assessment
             session = EmotionService.get_or_create_emotion_session(
                 assessment_id=assessment_id,
                 user_id=user_id
             )
             if session:
                 EmotionService.end_emotion_session(session["id"])
-                emotion_summary = EmotionService.aggregate_cv_emotions(
+                facial_summary = EmotionService.aggregate_cv_emotions(
                     session["id"]
                 )
-                logger.info(f"Emotion summary generated: {emotion_summary}")
+                logger.info(f"Facial summary generated: {facial_summary}")
         except Exception as e:
             logger.warning(f"Emotion aggregation failed: {str(e)}")
+
+        # -------------------------------------------------
+        # DERIVE EMOTION ANALYSIS FROM ANSWERS
+        # -------------------------------------------------
+        # Build answer dicts with category info for derivation
+        answers_with_category = []
+        for row in mcq_rows:
+            q = questions.get(row["question_id"])
+            cat = ""
+            if q:
+                # Need category — fetch it
+                cat = q.get("category", "")
+            answers_with_category.append({
+                "question_id": row["question_id"],
+                "final_score": row["final_score"],
+                "category": cat,
+            })
+
+        # Fetch categories for the questions (we didn't select category earlier)
+        if answers_with_category:
+            cat_res = (
+                admin
+                .table("questions")
+                .select("id, category")
+                .in_("id", [a["question_id"] for a in answers_with_category])
+                .execute()
+            )
+            cat_map = {q["id"]: q["category"] for q in (cat_res.data or [])}
+            for a in answers_with_category:
+                a["category"] = cat_map.get(a["question_id"], "")
+
+        emotion_analysis = build_emotion_analysis(
+            mcq_answers=answers_with_category,
+            normalized_score=normalized_score,
+            facial_summary=facial_summary,
+        )
+        logger.info(f"Emotion analysis: {emotion_analysis}")
 
         # -------------------------------------------------
         # UPDATE ASSESSMENT
@@ -327,7 +364,8 @@ class AssessmentService:
             "normalized_score": normalized_score,
             "pressure_level": pressure_level,
             "completed_at": completed_at,
-            "emotion_summary": emotion_summary,
+            "emotion_summary": facial_summary,
+            "emotion_analysis": emotion_analysis,
         }
 
     # -------------------------------------------------
@@ -477,15 +515,15 @@ class AssessmentService:
             except Exception as e:
                 logger.error(f"[GET_RESULTS] Failed to fetch options: {str(e)}")
 
-        # 5️⃣ Fetch emotion summary
-        emotion_summary = None
+        # 5️⃣ Fetch facial emotion summary (secondary signal)
+        facial_summary = None
         try:
             session = EmotionService.get_or_create_emotion_session(
                 assessment_id=assessment_id,
                 user_id=user_id
             )
             if session and session.get("ended_at"):
-                emotion_summary = EmotionService.aggregate_cv_emotions(session["id"])
+                facial_summary = EmotionService.aggregate_cv_emotions(session["id"])
         except Exception as e:
             logger.warning(f"Could not fetch emotion summary: {str(e)}")
 
@@ -549,6 +587,18 @@ class AssessmentService:
         logger.info(f"[GET_RESULTS] Categories found: {list(categories_found)}")
         print(f"\n✅ Categories successfully loaded: {list(categories_found)}")
 
+        # 7️⃣ Derive emotion analysis from MCQ answers
+        emotion_analysis = None
+        try:
+            emotion_analysis = build_emotion_analysis(
+                mcq_answers=mcq_answers,
+                normalized_score=assessment.get("normalized_score"),
+                facial_summary=facial_summary,
+            )
+            logger.info(f"[GET_RESULTS] Emotion analysis: {emotion_analysis}")
+        except Exception as e:
+            logger.warning(f"[GET_RESULTS] Emotion derivation failed: {str(e)}")
+
         result = {
             "assessment_id": assessment["id"],
             "completed_at": assessment.get("completed_at"),
@@ -557,7 +607,8 @@ class AssessmentService:
             "pressure_level": assessment.get("pressure_level"),
             "mcq_answers": mcq_answers,
             "text_answers": text_answers,
-            "emotion_summary": emotion_summary,
+            "emotion_summary": facial_summary,
+            "emotion_analysis": emotion_analysis,
         }
         
         logger.info(f"[GET_RESULTS] ✅ Successfully built result with {len(categories_found)} categories")

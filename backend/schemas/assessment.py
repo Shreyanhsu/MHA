@@ -84,3 +84,4 @@ class SubmitAssessmentResponse(BaseModel):
     pressure_level: Optional[str]
     completed_at: datetime
     emotion_summary: Optional[dict] = None
+    emotion_analysis: Optional[dict] = None

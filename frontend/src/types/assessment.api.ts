@@ -48,4 +48,14 @@ export interface SubmitAssessmentResponse {
   normalized_score: number;
   pressure_level: string;
   completed_at: string;
+  emotion_summary?: Record<string, number> | null;
+  emotion_analysis?: {
+    category_scores: Record<string, number>;
+    category_labels: Record<string, string>;
+    primary_emotion: string;
+    confidence: number;
+    risk_level: string;
+    insight: string;
+    facial_dominant: string | null;
+  } | null;
 }

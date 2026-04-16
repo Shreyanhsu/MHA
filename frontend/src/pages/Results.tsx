@@ -28,6 +28,16 @@ interface TextAnswer {
   answer_text: string;
 }
 
+interface EmotionAnalysis {
+  category_scores: Record<string, number>;
+  category_labels: Record<string, string>;
+  primary_emotion: string;
+  confidence: number;
+  risk_level: string;
+  insight: string;
+  facial_dominant: string | null;
+}
+
 interface AssessmentResult {
   assessment_id: string;
   completed_at: string;
@@ -37,6 +47,7 @@ interface AssessmentResult {
   mcq_answers: McqAnswer[];
   text_answers: TextAnswer[];
   emotion_summary: Record<string, number> | null;
+  emotion_analysis: EmotionAnalysis | null;
 }
 
 // ─── Constants ────────────────────────────────────────────────────────────────
@@ -96,25 +107,25 @@ function buildRecommendations(
 
   for (const { category, pct } of cats) {
     if (pct < 70) continue;
-    if (category.includes("academic") || category.includes("study")) {
+    if (category === "anxiety" || category.includes("mental") || category.includes("health")) {
+      recs.push({
+        title: "Seek Professional Support",
+        body: "Consider speaking with your campus counselor. Relaxation techniques and professional guidance can help manage anxiety.",
+      });
+    } else if (category === "mood" || category.includes("academic") || category.includes("study")) {
       recs.push({
         title: "Academic Balance",
         body: "Break large assignments into daily milestones. Celebrate small wins — momentum is more sustainable than marathon sessions.",
       });
-    } else if (category.includes("social") || category.includes("support")) {
+    } else if (category === "social" || category.includes("support")) {
       recs.push({
         title: "Build Your Support Network",
         body: "Reach out to friends, family, or a campus counselor. Social connection is one of the strongest buffers against mental health decline.",
       });
-    } else if (category.includes("lifestyle") || category.includes("sleep")) {
+    } else if (category === "lifestyle" || category.includes("sleep")) {
       recs.push({
         title: "Improve Sleep Hygiene",
         body: "Aim for 7–9 hours. Avoid screens 1 hour before bed and keep a consistent sleep schedule, even on weekends.",
-      });
-    } else if (category.includes("mental") || category.includes("health")) {
-      recs.push({
-        title: "Seek Professional Support",
-        body: "Consider speaking with your campus counselor. Asking for help is a strength, not a weakness.",
       });
     }
   }
@@ -198,18 +209,38 @@ export default function Results() {
   // ─── Derived data (memoised) ──────────────────────────────────────────────
 
   const categoryData = useMemo(() => {
+    // Prefer mapped category_scores from emotion_analysis (4 clean categories)
+    if (result?.emotion_analysis?.category_scores) {
+      const scores = result.emotion_analysis.category_scores;
+      const labels = result.emotion_analysis.category_labels || {};
+      return Object.entries(scores)
+        .filter(([, avg]) => avg > 0)
+        .map(([category, average]) => {
+          const pct = Math.round((average / LIKERT_MAX) * 100);
+          return {
+            category,
+            label: labels[category] || fmt(category),
+            average: parseFloat(average.toFixed(2)),
+            pct,
+          };
+        });
+    }
+    // Fallback: compute from raw mcq_answers
     if (!result?.mcq_answers?.length) return [];
     const map: Record<string, { total: number; count: number }> = {};
     for (const ans of result.mcq_answers) {
-      if (!map[ans.category]) map[ans.category] = { total: 0, count: 0 };
-      map[ans.category].total += ans.final_score;
-      map[ans.category].count += 1;
+      const cat = ans.category || "unknown";
+      if (!map[cat]) map[cat] = { total: 0, count: 0 };
+      map[cat].total += ans.final_score;
+      map[cat].count += 1;
     }
-    return Object.entries(map).map(([category, { total, count }]) => {
-      const average = parseFloat((total / count).toFixed(2));
-      const pct = Math.round((average / LIKERT_MAX) * 100);
-      return { category, label: fmt(category), average, pct };
-    });
+    return Object.entries(map)
+      .filter(([cat]) => cat !== "unknown")
+      .map(([category, { total, count }]) => {
+        const average = parseFloat((total / count).toFixed(2));
+        const pct = Math.round((average / LIKERT_MAX) * 100);
+        return { category, label: fmt(category), average, pct };
+      });
   }, [result]);
 
   const emotionData = useMemo(() => {
@@ -221,6 +252,8 @@ export default function Results() {
         value: parseFloat((value * 100).toFixed(1)),
       }));
   }, [result]);
+
+  const ea = result?.emotion_analysis ?? null;
 
   const recommendations = useMemo(
     () => (result ? buildRecommendations(result.pressure_level, categoryData) : []),
@@ -362,15 +395,95 @@ export default function Results() {
         </div>
       )}
 
-      {/* ── EMOTION INSIGHTS ───────────────────────────────────────────────── */}
-      {emotionData.length > 0 && (
+      {/* ── DERIVED EMOTION ANALYSIS ──────────────────────────────────────── */}
+      {ea && (
         <div className="mt-12">
-          <h2 className="text-2xl font-semibold text-gray-800 mb-2">Emotion Analysis</h2>
+          <h2 className="text-2xl font-semibold text-gray-800 mb-2">Emotional State Analysis</h2>
           <p className="text-sm text-gray-500 mb-6">
-            Detected from facial expressions captured during your assessment
+            Derived from your questionnaire responses
+            {ea.facial_dominant && " and supported by facial expression data"}
           </p>
 
-          {/* TOP-3 BADGES */}
+          {/* Primary Emotion + Risk + Confidence */}
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+            <div className={`rounded-2xl backdrop-blur-md border p-6 ${
+              ea.primary_emotion === "stable"
+                ? "bg-green-50/80 border-green-200"
+                : ea.risk_level === "High"
+                ? "bg-red-50/80 border-red-200"
+                : "bg-amber-50/80 border-amber-200"
+            }`}>
+              <p className="text-xs text-gray-500 uppercase tracking-wide mb-2">Primary Emotion</p>
+              <p className={`text-3xl font-bold capitalize ${
+                ea.primary_emotion === "stable"
+                  ? "text-green-700"
+                  : ea.risk_level === "High"
+                  ? "text-red-700"
+                  : "text-amber-700"
+              }`}>
+                {ea.primary_emotion}
+              </p>
+              {ea.facial_dominant && (
+                <p className="text-xs text-gray-500 mt-2">
+                  Facial signal: <span className="capitalize font-medium text-gray-600">{ea.facial_dominant}</span>
+                </p>
+              )}
+            </div>
+
+            <div className={`rounded-2xl backdrop-blur-md border p-6 ${
+              ea.risk_level === "Low"
+                ? "bg-green-50/80 border-green-200"
+                : ea.risk_level === "Moderate"
+                ? "bg-amber-50/80 border-amber-200"
+                : "bg-red-50/80 border-red-200"
+            }`}>
+              <p className="text-xs text-gray-500 uppercase tracking-wide mb-2">Risk Level</p>
+              <p className={`text-3xl font-bold ${
+                ea.risk_level === "Low"
+                  ? "text-green-700"
+                  : ea.risk_level === "Moderate"
+                  ? "text-amber-700"
+                  : "text-red-700"
+              }`}>
+                {ea.risk_level}
+              </p>
+              <p className="text-xs text-gray-500 mt-2">
+                Based on category scores and overall assessment
+              </p>
+            </div>
+
+            <div className="rounded-2xl bg-white/40 backdrop-blur-md border border-white/50 p-6">
+              <p className="text-xs text-gray-500 uppercase tracking-wide mb-2">Confidence</p>
+              <p className="text-3xl font-bold text-gray-800">
+                {Math.round(ea.confidence * 100)}%
+              </p>
+              <div className="w-full bg-gray-200 rounded-full h-2 mt-3">
+                <div
+                  className="h-2 rounded-full bg-teal-500 transition-all"
+                  style={{ width: `${Math.round(ea.confidence * 100)}%` }}
+                />
+              </div>
+            </div>
+          </div>
+
+          {/* Insight Text */}
+          {ea.insight && (
+            <div className="rounded-2xl bg-indigo-50/70 backdrop-blur-md border border-indigo-100 p-6">
+              <h3 className="font-semibold text-indigo-800 mb-2">Assessment Insight</h3>
+              <p className="text-sm text-indigo-700 leading-relaxed">{ea.insight}</p>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* ── FACIAL EMOTION DETAILS (secondary) ─────────────────────────────── */}
+      {emotionData.length > 0 && (
+        <div className="mt-12">
+          <h2 className="text-2xl font-semibold text-gray-800 mb-2">Facial Expression Data</h2>
+          <p className="text-sm text-gray-500 mb-6">
+            Secondary signal captured during your assessment
+          </p>
+
           <div className="flex flex-wrap gap-3 mb-6">
             {emotionData.slice(0, 3).map(({ name, value }, i) => {
               const ec = emotionColor(name);
@@ -390,8 +503,6 @@ export default function Results() {
             })}
           </div>
 
-          {/* CHARTS ROW */}
-          {/* PER-EMOTION INTERPRETATION CARDS */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {emotionData.map(({ name, value }) => {
               const ec = emotionColor(name);
