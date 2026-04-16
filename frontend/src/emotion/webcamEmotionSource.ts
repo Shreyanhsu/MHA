@@ -12,26 +12,36 @@ let started = false;
 let modelsLoaded = false;
 let modelLoadFailed = false;
 
+const MODEL_URL = "/models";
+const VIDEO_WIDTH = 640;
+const VIDEO_HEIGHT = 480;
+
 /* ---------------------------------------------
    LOAD FACE-API MODELS (ONCE)
 ---------------------------------------------- */
 
 async function loadFaceApiModels() {
   if (modelsLoaded) return;
-  if (modelLoadFailed) throw new Error("[WebcamEmotion] Model loading previously failed \u2014 skipping retry");
+  if (modelLoadFailed) throw new Error("[WebcamEmotion] Model loading previously failed — skipping retry");
 
-  console.log("[WebcamEmotion] Loading face-api models...");
-
-  const MODEL_URL = "/models/emotion";
+  console.log("[WebcamEmotion] Loading face-api models from", MODEL_URL);
 
   try {
-    await faceapi.nets.ssdMobilenetv1.loadFromUri(MODEL_URL);
+    // Verify model manifest is accessible before loading
+    const check = await fetch(`${MODEL_URL}/tiny_face_detector_model-weights_manifest.json`);
+    if (!check.ok) throw new Error(`Model manifest not found at ${MODEL_URL} (HTTP ${check.status})`);
+
+    await faceapi.nets.tinyFaceDetector.loadFromUri(MODEL_URL);
+    console.log("[WebcamEmotion] tinyFaceDetector loaded");
+
     await faceapi.nets.faceExpressionNet.loadFromUri(MODEL_URL);
+    console.log("[WebcamEmotion] faceExpressionNet loaded");
+
     modelsLoaded = true;
-    console.log("[WebcamEmotion] Face-api models loaded");
+    console.log("[WebcamEmotion] ✅ Models loaded successfully");
   } catch (err) {
     modelLoadFailed = true;
-    console.error("[WebcamEmotion] Model loading failed (tensor/shard corruption?):", err);
+    console.error("[WebcamEmotion] ❌ Model loading failed:", err);
     throw err;
   }
 }
@@ -45,6 +55,8 @@ function createHiddenVideo(): HTMLVideoElement {
   video.autoplay = true;
   video.muted = true;
   video.playsInline = true;
+  video.width = VIDEO_WIDTH;
+  video.height = VIDEO_HEIGHT;
   video.style.display = "none";
   document.body.appendChild(video);
   return video;
@@ -61,39 +73,42 @@ export async function startWebcamEmotionSource(): Promise<void> {
   console.log("[WebcamEmotion] Starting webcam emotion source");
 
   try {
-    // 1️⃣ Load face-api models FIRST
+    // 1. Load face-api models FIRST
     await loadFaceApiModels();
 
-    // 2️⃣ Create video
+    // 2. Create hidden video element with correct dimensions
     videoEl = createHiddenVideo();
 
-    // 3️⃣ Camera
+    // 3. Request camera
+    console.log("[WebcamEmotion] Requesting camera access...");
     stream = await navigator.mediaDevices.getUserMedia({
-      video: { facingMode: "user" },
+      video: { facingMode: "user", width: VIDEO_WIDTH, height: VIDEO_HEIGHT },
       audio: false,
     });
 
     videoEl.srcObject = stream;
 
-    await new Promise<void>((resolve) => {
+    await new Promise<void>((resolve, reject) => {
       videoEl!.onloadedmetadata = () => resolve();
+      videoEl!.onerror = (e) => reject(new Error(`Video element error: ${e}`));
     });
 
-    console.log("[WebcamEmotion] Camera initialized");
+    await videoEl.play();
+    console.log("[WebcamEmotion] ✅ Camera initialized — size:", videoEl.videoWidth, "x", videoEl.videoHeight);
 
-    // 4️⃣ Sample every 5s
+    // 4. Sample every 5s
     intervalId = window.setInterval(async () => {
-      if (!videoEl) return;
+      if (!videoEl || videoEl.readyState < 2) return;
 
       try {
         const detection = await faceapi
-          .detectSingleFace(
-            videoEl,
-            new faceapi.SsdMobilenetv1Options()
-          )
+          .detectSingleFace(videoEl, new faceapi.TinyFaceDetectorOptions())
           .withFaceExpressions();
 
-        if (!detection) return;
+        if (!detection) {
+          console.log("[WebcamEmotion] No face detected in frame");
+          return;
+        }
 
         const [emotion, confidence] = Object.entries(
           detection.expressions
@@ -106,11 +121,13 @@ export async function startWebcamEmotionSource(): Promise<void> {
           confidence: Number(confidence.toFixed(3)),
         });
       } catch (err) {
-        console.warn("[WebcamEmotion] Detection error:", err);
+        console.warn("[WebcamEmotion] Detection error (non-fatal):", err);
       }
     }, 5000);
+
+    console.log("[WebcamEmotion] Detection interval started (every 5s)");
   } catch (err) {
-    console.error("[WebcamEmotion] Failed to start:", err);
+    console.error("[WebcamEmotion] ❌ Failed to start — stopping cleanly:", err);
     stopWebcamEmotionSource();
     started = false;
     throw err;
