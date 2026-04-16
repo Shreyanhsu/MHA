@@ -10,10 +10,7 @@ import {
 } from "@/services/assessment.service";
 
 import { emotionAdapter } from "@/services/emotionAdapter";
-import {
-  startWebcamEmotionSource,
-  stopWebcamEmotionSource,
-} from "@/emotion/webcamEmotionSource";
+import { useWebcamEmotion } from "@/hooks/useWebcamEmotion";
 
 import type {
   AssessmentQuestionAPI,
@@ -23,7 +20,7 @@ import type {
 
 // Feature flag: set to true to enable webcam-based emotion detection.
 // Webcam is non-blocking and isolated from assessment flow.
-const ENABLE_WEBCAM_EMOTION = true;
+const ENABLE_WEBCAM_EMOTION = false;
 
 /* ---------------------------------------------
    TYPES
@@ -71,6 +68,12 @@ const useAssessment = (): UseAssessmentState => {
   const [isLoading, setIsLoading] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<unknown | null>(null);
+
+  /* ---------- WEBCAM EMOTION (non-blocking) ---------- */
+  useWebcamEmotion({
+    enabled: ENABLE_WEBCAM_EMOTION,
+    assessmentId,
+  });
 
   /* ---------- DERIVED ---------- */
 
@@ -145,14 +148,9 @@ const useAssessment = (): UseAssessmentState => {
       setIsLoading(false);
     }
 
-    // START EMOTION SYSTEM — non-blocking, isolated from assessment flow
+    // Emotion adapter started by useWebcamEmotion hook when ENABLE_WEBCAM_EMOTION is true
     if (ENABLE_WEBCAM_EMOTION && id) {
-      try {
-        emotionAdapter.start(id);
-        await startWebcamEmotionSource();
-      } catch (webcamErr) {
-        console.warn("[useAssessment] Webcam emotion failed (non-blocking):", webcamErr);
-      }
+      emotionAdapter.start(id);
     }
   }, []);
 
@@ -165,7 +163,6 @@ const useAssessment = (): UseAssessmentState => {
     }
 
     if (isLastLikertQuestion && ENABLE_WEBCAM_EMOTION) {
-      stopWebcamEmotionSource();
       emotionAdapter.stop();
     }
 
@@ -190,7 +187,6 @@ const useAssessment = (): UseAssessmentState => {
     if (!assessmentId) return;
 
     if (ENABLE_WEBCAM_EMOTION) {
-      stopWebcamEmotionSource();
       emotionAdapter.stop();
     }
 
@@ -237,7 +233,6 @@ const useAssessment = (): UseAssessmentState => {
 
   const reset = useCallback(() => {
     if (ENABLE_WEBCAM_EMOTION) {
-      stopWebcamEmotionSource();
       emotionAdapter.stop();
     }
 
