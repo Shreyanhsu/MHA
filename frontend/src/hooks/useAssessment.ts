@@ -21,6 +21,10 @@ import type {
   SubmitAssessmentResponse,
 } from "@/types/assessment.api";
 
+// Feature flag: set to true to enable webcam-based emotion detection.
+// Disabled by default to prevent tensor/model errors from blocking assessments.
+const ENABLE_WEBCAM_EMOTION = false;
+
 /* ---------------------------------------------
    TYPES
 ---------------------------------------------- */
@@ -115,11 +119,12 @@ const useAssessment = (): UseAssessmentState => {
     setIsLoading(true);
     setError(null);
 
+    let id: string = "";
+
     try {
       const questionsRes = await fetchAssessmentQuestions();
       setQuestions(questionsRes);
 
-      let id: string;
       try {
         const active = await getActiveAssessment();
         id = active.assessment_id;
@@ -133,14 +138,21 @@ const useAssessment = (): UseAssessmentState => {
       setAnswers({});
       setResult(null);
 
-      // 🔥 START EMOTION SYSTEM
-      emotionAdapter.start(id);
-      await startWebcamEmotionSource();
     } catch (err) {
       setError(err);
       throw err;
     } finally {
       setIsLoading(false);
+    }
+
+    // START EMOTION SYSTEM — non-blocking, isolated from assessment flow
+    if (ENABLE_WEBCAM_EMOTION && id) {
+      try {
+        emotionAdapter.start(id);
+        await startWebcamEmotionSource();
+      } catch (webcamErr) {
+        console.warn("[useAssessment] Webcam emotion failed (non-blocking):", webcamErr);
+      }
     }
   }, []);
 
@@ -152,7 +164,7 @@ const useAssessment = (): UseAssessmentState => {
       return;
     }
 
-    if (isLastLikertQuestion) {
+    if (isLastLikertQuestion && ENABLE_WEBCAM_EMOTION) {
       stopWebcamEmotionSource();
       emotionAdapter.stop();
     }
@@ -177,8 +189,10 @@ const useAssessment = (): UseAssessmentState => {
   const submit = useCallback(async () => {
     if (!assessmentId) return;
 
-    stopWebcamEmotionSource();
-    emotionAdapter.stop();
+    if (ENABLE_WEBCAM_EMOTION) {
+      stopWebcamEmotionSource();
+      emotionAdapter.stop();
+    }
 
     for (const q of questions) {
       const v = answers[q.id];
@@ -222,8 +236,10 @@ const useAssessment = (): UseAssessmentState => {
   }, [assessmentId, answers, questions]);
 
   const reset = useCallback(() => {
-    stopWebcamEmotionSource();
-    emotionAdapter.stop();
+    if (ENABLE_WEBCAM_EMOTION) {
+      stopWebcamEmotionSource();
+      emotionAdapter.stop();
+    }
 
     setQuestions([]);
     setCurrentIndex(0);

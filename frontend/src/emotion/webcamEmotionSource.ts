@@ -1,4 +1,4 @@
-import * as faceapi from "face-api.js";
+import * as faceapi from "@vladmandic/face-api";
 import { emotionAdapter } from "@/services/emotionAdapter";
 
 /* ---------------------------------------------
@@ -10,6 +10,7 @@ let videoEl: HTMLVideoElement | null = null;
 let intervalId: number | null = null;
 let started = false;
 let modelsLoaded = false;
+let modelLoadFailed = false;
 
 /* ---------------------------------------------
    LOAD FACE-API MODELS (ONCE)
@@ -17,16 +18,22 @@ let modelsLoaded = false;
 
 async function loadFaceApiModels() {
   if (modelsLoaded) return;
+  if (modelLoadFailed) throw new Error("[WebcamEmotion] Model loading previously failed \u2014 skipping retry");
 
   console.log("[WebcamEmotion] Loading face-api models...");
 
   const MODEL_URL = "/models/emotion";
 
-  await faceapi.nets.ssdMobilenetv1.loadFromUri(MODEL_URL);
-  await faceapi.nets.faceExpressionNet.loadFromUri(MODEL_URL);
-
-  modelsLoaded = true;
-  console.log("[WebcamEmotion] Face-api models loaded");
+  try {
+    await faceapi.nets.ssdMobilenetv1.loadFromUri(MODEL_URL);
+    await faceapi.nets.faceExpressionNet.loadFromUri(MODEL_URL);
+    modelsLoaded = true;
+    console.log("[WebcamEmotion] Face-api models loaded");
+  } catch (err) {
+    modelLoadFailed = true;
+    console.error("[WebcamEmotion] Model loading failed (tensor/shard corruption?):", err);
+    throw err;
+  }
 }
 
 /* ---------------------------------------------

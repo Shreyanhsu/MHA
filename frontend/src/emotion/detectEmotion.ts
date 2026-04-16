@@ -1,4 +1,4 @@
-import * as faceapi from "face-api.js";
+import * as faceapi from "@vladmandic/face-api";
 
 export async function detectEmotion(video: HTMLVideoElement) {
   if (video.readyState < 2) return null;
