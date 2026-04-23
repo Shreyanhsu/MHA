@@ -379,6 +379,80 @@ def delete_admin_question(question_id: int, user: dict = Depends(require_admin))
 
 
 # -------------------------------------------------
+# QUESTION OPTIONS (CRUD)
+# -------------------------------------------------
+@router.post("/questions/{question_id}/options", status_code=status.HTTP_201_CREATED)
+def create_question_option(question_id: int, payload: dict, user: dict = Depends(require_admin)):
+    """Add an option to a question."""
+    admin = get_supabase_admin()
+
+    option_data = {
+        "question_id": question_id,
+        "option_text": payload["option_text"],
+        "option_value": payload["option_value"],
+    }
+
+    res = admin.table("question_options").insert(option_data).execute()
+    if not res.data:
+        raise HTTPException(status_code=500, detail="Failed to create option")
+
+    return res.data[0]
+
+
+@router.put("/questions/{question_id}/options/{option_id}")
+def update_question_option(
+    question_id: int,
+    option_id: int,
+    payload: dict,
+    user: dict = Depends(require_admin)
+):
+    """Update a question option."""
+    admin = get_supabase_admin()
+
+    update_data = {}
+    for field in ["option_text", "option_value"]:
+        if field in payload:
+            update_data[field] = payload[field]
+
+    if not update_data:
+        raise HTTPException(status_code=400, detail="No fields to update")
+
+    res = (
+        admin.table("question_options")
+        .update(update_data)
+        .eq("id", option_id)
+        .eq("question_id", question_id)
+        .execute()
+    )
+    if not res.data:
+        raise HTTPException(status_code=404, detail="Option not found")
+
+    return res.data[0]
+
+
+@router.delete("/questions/{question_id}/options/{option_id}")
+def delete_question_option(
+    question_id: int,
+    option_id: int,
+    user: dict = Depends(require_admin)
+):
+    """Delete a question option."""
+    admin = get_supabase_admin()
+
+    res = (
+        admin.table("question_options")
+        .delete()
+        .eq("id", option_id)
+        .eq("question_id", question_id)
+        .execute()
+    )
+    if not res.data:
+        raise HTTPException(status_code=404, detail="Option not found")
+
+    return {"message": "Option deleted", "id": option_id}
+
+
+# -------------------------------------------------
 # EMOTIONS
 # -------------------------------------------------
 @router.get("/emotions")

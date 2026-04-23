@@ -86,6 +86,7 @@ export default function Questionnaire() {
             totalQuestions={questions.length}
             question={currentQuestion.question_text}
             description={currentQuestion.description}
+            category={currentQuestion.category}
           >
             {hasOptions ? (
               <div className="space-y-3 mt-6">

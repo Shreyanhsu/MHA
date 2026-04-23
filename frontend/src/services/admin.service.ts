@@ -143,6 +143,21 @@ export const adminApi = {
     return data;
   },
 
+  createQuestionOption: async (questionId: number, payload: { option_text: string; option_value: number }) => {
+    const { data } = await assessmentApi.post(`/admin/questions/${questionId}/options`, payload);
+    return data;
+  },
+
+  updateQuestionOption: async (questionId: number, optionId: number, payload: { option_text?: string; option_value?: number }) => {
+    const { data } = await assessmentApi.put(`/admin/questions/${questionId}/options/${optionId}`, payload);
+    return data;
+  },
+
+  deleteQuestionOption: async (questionId: number, optionId: number) => {
+    const { data } = await assessmentApi.delete(`/admin/questions/${questionId}/options/${optionId}`);
+    return data;
+  },
+
   getEmotions: async () => {
     const { data } = await assessmentApi.get("/admin/emotions");
     return data as EmotionData;

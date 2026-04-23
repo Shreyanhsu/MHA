@@ -24,6 +24,8 @@ CATEGORY_MAP: Dict[str, str] = {
     "social_support":         "social",
     "lifestyle":              "lifestyle",
     "protective_factors":     "lifestyle",
+    "behavioral":             "anxiety",
+    "open_ended":             "social",
 }
 
 HIGH_LEVEL_CATEGORIES = ["anxiety", "mood", "social", "lifestyle"]

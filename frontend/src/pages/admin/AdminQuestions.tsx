@@ -11,6 +11,8 @@ const CATEGORIES = [
   "social_support",
   "lifestyle",
   "protective_factors",
+  "behavioral",
+  "open_ended",
 ];
 
 const QUESTION_TYPES = ["likert", "open_text"];
@@ -109,6 +111,8 @@ export default function AdminQuestions() {
       social_support: "bg-blue-500/15 text-blue-400",
       lifestyle: "bg-green-500/15 text-green-400",
       protective_factors: "bg-teal-500/15 text-teal-400",
+      behavioral: "bg-indigo-500/15 text-indigo-400",
+      open_ended: "bg-cyan-500/15 text-cyan-400",
     };
     return (
       <span className={`inline-flex px-2 py-0.5 rounded-full text-xs font-medium ${colors[cat] || "bg-gray-700 text-gray-400"}`}>
