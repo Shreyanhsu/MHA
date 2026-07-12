@@ -1,0 +1,28 @@
+{
+  "name": "mha",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Mental Health Assessment Platform - Playwright E2E framework",
+  "scripts": {
+    "test:e2e": "playwright test",
+    "test:e2e:headed": "playwright test --headed",
+    "test:e2e:ui": "playwright test --ui",
+    "test:e2e:chromium": "playwright test --project=chromium",
+    "test:e2e:firefox": "playwright test --project=firefox",
+    "test:e2e:edge": "playwright test --project=msedge",
+    "test:e2e:report": "playwright show-report tests/reports/html",
+    "test:e2e:codegen": "playwright codegen",
+    "test:signup:single": "playwright test tests/signup/signup.single.spec.ts --project=chromium",
+    "test:signup:single:headed": "playwright test tests/signup/signup.single.spec.ts --project=chromium --headed",
+    "test:signup:concurrent5": "playwright test tests/signup/signup.concurrent5.spec.ts --project=chromium",
+    "test:signup:concurrent5:headed": "playwright test tests/signup/signup.concurrent5.spec.ts --project=chromium --headed",
+    "test:signup:adaptive": "playwright test tests/signup/signup.adaptive.spec.ts --project=chromium",
+    "test:signup:adaptive:headed": "playwright test tests/signup/signup.adaptive.spec.ts --project=chromium --headed",
+    "test:signup:capacity": "playwright test tests/signup/signup.adaptive.spec.ts --project=chromium",
+    "test:signup:report": "playwright show-report tests/reports/html"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.61.1",
+    "dotenv": "^17.4.2"
+  }
+}

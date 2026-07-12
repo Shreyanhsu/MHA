@@ -230,6 +230,32 @@ pnpm-debug.log*
 coverage/
 junit.xml
 
+# ============================================================================
+# PLAYWRIGHT E2E
+# ============================================================================
+
+# Generated reports & run artifacts (keep directory .gitkeep files)
+tests/reports/**
+!tests/reports/.gitkeep
+!tests/reports/README.md
+Concurrency_Threshold_Report.md
+Playwright_Test_Execution_Report.md
+tests/screenshots/**
+!tests/screenshots/.gitkeep
+tests/traces/**
+!tests/traces/.gitkeep
+tests/artifacts/**
+!tests/artifacts/.gitkeep
+
+# Playwright default output dirs (if created at repo root)
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/
+
+# Local Playwright env overrides
+tests/config/.env.local
+
 # Tailwind CSS
 .tailwindcss/
 tailwind.config.js.example
