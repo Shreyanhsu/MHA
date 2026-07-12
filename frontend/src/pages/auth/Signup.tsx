@@ -4,7 +4,12 @@ import { Container } from "@/components/Common/Container";
 import { Button } from "@/components/Common/Button";
 import { signup } from "@/services/auth.service";
 import { useAuth } from "@/context/AuthContext";
-
+import {
+  createRequestId,
+  hashEmail,
+  logSignup,
+  maskEmail,
+} from "@/lib/signupLogger";
 
 export default function Signup() {
   const navigate = useNavigate();
@@ -38,6 +43,24 @@ export default function Signup() {
     e.preventDefault();
     setError("");
 
+    const requestId = createRequestId();
+    const started = performance.now();
+    const emailMask = maskEmail(form.email);
+    let emailHash: string | null = null;
+    try {
+      if (form.email) emailHash = await hashEmail(form.email);
+    } catch {
+      emailHash = null;
+    }
+
+    logSignup({
+      event: "SIGNUP_UI_START",
+      stage: "UI_START",
+      request_id: requestId,
+      email_mask: emailMask,
+      email_hash: emailHash,
+    });
+
     // Basic validation (frontend only)
     if (
       !form.fullName ||
@@ -48,24 +71,69 @@ export default function Signup() {
       !form.course ||
       !form.year
     ) {
+      logSignup({
+        event: "SIGNUP_UI_VALIDATION_FAIL",
+        stage: "VALIDATION",
+        request_id: requestId,
+        email_mask: emailMask,
+        email_hash: emailHash,
+        error_class: "VALIDATION_ERROR",
+      });
       setError("Please fill in all required fields.");
       return;
     }
 
+    logSignup({
+      event: "SIGNUP_UI_VALIDATION_OK",
+      stage: "VALIDATION",
+      request_id: requestId,
+      email_mask: emailMask,
+      email_hash: emailHash,
+    });
+
     try {
-await signup({
-  email: form.email,
-  password: form.password,
-  full_name: form.fullName,
-  date_of_birth: form.dob, // input[type="date"] → YYYY-MM-DD
-  college_name: form.college,
-  course_name: form.course,
-  course_year: Number(form.year),
-});
+      const data = await signup(
+        {
+          email: form.email,
+          password: form.password,
+          full_name: form.fullName,
+          date_of_birth: form.dob, // input[type="date"] → YYYY-MM-DD
+          college_name: form.college,
+          course_name: form.course,
+          course_year: Number(form.year),
+        },
+        requestId
+      );
 
-navigate("/login");
+      logSignup({
+        event: "SIGNUP_UI_SUCCESS",
+        stage: "UI_SUCCESS",
+        request_id: requestId,
+        email_mask: emailMask,
+        email_hash: emailHash,
+        duration_ms: Math.round(performance.now() - started),
+        user_id: data?.user_id ?? null,
+        auth_success: true,
+        profile_success: true,
+        http_status: 201,
+      });
 
-    } catch (err: any) {  
+      navigate("/login");
+    } catch (err: any) {
+      logSignup({
+        event: "SIGNUP_UI_FAIL",
+        stage: "UI_FAIL",
+        request_id: requestId,
+        email_mask: emailMask,
+        email_hash: emailHash,
+        duration_ms: Math.round(performance.now() - started),
+        http_status: err?.response?.status ?? null,
+        exception_type: err?.name || "Error",
+        error_message: err?.message,
+        response_detail: err?.response?.data ?? null,
+        auth_success: false,
+        profile_success: false,
+      });
       setError("Unable to create account. Please try again.");
     }
   };

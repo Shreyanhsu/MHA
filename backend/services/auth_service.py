@@ -5,6 +5,14 @@ from database.supabase_client import (
     get_supabase_admin,
 )
 from schemas.auth import SignupRequest, LoginRequest
+from core.request_context import set_signup_auth_success, set_signup_profile_success
+from core.signup_logging import (
+    SIGNUP_SLOW_MS,
+    StageTimer,
+    classify_signup_error,
+    extract_supabase_error,
+    log_signup_event,
+)
 
 
 class AuthService:
@@ -14,19 +22,71 @@ class AuthService:
     # -------------------------------------------------
     @staticmethod
     def signup(data: SignupRequest) -> dict:
+        total_timer = StageTimer()
+
         anon = get_supabase_anon()
         admin = get_supabase_admin()
 
         # 1️⃣ Create or fetch auth user
-        auth_res = anon.auth.sign_up({
-            "email": data.email,
-            "password": data.password,
-        })
+        log_signup_event(
+            "SIGNUP_AUTH_START",
+            stage="AUTH",
+            email=data.email,
+            auth_success=False,
+            profile_success=False,
+        )
+        auth_timer = StageTimer()
+        try:
+            auth_res = anon.auth.sign_up({
+                "email": data.email,
+                "password": data.password,
+            })
+        except Exception as e:
+            log_signup_event(
+                "SIGNUP_AUTH_FAIL",
+                stage="AUTH",
+                email=data.email,
+                duration_ms=auth_timer.ms(),
+                auth_success=False,
+                profile_success=False,
+                exception_type=type(e).__name__,
+                error_message=str(e),
+                supabase_error=extract_supabase_error(e),
+                error_class=classify_signup_error(e, auth_success=False),
+                level="error",
+            )
+            raise
 
         if not auth_res or not auth_res.user:
+            log_signup_event(
+                "SIGNUP_AUTH_FAIL",
+                stage="AUTH",
+                email=data.email,
+                duration_ms=auth_timer.ms(),
+                auth_success=False,
+                profile_success=False,
+                exception_type="AuthNoUser",
+                error_message="Failed to create auth user",
+                error_class="AUTH_ERROR",
+                level="error",
+            )
             raise Exception("Failed to create auth user")
 
         user = auth_res.user
+        user_id = user.id
+        auth_duration_ms = auth_timer.ms()
+        set_signup_auth_success(user_id)
+
+        log_signup_event(
+            "SIGNUP_AUTH_SUCCESS",
+            stage="AUTH",
+            email=data.email,
+            user_id=user_id,
+            duration_ms=auth_duration_ms,
+            auth_success=True,
+            profile_success=False,
+            has_session=bool(getattr(auth_res, "session", None)),
+        )
 
         # 2️⃣ Build profile payload (JSON-safe)
         profile_payload = {
@@ -40,23 +100,102 @@ class AuthService:
             profile_payload["date_of_birth"] = data.date_of_birth.isoformat()
 
         # 3️⃣ Check if profile exists
-        existing_profile = (
-            admin
-            .table("profiles")
-            .select("id")
-            .eq("id", user.id)
-            .execute()
+        profile_timer = StageTimer()
+        log_signup_event(
+            "SIGNUP_PROFILE_LOOKUP_START",
+            stage="PROFILE_LOOKUP",
+            email=data.email,
+            user_id=user_id,
+            auth_success=True,
+            profile_success=False,
         )
 
-        if existing_profile.data:
-            # 🔁 UPDATE existing profile
-            (
+        try:
+            existing_profile = (
                 admin
                 .table("profiles")
-                .update(profile_payload)
+                .select("id")
                 .eq("id", user.id)
                 .execute()
             )
+        except Exception as e:
+            log_signup_event(
+                "SIGNUP_PROFILE_LOOKUP_FAIL",
+                stage="PROFILE_LOOKUP",
+                email=data.email,
+                user_id=user_id,
+                duration_ms=profile_timer.ms(),
+                auth_success=True,
+                profile_success=False,
+                exception_type=type(e).__name__,
+                error_message=str(e),
+                supabase_error=extract_supabase_error(e),
+                error_class=classify_signup_error(e, auth_success=True),
+                level="error",
+            )
+            raise
+
+        profile_exists = bool(existing_profile.data)
+        log_signup_event(
+            "SIGNUP_PROFILE_LOOKUP_RESULT",
+            stage="PROFILE_LOOKUP",
+            email=data.email,
+            user_id=user_id,
+            auth_success=True,
+            profile_success=False,
+            exists=profile_exists,
+            duration_ms=profile_timer.ms(),
+        )
+
+        if profile_exists:
+            # 🔁 UPDATE existing profile
+            log_signup_event(
+                "SIGNUP_PROFILE_UPDATE_START",
+                stage="PROFILE_UPDATE",
+                email=data.email,
+                user_id=user_id,
+                auth_success=True,
+                profile_success=False,
+                profile_op="update",
+            )
+            update_timer = StageTimer()
+            try:
+                (
+                    admin
+                    .table("profiles")
+                    .update(profile_payload)
+                    .eq("id", user.id)
+                    .execute()
+                )
+            except Exception as e:
+                log_signup_event(
+                    "SIGNUP_PROFILE_UPDATE_FAIL",
+                    stage="PROFILE_UPDATE",
+                    email=data.email,
+                    user_id=user_id,
+                    duration_ms=update_timer.ms(),
+                    auth_success=True,
+                    profile_success=False,
+                    profile_op="update",
+                    exception_type=type(e).__name__,
+                    error_message=str(e),
+                    supabase_error=extract_supabase_error(e),
+                    error_class=classify_signup_error(e, auth_success=True),
+                    level="error",
+                )
+                raise
+
+            log_signup_event(
+                "SIGNUP_PROFILE_UPDATE_SUCCESS",
+                stage="PROFILE_UPDATE",
+                email=data.email,
+                user_id=user_id,
+                duration_ms=update_timer.ms(),
+                auth_success=True,
+                profile_success=True,
+                profile_op="update",
+            )
+            profile_op = "update"
         else:
             # ➕ INSERT new profile
             insert_payload = {
@@ -64,11 +203,83 @@ class AuthService:
                 **profile_payload,
             }
 
-            (
-                admin
-                .table("profiles")
-                .insert(insert_payload)
-                .execute()
+            log_signup_event(
+                "SIGNUP_PROFILE_INSERT_START",
+                stage="PROFILE_INSERT",
+                email=data.email,
+                user_id=user_id,
+                auth_success=True,
+                profile_success=False,
+                profile_op="insert",
+            )
+            insert_timer = StageTimer()
+            try:
+                (
+                    admin
+                    .table("profiles")
+                    .insert(insert_payload)
+                    .execute()
+                )
+            except Exception as e:
+                log_signup_event(
+                    "SIGNUP_PROFILE_INSERT_FAIL",
+                    stage="PROFILE_INSERT",
+                    email=data.email,
+                    user_id=user_id,
+                    duration_ms=insert_timer.ms(),
+                    auth_success=True,
+                    profile_success=False,
+                    profile_op="insert",
+                    exception_type=type(e).__name__,
+                    error_message=str(e),
+                    supabase_error=extract_supabase_error(e),
+                    error_class=classify_signup_error(e, auth_success=True),
+                    level="error",
+                )
+                raise
+
+            log_signup_event(
+                "SIGNUP_PROFILE_INSERT_SUCCESS",
+                stage="PROFILE_INSERT",
+                email=data.email,
+                user_id=user_id,
+                duration_ms=insert_timer.ms(),
+                auth_success=True,
+                profile_success=True,
+                profile_op="insert",
+            )
+            profile_op = "insert"
+
+        profile_duration_ms = profile_timer.ms()
+        total_ms = total_timer.ms()
+        set_signup_profile_success()
+
+        log_signup_event(
+            "SIGNUP_SERVICE_SUCCESS",
+            stage="SERVICE",
+            email=data.email,
+            user_id=user_id,
+            duration_ms=total_ms,
+            auth_success=True,
+            profile_success=True,
+            auth_duration_ms=round(auth_duration_ms, 2),
+            profile_duration_ms=round(profile_duration_ms, 2),
+            profile_op=profile_op,
+        )
+
+        if total_ms > SIGNUP_SLOW_MS:
+            log_signup_event(
+                "SIGNUP_SLOW",
+                stage="SERVICE",
+                email=data.email,
+                user_id=user_id,
+                duration_ms=total_ms,
+                auth_success=True,
+                profile_success=True,
+                auth_duration_ms=round(auth_duration_ms, 2),
+                profile_duration_ms=round(profile_duration_ms, 2),
+                slow_threshold_ms=SIGNUP_SLOW_MS,
+                level="warning",
             )
 
         return {
