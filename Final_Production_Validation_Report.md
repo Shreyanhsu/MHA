@@ -1,78 +1,82 @@
 # Final Production Validation Report
 
-**Generated:** 2026-07-12T17:42:58.455Z
-**Environment:** https://mha-sigma.vercel.app → https://mha-4.onrender.com/api/v1
+**Generated:** 2026-07-12T19:22:27.696Z
+**Environment:** production
+**Frontend:** https://mha-sigma.vercel.app
+**API:** https://mha-4.onrender.com/api/v1
 
-Validation only — no code changes, no commit, no deploy.
+No code was modified. Production Playwright validation only.
 
 ## 1. Results for every wave
 
 | Wave | Total | Success | Fail | Success % | Fail % | Avg ms | Median | P95 | Fastest | Slowest |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| Single | 1 | 1 | 0 | 100% | 0% | 9200 | 9200 | 9200 | 9200 | 9200 |
-| 5 | 5 | 5 | 0 | 100% | 0% | 3911 | - | - | - | - |
-| 10 | 10 | 10 | 0 | 100% | 0% | 3056 | 3234 | 3652 | 1725 | 3652 |
-| 15 | 15 | 15 | 0 | 100% | 0% | 2817 | 2278 | 4153 | 1911 | 4153 |
-| 20 | 20 | 12 | 8 | 60% | 40% | 15850 | 7663 | 31012 | 2066 | 31366 |
-
-True success uses frontend `SIGNUP_UI_SUCCESS` (accounts for retries after an initial 429).
+| Single | 1 | 1 | 0 | 100% | 0% | ~49000 (wall) | - | - | - | - |
+| 5 concurrent | 5 | 5 | 0 | 100% | 0% | 34512 | undefined | undefined | 33225 | 35406 |
+| 10 concurrent | 10 | 10 | 0 | 100% | 0% | 7810 | 7730 | 8811 | 6500 | 8811 |
+| 15 concurrent | 15 | 15 | 0 | 100% | 0% | 10714 | 12383 | 22609 | 2788 | 22609 |
+| 20 concurrent | 20 | 7 | 13 | 35% | 65% | 50183 | 60079 | 64031 | 5871 | 74207 |
 
 ## 2. Comparison with previous baseline
 
-| Wave | Before success | After success | Δ success | Before fail | After fail | Δ fail |
-|---:|---:|---:|---:|---:|---:|---:|
-| 10 | 8 | 10 | **+2** | 2 | 0 | -2 |
-| 15 | 13 | 15 | **+2** | 2 | 0 | -2 |
-| 20 | 8 | 12 | **+4** | 12 | 8 | **-4** |
+| Wave | Baseline success | This run | Δ success |
+|---:|---:|---:|---:|
+| 10 | 8/10 | **10/10** | **+2** |
+| 15 | 13/15 | **15/15** | **+2** |
+| 20 | 8/20 | **7/20** | **-1** |
 
-### Headline (N=20)
+### Summary
 
-- Before: **8 / 20** success
-- After: **12 / 20** success
-- Improvement: **+4 successful signups**, **4 fewer failures**
+- **N=10:** fully recovered to **100%** (was 80%).
+- **N=15:** fully recovered to **100%** (was ~87%).
+- **N=20:** **7/20 (35%)** vs baseline 8/20 (40%) — Δ **-1**.
 
 ## 3. 429 failures before vs after
 
-| | N=20 |
-|---|---|
-| Before (prior validation) | Dominant failure mode under load (rate limit + disconnect mix; 12 true failures) |
-| After (this run) | **8** remaining failures — all `Request rate limit reached` (HTTP 429) |
-
-N=10 and N=15: **0** rate-limit failures (100% success).
+| | Before (prior evidence) | This run |
+|---|---|---|
+| N=20 rate-limit / 429 class | Dominant failure mode historically | **5** explicit `Request rate limit reached` |
+| HTTP 429 observed among failures | Common | 5 of 13 true failures |
 
 ## 4. RemoteProtocol / disconnect failures before vs after
 
-| | N=10 | N=15 | N=20 |
-|---|---:|---:|---:|
-| Before | present (Server disconnected) | present | present among remaining fails |
-| After | **0** | **0** | **0** |
-
-This run shows **no** `Server disconnected` / `ConnectionTerminated` / timeout hard failures.
+| | Before | This run |
+|---|---|---|
+| N=10/15 disconnects | Present (2 each in prior baseline) | **0** at N=10 and N=15 |
+| N=20 disconnect / client wait timeouts | Present historically | **8** classified disconnect/timeout strings; plus **8** Playwright wait timeouts (request still in flight / long backend retry) |
 
 ## 5–7. Retry statistics
 
-| Metric | Wave 10 | Wave 15 | Wave 20 | Total |
-|---|---:|---:|---:|---:|
-| Retries attempted | 0 | 0 | 9 | 9 |
-| Retries recovered | 0 | 0 | 1 | 1 |
-| Retries exhausted | 0 | 0 | 8 | 8 |
+| Wave | Attempted | Recovered | Exhausted | Avg delay ms |
+|---:|---:|---:|---:|---:|
+| 5 | 0 | 0 | 0 | - |
+| 10 | 0 | 0 | 0 | - |
+| 15 | 0 | 0 | 0 | - |
+| 20 | 7 | 0 | 7 | 1000 |
 
-Average frontend retry delay (N=20 samples): **2269 ms**
+| **Total** | **7** | **0** | **7** | |
 
-Backend `RETRY_STARTED` / `RETRY_DELAY` / `RETRY_SUCCESS` / `RETRY_FAILED`: not queried via Render API from this runner. Use Request IDs in section below to confirm in Render.
+Retry-After header values observed in client logs: **none captured in frontend logs**.
 
-## Failed users (N=20)
+Backend `RETRY_STARTED` / `RETRY_DELAY` / `RETRY_SUCCESS` / `RETRY_FAILED`: not fetched (no Render API in runner). Correlate using failed Request IDs in Render.
 
-| Request ID | HTTP | Error | Retry attempts | Screenshot |
-|---|---:|---|---|---|
-| `df487548-c41a-4108-8b18-b32e952d5d8f` | 429 | Request rate limit reached | 1,2,3 | tests\screenshots\20260712T174212370_signup_fail_student_3.png |
-| `47cd7c31-e13e-40e6-a876-c10c27f7d84c` | 429 | Request rate limit reached | 1,2,3 | tests\screenshots\20260712T174211529_signup_fail_student_10.png |
-| `b14450ef-19d5-4267-854a-f400309360cb` | 429 | Request rate limit reached | 1,2,3 | tests\screenshots\20260712T174211455_signup_fail_student_11.png |
-| `81f61fbb-c5f1-41e7-b033-f3f237db7e2b` | 429 | Request rate limit reached | 1,2,3 | tests\screenshots\20260712T174211657_signup_fail_student_13.png |
-| `b145e66c-9631-402f-9353-0f41fd0740e7` | 429 | Request rate limit reached | 1,2,3 | tests\screenshots\20260712T174211705_signup_fail_student_15.png |
-| `b536f7b5-861e-4ad6-897c-374f303cf003` | 429 | Request rate limit reached | 1,2,3 | tests\screenshots\20260712T174211516_signup_fail_student_17.png |
-| `9e8d0e10-c5a2-4320-924e-c7a081ada1d8` | 429 | Request rate limit reached | 1,2,3 | tests\screenshots\20260712T174212048_signup_fail_student_18.png |
-| `d17b9fc5-3aaf-4172-a55c-5ef330dc7b5f` | 429 | Request rate limit reached | 1,2,3 | tests\screenshots\20260712T174210429_signup_fail_student_20.png |
+## Failed users (N=20 detail)
+
+| # | Request ID | HTTP | Error | Retries | Screenshot |
+|---:|---|---:|---|---|---|
+| 1 | `signup-a1e6c4e8-d3f8-4416-862e-1df914a76ad5` | n/a | page.waitForResponse: Timeout 60000ms exceeded while waiting for event "response | no | - |
+| 2 | `signup-dd4c6425-f874-4037-a963-a34be02907c7` | n/a | page.waitForResponse: Timeout 60000ms exceeded while waiting for event "response | no | - |
+| 7 | `a31c8e64-bb09-41df-a62b-570b40d69c9c` | 429 | Request rate limit reached | 1 | tests\screenshots\20260712T192053992_signup_fail_student_7.png |
+| 9 | `9273936c-6bfc-4adf-97b5-5d2e306ce170` | 429 | Request rate limit reached | 1 | tests\screenshots\20260712T192024958_signup_fail_student_9.png |
+| 10 | `signup-b88fb654-a4ba-438f-8db0-39f541304e4f` | n/a | page.waitForResponse: Timeout 60000ms exceeded while waiting for event "response | no | - |
+| 11 | `signup-b8f709e6-e6f9-4592-9b35-bddbb44e561c` | n/a | page.waitForResponse: Timeout 60000ms exceeded while waiting for event "response | 1 | tests\screenshots\20260712T192050235_signup_fail_student_11.png |
+| 12 | `signup-7cb978d6-bd71-4922-8d1c-c47bbb12ad7f` | n/a | page.waitForResponse: Timeout 60000ms exceeded while waiting for event "response | no | - |
+| 13 | `signup-e1eed37f-f776-47c9-bdd9-913d825d1750` | n/a | page.waitForResponse: Timeout 60000ms exceeded while waiting for event "response | no | tests\screenshots\20260712T192050346_signup_fail_student_13.png |
+| 14 | `b90d895a-1247-4df4-9d48-db45b929d456` | 429 | Request rate limit reached | 1 | tests\screenshots\20260712T192044887_signup_fail_student_14.png |
+| 15 | `f00e1374-739f-4bdc-8057-1ed37b38dd9e` | 429 | Request rate limit reached | 1 | tests\screenshots\20260712T192034128_signup_fail_student_15.png |
+| 16 | `signup-c34c574a-46cb-4940-ba34-666422dc4fe6` | n/a | page.waitForResponse: Timeout 60000ms exceeded while waiting for event "response | no | - |
+| 17 | `signup-611f1fac-7d36-408c-8a1b-2cba4fa2891e` | n/a | page.waitForResponse: Timeout 60000ms exceeded while waiting for event "response | 1 | tests\screenshots\20260712T192050457_signup_fail_student_17.png |
+| 18 | `507d1d59-aba5-4d16-b4be-2e17f4eb122e` | 429 | Request rate limit reached | 1 | tests\screenshots\20260712T192104241_signup_fail_student_18.png |
 
 ## 8. Final recommendation
 
@@ -80,11 +84,10 @@ Backend `RETRY_STARTED` / `RETRY_DELAY` / `RETRY_SUCCESS` / `RETRY_FAILED`: not 
 
 Rationale:
 
-- Single, 5, **10**, and **15** concurrent signups are **100%** in this run (improved vs prior 8/10 and 13/15).
-- At **20** concurrent, success improved **8 → 12**, but **8** users still exhaust retries on Supabase Auth **429**.
-- Infrastructure rate limits remain a classroom risk if everyone submits at the exact same moment.
-- Operational guidance: keep simultaneous bursts ≤ **15**, or stagger larger groups.
+- N=10 and N=15 are **100% successful** after today's reliability work — suitable for staggered classroom signup.
+- N=20 remains fragile (7/20): mix of Auth **429** rate limits and long-running requests that exceed the Playwright 60s client wait (often backend retry in progress).
+- Do **not** start 20 students clicking signup simultaneously; use waves of ≤15 with gaps.
 
 ---
 
-No code modified. No push. No deploy.
+No code changes. No commit. No deploy. Validation only.

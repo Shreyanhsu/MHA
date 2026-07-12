@@ -23,13 +23,54 @@ from core.request_context import (
     set_request_id,
 )
 from core.signup_logging import log_signup_event
+from core.supabase_retry import (
+    extract_retry_after_seconds,
+    is_rate_limit_error,
+    is_transient_network_error,
+)
 
 QUEUE_WAIT_TIMEOUT_SEC = 90.0
+
+# Adaptive inter-signup pacing (ms) — single worker only
+MIN_QUEUE_DELAY_MS = 250.0
+MAX_QUEUE_DELAY_MS = 3000.0
+# Discrete steps for one-level increases / gradual decreases
+_DELAY_LEVELS_MS = (250.0, 500.0, 750.0, 1000.0, 1500.0, 2000.0, 2500.0, 3000.0)
+# Exponential smoothing toward a lower target after success (do not snap to floor)
+_SMOOTH_ALPHA = 0.35
 
 
 def _flag_enabled() -> bool:
     raw = os.getenv("ENABLE_SIGNUP_QUEUE", "true")
     return raw.strip().lower() in ("1", "true", "yes", "on")
+
+
+def _nearest_level(delay_ms: float) -> float:
+    best = _DELAY_LEVELS_MS[0]
+    best_dist = abs(delay_ms - best)
+    for level in _DELAY_LEVELS_MS:
+        dist = abs(delay_ms - level)
+        if dist < best_dist:
+            best = level
+            best_dist = dist
+    return best
+
+
+def _next_higher_level(delay_ms: float) -> float:
+    for level in _DELAY_LEVELS_MS:
+        if level > delay_ms + 1.0:
+            return level
+    return MAX_QUEUE_DELAY_MS
+
+
+def _next_lower_level(delay_ms: float) -> float:
+    lower = MIN_QUEUE_DELAY_MS
+    for level in _DELAY_LEVELS_MS:
+        if level < delay_ms - 1.0:
+            lower = level
+        else:
+            break
+    return max(MIN_QUEUE_DELAY_MS, lower)
 
 
 class SignupQueueTimeout(Exception):
@@ -52,6 +93,12 @@ class QueuedSignupError(Exception):
         self.profile_success = profile_success
         self.user_id = user_id
         super().__init__(str(cause))
+
+
+def _unwrap_exc(exc: BaseException) -> BaseException:
+    if isinstance(exc, QueuedSignupError):
+        return exc.cause
+    return exc
 
 
 def run_signup_with_context(
@@ -90,6 +137,8 @@ class SignupQueueManager:
         self._enabled: bool = False
         self._stopping: bool = False
         self._max_queue_length: int = 0
+        # Adaptive pacing state (ms between signups)
+        self._delay_ms: float = MIN_QUEUE_DELAY_MS
         # Lightweight in-memory stats for validation reports
         self.stats: dict[str, Any] = {
             "enqueued": 0,
@@ -100,16 +149,155 @@ class SignupQueueManager:
             "process_ms": [],
             "total_ms": [],
             "max_queue_length": 0,
+            "delay_ms": [],
+            "max_delay_ms": MIN_QUEUE_DELAY_MS,
+            "delay_increases": 0,
+            "delay_decreases": 0,
+            "count_429": 0,
         }
 
     @property
     def enabled(self) -> bool:
         return self._enabled
 
+    @property
+    def current_delay_ms(self) -> float:
+        return self._delay_ms
+
     def qsize(self) -> int:
         if self._queue is None:
             return 0
         return self._queue.qsize()
+
+    def _record_delay(self) -> None:
+        self.stats["delay_ms"].append(self._delay_ms)
+        if self._delay_ms > float(self.stats.get("max_delay_ms") or 0):
+            self.stats["max_delay_ms"] = self._delay_ms
+
+    def _log_current_delay(
+        self,
+        *,
+        reason: str,
+        queue_size: int,
+        event: str = "CURRENT_QUEUE_DELAY",
+    ) -> None:
+        log_signup_event(
+            event,
+            stage="QUEUE",
+            auth_success=False,
+            profile_success=False,
+            queue_length=queue_size,
+            delay_ms=round(self._delay_ms, 2),
+            QUEUE_PACING_REASON=reason,
+            CURRENT_QUEUE_DELAY=round(self._delay_ms, 2),
+        )
+
+    def _set_delay(
+        self,
+        new_delay_ms: float,
+        *,
+        reason: str,
+        queue_size: int,
+        increased: bool,
+    ) -> None:
+        new_delay_ms = max(MIN_QUEUE_DELAY_MS, min(MAX_QUEUE_DELAY_MS, float(new_delay_ms)))
+        prev = self._delay_ms
+        if abs(new_delay_ms - prev) < 0.5:
+            self._delay_ms = new_delay_ms
+            self._record_delay()
+            self._log_current_delay(reason=reason, queue_size=queue_size)
+            return
+
+        self._delay_ms = new_delay_ms
+        self._record_delay()
+        if increased:
+            self.stats["delay_increases"] = int(self.stats.get("delay_increases") or 0) + 1
+            log_signup_event(
+                "QUEUE_DELAY_INCREASE",
+                stage="QUEUE",
+                auth_success=False,
+                profile_success=False,
+                queue_length=queue_size,
+                delay_ms=round(self._delay_ms, 2),
+                previous_delay_ms=round(prev, 2),
+                QUEUE_PACING_REASON=reason,
+                CURRENT_QUEUE_DELAY=round(self._delay_ms, 2),
+                level="warning",
+            )
+        else:
+            self.stats["delay_decreases"] = int(self.stats.get("delay_decreases") or 0) + 1
+            log_signup_event(
+                "QUEUE_DELAY_DECREASE",
+                stage="QUEUE",
+                auth_success=False,
+                profile_success=False,
+                queue_length=queue_size,
+                delay_ms=round(self._delay_ms, 2),
+                previous_delay_ms=round(prev, 2),
+                QUEUE_PACING_REASON=reason,
+                CURRENT_QUEUE_DELAY=round(self._delay_ms, 2),
+            )
+        self._log_current_delay(reason=reason, queue_size=queue_size)
+
+    def _adapt_after_success(self, queue_size: int) -> None:
+        """Gradually ease delay toward the next lower level (exponential smoothing)."""
+        target = _next_lower_level(self._delay_ms)
+        if self._delay_ms <= MIN_QUEUE_DELAY_MS + 0.5:
+            self._record_delay()
+            self._log_current_delay(reason="success_at_floor", queue_size=queue_size)
+            return
+        # Smooth toward lower target — several successes needed to reach floor
+        smoothed = (1.0 - _SMOOTH_ALPHA) * self._delay_ms + _SMOOTH_ALPHA * target
+        smoothed = max(MIN_QUEUE_DELAY_MS, smoothed)
+        self._set_delay(
+            smoothed,
+            reason="signup_success",
+            queue_size=queue_size,
+            increased=False,
+        )
+
+    def _adapt_after_failure(self, exc: BaseException, queue_size: int) -> None:
+        cause = _unwrap_exc(exc)
+
+        retry_after = extract_retry_after_seconds(cause)
+        if retry_after is not None and retry_after > 0:
+            retry_ms = min(MAX_QUEUE_DELAY_MS, max(MIN_QUEUE_DELAY_MS, retry_after * 1000.0))
+            self._set_delay(
+                retry_ms,
+                reason="retry_after_header",
+                queue_size=queue_size,
+                increased=retry_ms >= self._delay_ms,
+            )
+            if is_rate_limit_error(cause):
+                self.stats["count_429"] = int(self.stats.get("count_429") or 0) + 1
+            return
+
+        if is_rate_limit_error(cause):
+            self.stats["count_429"] = int(self.stats.get("count_429") or 0) + 1
+            # Step up toward higher levels (250→500→1000→1500→2000→3000)
+            higher = _next_higher_level(self._delay_ms)
+            # Prefer at least doubling when already mid-range, capped by levels
+            doubled = min(MAX_QUEUE_DELAY_MS, max(higher, self._delay_ms * 2.0))
+            self._set_delay(
+                _nearest_level(doubled) if doubled < MAX_QUEUE_DELAY_MS else MAX_QUEUE_DELAY_MS,
+                reason="rate_limit_429",
+                queue_size=queue_size,
+                increased=True,
+            )
+            return
+
+        if is_transient_network_error(cause):
+            self._set_delay(
+                _next_higher_level(self._delay_ms),
+                reason="transient_network",
+                queue_size=queue_size,
+                increased=True,
+            )
+            return
+
+        # Non-pacing failures (validation, duplicate, etc.) — keep current delay
+        self._record_delay()
+        self._log_current_delay(reason="non_pacing_failure", queue_size=queue_size)
 
     async def start(self) -> None:
         """Start the worker. Never raises — logs QUEUE_DISABLED on any failure."""
@@ -127,6 +315,7 @@ class SignupQueueManager:
 
             self._queue = asyncio.Queue()
             self._stopping = False
+            self._delay_ms = MIN_QUEUE_DELAY_MS
             self._worker_task = asyncio.create_task(
                 self._worker_loop(), name="signup-queue-worker"
             )
@@ -137,6 +326,9 @@ class SignupQueueManager:
                 auth_success=False,
                 profile_success=False,
                 queue_length=0,
+                delay_ms=round(self._delay_ms, 2),
+                CURRENT_QUEUE_DELAY=round(self._delay_ms, 2),
+                QUEUE_PACING_REASON="worker_start",
             )
         except Exception as exc:
             self._enabled = False
@@ -273,6 +465,8 @@ class SignupQueueManager:
                         queue_length=qlen,
                         elapsed=round(wait_ms, 2),
                         QUEUE_WAIT_MS=round(wait_ms, 2),
+                        delay_ms=round(self._delay_ms, 2),
+                        CURRENT_QUEUE_DELAY=round(self._delay_ms, 2),
                         level="error",
                     )
                     if not item.future.done():
@@ -281,6 +475,8 @@ class SignupQueueManager:
                                 "Server temporarily busy. Please try again."
                             )
                         )
+                    # Still pace before next item
+                    await self._pace_before_next(qlen)
                     continue
 
                 log_signup_event(
@@ -291,6 +487,8 @@ class SignupQueueManager:
                     queue_length=qlen,
                     elapsed=round(wait_ms, 2),
                     QUEUE_WAIT_MS=round(wait_ms, 2),
+                    delay_ms=round(self._delay_ms, 2),
+                    CURRENT_QUEUE_DELAY=round(self._delay_ms, 2),
                 )
 
                 process_started = time.perf_counter()
@@ -317,9 +515,12 @@ class SignupQueueManager:
                         QUEUE_WAIT_MS=round(wait_ms, 2),
                         QUEUE_PROCESS_MS=round(process_ms, 2),
                         QUEUE_TOTAL_MS=round(total_ms, 2),
+                        delay_ms=round(self._delay_ms, 2),
+                        CURRENT_QUEUE_DELAY=round(self._delay_ms, 2),
                     )
                     if not item.future.done():
                         item.future.set_result(result)
+                    self._adapt_after_success(self.qsize())
                 except Exception as exc:
                     process_ms = (time.perf_counter() - process_started) * 1000.0
                     total_ms = (time.perf_counter() - item.enqueued_at) * 1000.0
@@ -339,12 +540,36 @@ class SignupQueueManager:
                         QUEUE_TOTAL_MS=round(total_ms, 2),
                         exception_type=type(exc).__name__,
                         error_message=str(exc),
+                        delay_ms=round(self._delay_ms, 2),
+                        CURRENT_QUEUE_DELAY=round(self._delay_ms, 2),
                         level="error",
                     )
                     if not item.future.done():
                         item.future.set_exception(exc)
+                    self._adapt_after_failure(exc, self.qsize())
+
+                await self._pace_before_next(self.qsize())
             finally:
                 self._queue.task_done()
+
+    async def _pace_before_next(self, queue_size: int) -> None:
+        """Sleep adaptive delay before processing the next queued signup."""
+        if self._stopping:
+            return
+        delay_s = max(0.0, self._delay_ms / 1000.0)
+        if delay_s <= 0:
+            return
+        self._log_current_delay(
+            reason="pace_before_next",
+            queue_size=queue_size,
+            event="CURRENT_QUEUE_DELAY",
+        )
+        try:
+            await asyncio.sleep(delay_s)
+        except asyncio.CancelledError:
+            raise
+        except Exception:
+            pass
 
 
 # Process-wide singleton (one FastAPI / Uvicorn worker process)

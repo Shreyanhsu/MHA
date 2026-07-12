@@ -1,13 +1,623 @@
 {
-  "generated_at": "2026-07-12T17:42:58.455Z",
+  "generated_at": "2026-07-12T19:22:27.696Z",
   "environment": "production",
   "base_url": "https://mha-sigma.vercel.app",
   "api_url": "https://mha-4.onrender.com/api/v1",
-  "backend_log_access": {
-    "available": false,
-    "note": "No Render API in runner. Frontend SIGNUP_RETRY* used as proxy; search Render for RETRY_STARTED/DELAY/SUCCESS/FAILED by Request ID."
+  "note": "True success via SIGNUP_UI_SUCCESS / login redirect. Backend RETRY_* from Render not queried (no API key); frontend SIGNUP_RETRY* / response bodies used.",
+  "single": {
+    "success": 1,
+    "fail": 0,
+    "note": "signup.single passed (~49s wall)"
   },
-  "baseline_previous_production": {
+  "waves": [
+    {
+      "source": "concurrent5",
+      "concurrency": 5,
+      "playwright_success": 5,
+      "playwright_failed": 0,
+      "true_success": 5,
+      "true_failed": 0,
+      "success_pct": 100,
+      "failure_pct": 0,
+      "average_duration_ms": 34512,
+      "fastest_ms": 33225,
+      "slowest_ms": 35406,
+      "retry_stats": {
+        "retries_attempted": 0,
+        "retries_recovered": 0,
+        "retries_exhausted": 0,
+        "avg_retry_delay_ms": null,
+        "delay_samples_ms": [],
+        "retry_after_values": []
+      },
+      "failure_type_counts": {},
+      "failures": []
+    },
+    {
+      "source": "wave10",
+      "concurrency": 10,
+      "playwright_success": 10,
+      "playwright_failed": 0,
+      "true_success": 10,
+      "true_failed": 0,
+      "success_pct": 100,
+      "failure_pct": 0,
+      "average_duration_ms": 7810,
+      "median_duration_ms": 7730,
+      "p95_duration_ms": 8811,
+      "fastest_ms": 6500,
+      "slowest_ms": 8811,
+      "retry_stats": {
+        "retries_attempted": 0,
+        "retries_recovered": 0,
+        "retries_exhausted": 0,
+        "avg_retry_delay_ms": null,
+        "delay_samples_ms": [],
+        "retry_after_values": []
+      },
+      "failure_type_counts": {},
+      "failures": []
+    },
+    {
+      "source": "wave15",
+      "concurrency": 15,
+      "playwright_success": 15,
+      "playwright_failed": 0,
+      "true_success": 15,
+      "true_failed": 0,
+      "success_pct": 100,
+      "failure_pct": 0,
+      "average_duration_ms": 10714,
+      "median_duration_ms": 12383,
+      "p95_duration_ms": 22609,
+      "fastest_ms": 2788,
+      "slowest_ms": 22609,
+      "retry_stats": {
+        "retries_attempted": 0,
+        "retries_recovered": 0,
+        "retries_exhausted": 0,
+        "avg_retry_delay_ms": null,
+        "delay_samples_ms": [],
+        "retry_after_values": []
+      },
+      "failure_type_counts": {},
+      "failures": []
+    },
+    {
+      "source": "wave20",
+      "concurrency": 20,
+      "playwright_success": 6,
+      "playwright_failed": 14,
+      "true_success": 7,
+      "true_failed": 13,
+      "success_pct": 35,
+      "failure_pct": 65,
+      "average_duration_ms": 50183,
+      "median_duration_ms": 60079,
+      "p95_duration_ms": 64031,
+      "fastest_ms": 5871,
+      "slowest_ms": 74207,
+      "retry_stats": {
+        "retries_attempted": 7,
+        "retries_recovered": 0,
+        "retries_exhausted": 7,
+        "avg_retry_delay_ms": 1000,
+        "delay_samples_ms": [
+          1000,
+          1000,
+          1000,
+          1000,
+          1000,
+          1000,
+          1000
+        ],
+        "retry_after_values": []
+      },
+      "failure_type_counts": {
+        "page.waitForResponse: Timeout 60000ms exceeded while waiting for event \"response\"": 8,
+        "Request rate limit reached": 5
+      },
+      "failures": [
+        {
+          "studentNumber": 1,
+          "email": "student.20260712T191926961.mye8305@example.com",
+          "request_id": "signup-a1e6c4e8-d3f8-4416-862e-1df914a76ad5",
+          "http_status": null,
+          "error_message": "page.waitForResponse: Timeout 60000ms exceeded while waiting for event \"response\"",
+          "failure_reason": "page.waitForResponse: Timeout 60000ms exceeded while waiting for event \"response\"",
+          "retry_triggered": false,
+          "retry_attempts": [],
+          "retry_delays_ms": [],
+          "retry_after": [],
+          "screenshot": null,
+          "trace": "C:\\Users\\Shreyanshu\\MHA\\tests\\artifacts\\signup-signup.adaptive-Sig-625f1-ncy-until-first-degradation-chromium",
+          "video": "tests/artifacts/videos",
+          "console_events": [
+            "SIGNUP_BUTTON_CLICKED",
+            "SIGNUP_LOADING_STARTED",
+            "SIGNUP_UI_START",
+            "SIGNUP_UI_VALIDATION_OK",
+            "SIGNUP_API_REQUEST"
+          ],
+          "network_signup": [
+            {
+              "method": "POST",
+              "status": null,
+              "ts": "2026-07-12T19:20:06.486Z"
+            }
+          ]
+        },
+        {
+          "studentNumber": 2,
+          "email": "student.20260712T191926962.fdb9249@example.com",
+          "request_id": "signup-dd4c6425-f874-4037-a963-a34be02907c7",
+          "http_status": null,
+          "error_message": "page.waitForResponse: Timeout 60000ms exceeded while waiting for event \"response\"",
+          "failure_reason": "page.waitForResponse: Timeout 60000ms exceeded while waiting for event \"response\"",
+          "retry_triggered": false,
+          "retry_attempts": [],
+          "retry_delays_ms": [],
+          "retry_after": [],
+          "screenshot": null,
+          "trace": "C:\\Users\\Shreyanshu\\MHA\\tests\\artifacts\\signup-signup.adaptive-Sig-625f1-ncy-until-first-degradation-chromium",
+          "video": "tests/artifacts/videos",
+          "console_events": [
+            "SIGNUP_BUTTON_CLICKED",
+            "SIGNUP_LOADING_STARTED",
+            "SIGNUP_UI_START",
+            "SIGNUP_UI_VALIDATION_OK",
+            "SIGNUP_API_REQUEST"
+          ],
+          "network_signup": [
+            {
+              "method": "POST",
+              "status": null,
+              "ts": "2026-07-12T19:20:05.419Z"
+            }
+          ]
+        },
+        {
+          "studentNumber": 7,
+          "email": "student.20260712T191926962.yoz1370@example.com",
+          "request_id": "a31c8e64-bb09-41df-a62b-570b40d69c9c",
+          "http_status": 429,
+          "error_message": "Request rate limit reached",
+          "failure_reason": "locator.textContent: Timeout 20000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('p.text-red-600')\u001b[22m\n",
+          "retry_triggered": true,
+          "retry_attempts": [
+            1
+          ],
+          "retry_delays_ms": [
+            1000
+          ],
+          "retry_after": [],
+          "screenshot": "tests\\screenshots\\20260712T192053992_signup_fail_student_7.png",
+          "trace": "C:\\Users\\Shreyanshu\\MHA\\tests\\artifacts\\signup-signup.adaptive-Sig-625f1-ncy-until-first-degradation-chromium",
+          "video": "tests/artifacts/videos",
+          "console_events": [
+            "SIGNUP_BUTTON_CLICKED",
+            "SIGNUP_LOADING_STARTED",
+            "SIGNUP_UI_START",
+            "SIGNUP_UI_VALIDATION_OK",
+            "SIGNUP_API_REQUEST",
+            "SIGNUP_API_ERROR",
+            "SIGNUP_RETRY",
+            "SIGNUP_API_REQUEST"
+          ],
+          "network_signup": [
+            {
+              "method": "POST",
+              "status": null,
+              "ts": "2026-07-12T19:20:04.214Z"
+            },
+            {
+              "method": "POST",
+              "status": 429,
+              "ts": "2026-07-12T19:20:33.546Z"
+            },
+            {
+              "method": "POST",
+              "status": null,
+              "ts": "2026-07-12T19:20:34.554Z"
+            }
+          ]
+        },
+        {
+          "studentNumber": 9,
+          "email": "student.20260712T191926962.rsm7681@example.com",
+          "request_id": "9273936c-6bfc-4adf-97b5-5d2e306ce170",
+          "http_status": 429,
+          "error_message": "Request rate limit reached",
+          "failure_reason": "locator.textContent: Timeout 20000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('p.text-red-600')\u001b[22m\n",
+          "retry_triggered": true,
+          "retry_attempts": [
+            1
+          ],
+          "retry_delays_ms": [
+            1000
+          ],
+          "retry_after": [],
+          "screenshot": "tests\\screenshots\\20260712T192024958_signup_fail_student_9.png",
+          "trace": "C:\\Users\\Shreyanshu\\MHA\\tests\\artifacts\\signup-signup.adaptive-Sig-625f1-ncy-until-first-degradation-chromium",
+          "video": "tests/artifacts/videos",
+          "console_events": [
+            "SIGNUP_BUTTON_CLICKED",
+            "SIGNUP_LOADING_STARTED",
+            "SIGNUP_UI_START",
+            "SIGNUP_UI_VALIDATION_OK",
+            "SIGNUP_API_REQUEST",
+            "SIGNUP_API_ERROR",
+            "SIGNUP_RETRY",
+            "SIGNUP_API_REQUEST"
+          ],
+          "network_signup": [
+            {
+              "method": "POST",
+              "status": null,
+              "ts": "2026-07-12T19:19:56.924Z"
+            },
+            {
+              "method": "POST",
+              "status": 429,
+              "ts": "2026-07-12T19:20:04.368Z"
+            },
+            {
+              "method": "POST",
+              "status": null,
+              "ts": "2026-07-12T19:20:05.466Z"
+            }
+          ]
+        },
+        {
+          "studentNumber": 10,
+          "email": "student.20260712T191926962.tnn9319@example.com",
+          "request_id": "signup-b88fb654-a4ba-438f-8db0-39f541304e4f",
+          "http_status": null,
+          "error_message": "page.waitForResponse: Timeout 60000ms exceeded while waiting for event \"response\"",
+          "failure_reason": "page.waitForResponse: Timeout 60000ms exceeded while waiting for event \"response\"",
+          "retry_triggered": false,
+          "retry_attempts": [],
+          "retry_delays_ms": [],
+          "retry_after": [],
+          "screenshot": null,
+          "trace": "C:\\Users\\Shreyanshu\\MHA\\tests\\artifacts\\signup-signup.adaptive-Sig-625f1-ncy-until-first-degradation-chromium",
+          "video": "tests/artifacts/videos",
+          "console_events": [
+            "SIGNUP_BUTTON_CLICKED",
+            "SIGNUP_LOADING_STARTED",
+            "SIGNUP_UI_START",
+            "SIGNUP_UI_VALIDATION_OK",
+            "SIGNUP_API_REQUEST"
+          ],
+          "network_signup": [
+            {
+              "method": "POST",
+              "status": null,
+              "ts": "2026-07-12T19:20:05.073Z"
+            }
+          ]
+        },
+        {
+          "studentNumber": 11,
+          "email": "student.20260712T191926962.awt9240@example.com",
+          "request_id": "signup-b8f709e6-e6f9-4592-9b35-bddbb44e561c",
+          "http_status": null,
+          "error_message": "page.waitForResponse: Timeout 60000ms exceeded while waiting for event \"response\"",
+          "failure_reason": "page.waitForResponse: Timeout 60000ms exceeded while waiting for event \"response\"",
+          "retry_triggered": true,
+          "retry_attempts": [
+            1
+          ],
+          "retry_delays_ms": [
+            1000
+          ],
+          "retry_after": [],
+          "screenshot": "tests\\screenshots\\20260712T192050235_signup_fail_student_11.png",
+          "trace": "C:\\Users\\Shreyanshu\\MHA\\tests\\artifacts\\signup-signup.adaptive-Sig-625f1-ncy-until-first-degradation-chromium",
+          "video": "tests/artifacts/videos",
+          "console_events": [
+            "SIGNUP_BUTTON_CLICKED",
+            "SIGNUP_LOADING_STARTED",
+            "SIGNUP_UI_START",
+            "SIGNUP_UI_VALIDATION_OK",
+            "SIGNUP_API_REQUEST",
+            "SIGNUP_API_ERROR",
+            "SIGNUP_RETRY",
+            "SIGNUP_API_REQUEST"
+          ],
+          "network_signup": [
+            {
+              "method": "POST",
+              "status": null,
+              "ts": "2026-07-12T19:20:04.661Z"
+            },
+            {
+              "method": "POST",
+              "status": 429,
+              "ts": "2026-07-12T19:20:53.441Z"
+            },
+            {
+              "method": "POST",
+              "status": null,
+              "ts": "2026-07-12T19:21:00.760Z"
+            }
+          ]
+        },
+        {
+          "studentNumber": 12,
+          "email": "student.20260712T191926962.dgd9615@example.com",
+          "request_id": "signup-7cb978d6-bd71-4922-8d1c-c47bbb12ad7f",
+          "http_status": null,
+          "error_message": "page.waitForResponse: Timeout 60000ms exceeded while waiting for event \"response\"",
+          "failure_reason": "page.waitForResponse: Timeout 60000ms exceeded while waiting for event \"response\"",
+          "retry_triggered": false,
+          "retry_attempts": [],
+          "retry_delays_ms": [],
+          "retry_after": [],
+          "screenshot": null,
+          "trace": "C:\\Users\\Shreyanshu\\MHA\\tests\\artifacts\\signup-signup.adaptive-Sig-625f1-ncy-until-first-degradation-chromium",
+          "video": "tests/artifacts/videos",
+          "console_events": [
+            "SIGNUP_BUTTON_CLICKED",
+            "SIGNUP_LOADING_STARTED",
+            "SIGNUP_UI_START",
+            "SIGNUP_UI_VALIDATION_OK",
+            "SIGNUP_API_REQUEST"
+          ],
+          "network_signup": [
+            {
+              "method": "POST",
+              "status": null,
+              "ts": "2026-07-12T19:20:05.803Z"
+            }
+          ]
+        },
+        {
+          "studentNumber": 13,
+          "email": "student.20260712T191926962.fzz8757@example.com",
+          "request_id": "signup-e1eed37f-f776-47c9-bdd9-913d825d1750",
+          "http_status": null,
+          "error_message": "page.waitForResponse: Timeout 60000ms exceeded while waiting for event \"response\"",
+          "failure_reason": "page.waitForResponse: Timeout 60000ms exceeded while waiting for event \"response\"",
+          "retry_triggered": false,
+          "retry_attempts": [],
+          "retry_delays_ms": [],
+          "retry_after": [],
+          "screenshot": "tests\\screenshots\\20260712T192050346_signup_fail_student_13.png",
+          "trace": "C:\\Users\\Shreyanshu\\MHA\\tests\\artifacts\\signup-signup.adaptive-Sig-625f1-ncy-until-first-degradation-chromium",
+          "video": "tests/artifacts/videos",
+          "console_events": [
+            "SIGNUP_BUTTON_CLICKED",
+            "SIGNUP_LOADING_STARTED",
+            "SIGNUP_UI_START",
+            "SIGNUP_UI_VALIDATION_OK",
+            "SIGNUP_API_REQUEST"
+          ],
+          "network_signup": [
+            {
+              "method": "POST",
+              "status": null,
+              "ts": "2026-07-12T19:20:06.472Z"
+            }
+          ]
+        },
+        {
+          "studentNumber": 14,
+          "email": "student.20260712T191926962.thw0419@example.com",
+          "request_id": "b90d895a-1247-4df4-9d48-db45b929d456",
+          "http_status": 429,
+          "error_message": "Request rate limit reached",
+          "failure_reason": "locator.textContent: Timeout 20000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('p.text-red-600')\u001b[22m\n",
+          "retry_triggered": true,
+          "retry_attempts": [
+            1
+          ],
+          "retry_delays_ms": [
+            1000
+          ],
+          "retry_after": [],
+          "screenshot": "tests\\screenshots\\20260712T192044887_signup_fail_student_14.png",
+          "trace": "C:\\Users\\Shreyanshu\\MHA\\tests\\artifacts\\signup-signup.adaptive-Sig-625f1-ncy-until-first-degradation-chromium",
+          "video": "tests/artifacts/videos",
+          "console_events": [
+            "SIGNUP_BUTTON_CLICKED",
+            "SIGNUP_LOADING_STARTED",
+            "SIGNUP_UI_START",
+            "SIGNUP_UI_VALIDATION_OK",
+            "SIGNUP_API_REQUEST",
+            "SIGNUP_API_ERROR",
+            "SIGNUP_RETRY",
+            "SIGNUP_API_REQUEST"
+          ],
+          "network_signup": [
+            {
+              "method": "POST",
+              "status": null,
+              "ts": "2026-07-12T19:20:03.131Z"
+            },
+            {
+              "method": "POST",
+              "status": 429,
+              "ts": "2026-07-12T19:20:24.330Z"
+            },
+            {
+              "method": "POST",
+              "status": null,
+              "ts": "2026-07-12T19:20:25.462Z"
+            }
+          ]
+        },
+        {
+          "studentNumber": 15,
+          "email": "student.20260712T191926962.ajb2379@example.com",
+          "request_id": "f00e1374-739f-4bdc-8057-1ed37b38dd9e",
+          "http_status": 429,
+          "error_message": "Request rate limit reached",
+          "failure_reason": "locator.textContent: Timeout 20000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('p.text-red-600')\u001b[22m\n",
+          "retry_triggered": true,
+          "retry_attempts": [
+            1
+          ],
+          "retry_delays_ms": [
+            1000
+          ],
+          "retry_after": [],
+          "screenshot": "tests\\screenshots\\20260712T192034128_signup_fail_student_15.png",
+          "trace": "C:\\Users\\Shreyanshu\\MHA\\tests\\artifacts\\signup-signup.adaptive-Sig-625f1-ncy-until-first-degradation-chromium",
+          "video": "tests/artifacts/videos",
+          "console_events": [
+            "SIGNUP_BUTTON_CLICKED",
+            "SIGNUP_LOADING_STARTED",
+            "SIGNUP_UI_START",
+            "SIGNUP_UI_VALIDATION_OK",
+            "SIGNUP_API_REQUEST",
+            "SIGNUP_API_ERROR",
+            "SIGNUP_RETRY",
+            "SIGNUP_API_REQUEST"
+          ],
+          "network_signup": [
+            {
+              "method": "POST",
+              "status": null,
+              "ts": "2026-07-12T19:19:57.217Z"
+            },
+            {
+              "method": "POST",
+              "status": 429,
+              "ts": "2026-07-12T19:20:13.585Z"
+            },
+            {
+              "method": "POST",
+              "status": null,
+              "ts": "2026-07-12T19:20:14.609Z"
+            }
+          ]
+        },
+        {
+          "studentNumber": 16,
+          "email": "student.20260712T191926963.fmp4697@example.com",
+          "request_id": "signup-c34c574a-46cb-4940-ba34-666422dc4fe6",
+          "http_status": null,
+          "error_message": "page.waitForResponse: Timeout 60000ms exceeded while waiting for event \"response\"",
+          "failure_reason": "page.waitForResponse: Timeout 60000ms exceeded while waiting for event \"response\"",
+          "retry_triggered": false,
+          "retry_attempts": [],
+          "retry_delays_ms": [],
+          "retry_after": [],
+          "screenshot": null,
+          "trace": "C:\\Users\\Shreyanshu\\MHA\\tests\\artifacts\\signup-signup.adaptive-Sig-625f1-ncy-until-first-degradation-chromium",
+          "video": "tests/artifacts/videos",
+          "console_events": [
+            "SIGNUP_BUTTON_CLICKED",
+            "SIGNUP_LOADING_STARTED",
+            "SIGNUP_UI_START",
+            "SIGNUP_UI_VALIDATION_OK",
+            "SIGNUP_API_REQUEST"
+          ],
+          "network_signup": [
+            {
+              "method": "POST",
+              "status": null,
+              "ts": "2026-07-12T19:20:05.685Z"
+            }
+          ]
+        },
+        {
+          "studentNumber": 17,
+          "email": "student.20260712T191926963.ogt2246@example.com",
+          "request_id": "signup-611f1fac-7d36-408c-8a1b-2cba4fa2891e",
+          "http_status": null,
+          "error_message": "page.waitForResponse: Timeout 60000ms exceeded while waiting for event \"response\"",
+          "failure_reason": "page.waitForResponse: Timeout 60000ms exceeded while waiting for event \"response\"",
+          "retry_triggered": true,
+          "retry_attempts": [
+            1
+          ],
+          "retry_delays_ms": [
+            1000
+          ],
+          "retry_after": [],
+          "screenshot": "tests\\screenshots\\20260712T192050457_signup_fail_student_17.png",
+          "trace": "C:\\Users\\Shreyanshu\\MHA\\tests\\artifacts\\signup-signup.adaptive-Sig-625f1-ncy-until-first-degradation-chromium",
+          "video": "tests/artifacts/videos",
+          "console_events": [
+            "SIGNUP_BUTTON_CLICKED",
+            "SIGNUP_LOADING_STARTED",
+            "SIGNUP_UI_START",
+            "SIGNUP_UI_VALIDATION_OK",
+            "SIGNUP_API_REQUEST",
+            "SIGNUP_API_ERROR",
+            "SIGNUP_RETRY",
+            "SIGNUP_API_REQUEST"
+          ],
+          "network_signup": [
+            {
+              "method": "POST",
+              "status": null,
+              "ts": "2026-07-12T19:20:04.942Z"
+            },
+            {
+              "method": "POST",
+              "status": 429,
+              "ts": "2026-07-12T19:21:04.223Z"
+            },
+            {
+              "method": "POST",
+              "status": null,
+              "ts": "2026-07-12T19:21:05.265Z"
+            }
+          ]
+        },
+        {
+          "studentNumber": 18,
+          "email": "student.20260712T191926963.pcz4019@example.com",
+          "request_id": "507d1d59-aba5-4d16-b4be-2e17f4eb122e",
+          "http_status": 429,
+          "error_message": "Request rate limit reached",
+          "failure_reason": "locator.textContent: Timeout 20000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('p.text-red-600')\u001b[22m\n",
+          "retry_triggered": true,
+          "retry_attempts": [
+            1
+          ],
+          "retry_delays_ms": [
+            1000
+          ],
+          "retry_after": [],
+          "screenshot": "tests\\screenshots\\20260712T192104241_signup_fail_student_18.png",
+          "trace": "C:\\Users\\Shreyanshu\\MHA\\tests\\artifacts\\signup-signup.adaptive-Sig-625f1-ncy-until-first-degradation-chromium",
+          "video": "tests/artifacts/videos",
+          "console_events": [
+            "SIGNUP_BUTTON_CLICKED",
+            "SIGNUP_LOADING_STARTED",
+            "SIGNUP_UI_START",
+            "SIGNUP_UI_VALIDATION_OK",
+            "SIGNUP_API_REQUEST",
+            "SIGNUP_API_ERROR",
+            "SIGNUP_RETRY",
+            "SIGNUP_API_REQUEST"
+          ],
+          "network_signup": [
+            {
+              "method": "POST",
+              "status": null,
+              "ts": "2026-07-12T19:20:04.368Z"
+            },
+            {
+              "method": "POST",
+              "status": 429,
+              "ts": "2026-07-12T19:20:43.883Z"
+            },
+            {
+              "method": "POST",
+              "status": null,
+              "ts": "2026-07-12T19:20:45.035Z"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "baseline": {
     "10": {
       "success": 8,
       "fail": 2
@@ -21,780 +631,32 @@
       "fail": 12
     }
   },
-  "waves": [
-    {
-      "concurrency": 1,
-      "total": 1,
-      "successful": 1,
-      "failed": 0,
-      "success_pct": 100,
-      "failure_pct": 0,
-      "average_duration_ms": 9200,
-      "median_duration_ms": 9200,
-      "p95_duration_ms": 9200,
-      "fastest_ms": 9200,
-      "slowest_ms": 9200,
-      "retry_stats": {
-        "retries_attempted": 0,
-        "retries_recovered": 0,
-        "retries_exhausted": 0
-      },
-      "failures": [],
-      "note": "From Playwright single signup (~9.2s wall time)"
-    },
-    {
-      "concurrency": 5,
-      "total": 5,
-      "successful": 5,
-      "failed": 0,
-      "success_pct": 100,
-      "failure_pct": 0,
-      "average_duration_ms": 3911,
-      "median_duration_ms": null,
-      "p95_duration_ms": null,
-      "fastest_ms": null,
-      "slowest_ms": null,
-      "retry_stats": {
-        "retries_attempted": 0,
-        "retries_recovered": 0,
-        "retries_exhausted": 0
-      },
-      "failures": []
-    },
-    {
-      "concurrency": 10,
-      "total": 10,
-      "successful": 10,
-      "failed": 0,
-      "success_pct": 100,
-      "failure_pct": 0,
-      "playwright_successful": 10,
-      "playwright_failed": 0,
-      "average_duration_ms": 3056,
-      "median_duration_ms": 3234,
-      "p95_duration_ms": 3652,
-      "fastest_ms": 1725,
-      "slowest_ms": 3652,
-      "retry_stats": {
-        "retries_attempted": 0,
-        "retries_recovered": 0,
-        "retries_exhausted": 0,
-        "avg_retry_delay_ms": null,
-        "delay_samples_ms": []
-      },
-      "failure_type_counts": {},
-      "http_status_counts": {},
-      "count_429": 0,
-      "count_disconnect_or_timeout": 0,
-      "failures": []
-    },
-    {
-      "concurrency": 15,
-      "total": 15,
-      "successful": 15,
-      "failed": 0,
-      "success_pct": 100,
-      "failure_pct": 0,
-      "playwright_successful": 15,
-      "playwright_failed": 0,
-      "average_duration_ms": 2817,
-      "median_duration_ms": 2278,
-      "p95_duration_ms": 4153,
-      "fastest_ms": 1911,
-      "slowest_ms": 4153,
-      "retry_stats": {
-        "retries_attempted": 0,
-        "retries_recovered": 0,
-        "retries_exhausted": 0,
-        "avg_retry_delay_ms": null,
-        "delay_samples_ms": []
-      },
-      "failure_type_counts": {},
-      "http_status_counts": {},
-      "count_429": 0,
-      "count_disconnect_or_timeout": 0,
-      "failures": []
-    },
-    {
-      "concurrency": 20,
-      "total": 20,
-      "successful": 12,
-      "failed": 8,
-      "success_pct": 60,
-      "failure_pct": 40,
-      "playwright_successful": 11,
-      "playwright_failed": 9,
-      "average_duration_ms": 15850,
-      "median_duration_ms": 7663,
-      "p95_duration_ms": 31012,
-      "fastest_ms": 2066,
-      "slowest_ms": 31366,
-      "retry_stats": {
-        "retries_attempted": 9,
-        "retries_recovered": 1,
-        "retries_exhausted": 8,
-        "avg_retry_delay_ms": 2269,
-        "delay_samples_ms": [
-          1000,
-          2000,
-          4000,
-          1000,
-          2000,
-          4000,
-          1000,
-          2000,
-          4000,
-          1000,
-          2000,
-          4000,
-          1000,
-          2000,
-          4000,
-          1000,
-          2000,
-          4000,
-          1000,
-          2000,
-          4000,
-          1000,
-          2000,
-          1000,
-          2000,
-          4000
-        ]
-      },
-      "failure_type_counts": {
-        "Request rate limit reached": 8
-      },
-      "http_status_counts": {
-        "429": 8
-      },
-      "count_429": 8,
-      "count_disconnect_or_timeout": 0,
-      "failures": [
-        {
-          "studentNumber": 3,
-          "email": "student.20260712T174134681.apa3879@example.com",
-          "request_id": "df487548-c41a-4108-8b18-b32e952d5d8f",
-          "http_status": 429,
-          "error_message": "Request rate limit reached",
-          "frontend_message": "locator.textContent: Timeout 20000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('p.text-red-600')\u001b[22m\n",
-          "retry_attempts": [
-            1,
-            2,
-            3
-          ],
-          "retry_delays_ms": [
-            1000,
-            2000,
-            4000
-          ],
-          "retry_triggered": true,
-          "retry_recovered": false,
-          "retry_exhausted": true,
-          "screenshot": "tests\\screenshots\\20260712T174212370_signup_fail_student_3.png",
-          "trace": "C:\\Users\\Shreyanshu\\MHA\\tests\\artifacts\\signup-signup.adaptive-Sig-625f1-ncy-until-first-degradation-chromium",
-          "video": "tests/artifacts/videos",
-          "console_events": [
-            "SIGNUP_BUTTON_CLICKED",
-            "SIGNUP_LOADING_STARTED",
-            "SIGNUP_UI_START",
-            "SIGNUP_UI_VALIDATION_OK",
-            "SIGNUP_API_REQUEST",
-            "SIGNUP_API_ERROR",
-            "SIGNUP_RETRY",
-            "SIGNUP_API_REQUEST",
-            "SIGNUP_API_ERROR",
-            "SIGNUP_RETRY",
-            "SIGNUP_API_REQUEST",
-            "SIGNUP_API_ERROR",
-            "SIGNUP_RETRY",
-            "SIGNUP_RETRY_FAILED",
-            "SIGNUP_UI_FAILED",
-            "SIGNUP_LOADING_FINISHED"
-          ],
-          "network_signup": [
-            {
-              "method": "POST",
-              "status": null,
-              "ts": "2026-07-12T17:41:44.063Z"
-            },
-            {
-              "method": "POST",
-              "status": 429,
-              "ts": "2026-07-12T17:41:52.358Z"
-            },
-            {
-              "method": "POST",
-              "status": null,
-              "ts": "2026-07-12T17:41:53.366Z"
-            },
-            {
-              "method": "POST",
-              "status": 429,
-              "ts": "2026-07-12T17:42:00.339Z"
-            },
-            {
-              "method": "POST",
-              "status": null,
-              "ts": "2026-07-12T17:42:02.352Z"
-            },
-            {
-              "method": "POST",
-              "status": 429,
-              "ts": "2026-07-12T17:42:09.453Z"
-            }
-          ]
-        },
-        {
-          "studentNumber": 10,
-          "email": "student.20260712T174134681.fre3749@example.com",
-          "request_id": "47cd7c31-e13e-40e6-a876-c10c27f7d84c",
-          "http_status": 429,
-          "error_message": "Request rate limit reached",
-          "frontend_message": "locator.textContent: Timeout 20000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('p.text-red-600')\u001b[22m\n",
-          "retry_attempts": [
-            1,
-            2,
-            3
-          ],
-          "retry_delays_ms": [
-            1000,
-            2000,
-            4000
-          ],
-          "retry_triggered": true,
-          "retry_recovered": false,
-          "retry_exhausted": true,
-          "screenshot": "tests\\screenshots\\20260712T174211529_signup_fail_student_10.png",
-          "trace": "C:\\Users\\Shreyanshu\\MHA\\tests\\artifacts\\signup-signup.adaptive-Sig-625f1-ncy-until-first-degradation-chromium",
-          "video": "tests/artifacts/videos",
-          "console_events": [
-            "SIGNUP_BUTTON_CLICKED",
-            "SIGNUP_LOADING_STARTED",
-            "SIGNUP_UI_START",
-            "SIGNUP_UI_VALIDATION_OK",
-            "SIGNUP_API_REQUEST",
-            "SIGNUP_API_ERROR",
-            "SIGNUP_RETRY",
-            "SIGNUP_API_REQUEST",
-            "SIGNUP_API_ERROR",
-            "SIGNUP_RETRY",
-            "SIGNUP_API_REQUEST",
-            "SIGNUP_API_ERROR",
-            "SIGNUP_RETRY",
-            "SIGNUP_RETRY_FAILED",
-            "SIGNUP_UI_FAILED",
-            "SIGNUP_LOADING_FINISHED"
-          ],
-          "network_signup": [
-            {
-              "method": "POST",
-              "status": null,
-              "ts": "2026-07-12T17:41:43.032Z"
-            },
-            {
-              "method": "POST",
-              "status": 429,
-              "ts": "2026-07-12T17:41:51.516Z"
-            },
-            {
-              "method": "POST",
-              "status": null,
-              "ts": "2026-07-12T17:41:52.524Z"
-            },
-            {
-              "method": "POST",
-              "status": 429,
-              "ts": "2026-07-12T17:41:59.986Z"
-            },
-            {
-              "method": "POST",
-              "status": null,
-              "ts": "2026-07-12T17:42:01.998Z"
-            },
-            {
-              "method": "POST",
-              "status": 429,
-              "ts": "2026-07-12T17:42:10.261Z"
-            }
-          ]
-        },
-        {
-          "studentNumber": 11,
-          "email": "student.20260712T174134681.ady7569@example.com",
-          "request_id": "b14450ef-19d5-4267-854a-f400309360cb",
-          "http_status": 429,
-          "error_message": "Request rate limit reached",
-          "frontend_message": "locator.textContent: Timeout 20000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('p.text-red-600')\u001b[22m\n",
-          "retry_attempts": [
-            1,
-            2,
-            3
-          ],
-          "retry_delays_ms": [
-            1000,
-            2000,
-            4000
-          ],
-          "retry_triggered": true,
-          "retry_recovered": false,
-          "retry_exhausted": true,
-          "screenshot": "tests\\screenshots\\20260712T174211455_signup_fail_student_11.png",
-          "trace": "C:\\Users\\Shreyanshu\\MHA\\tests\\artifacts\\signup-signup.adaptive-Sig-625f1-ncy-until-first-degradation-chromium",
-          "video": "tests/artifacts/videos",
-          "console_events": [
-            "SIGNUP_BUTTON_CLICKED",
-            "SIGNUP_LOADING_STARTED",
-            "SIGNUP_UI_START",
-            "SIGNUP_UI_VALIDATION_OK",
-            "SIGNUP_API_REQUEST",
-            "SIGNUP_API_ERROR",
-            "SIGNUP_RETRY",
-            "SIGNUP_API_REQUEST",
-            "SIGNUP_API_ERROR",
-            "SIGNUP_RETRY",
-            "SIGNUP_API_REQUEST",
-            "SIGNUP_API_ERROR",
-            "SIGNUP_RETRY"
-          ],
-          "network_signup": [
-            {
-              "method": "POST",
-              "status": null,
-              "ts": "2026-07-12T17:41:44.158Z"
-            },
-            {
-              "method": "POST",
-              "status": 429,
-              "ts": "2026-07-12T17:41:51.432Z"
-            },
-            {
-              "method": "POST",
-              "status": null,
-              "ts": "2026-07-12T17:41:52.446Z"
-            },
-            {
-              "method": "POST",
-              "status": 429,
-              "ts": "2026-07-12T17:42:00.350Z"
-            },
-            {
-              "method": "POST",
-              "status": null,
-              "ts": "2026-07-12T17:42:02.355Z"
-            },
-            {
-              "method": "POST",
-              "status": 429,
-              "ts": "2026-07-12T17:42:10.563Z"
-            }
-          ]
-        },
-        {
-          "studentNumber": 13,
-          "email": "student.20260712T174134682.vbl7198@example.com",
-          "request_id": "81f61fbb-c5f1-41e7-b033-f3f237db7e2b",
-          "http_status": 429,
-          "error_message": "Request rate limit reached",
-          "frontend_message": "locator.textContent: Timeout 20000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('p.text-red-600')\u001b[22m\n",
-          "retry_attempts": [
-            1,
-            2,
-            3
-          ],
-          "retry_delays_ms": [
-            1000,
-            2000,
-            4000
-          ],
-          "retry_triggered": true,
-          "retry_recovered": false,
-          "retry_exhausted": true,
-          "screenshot": "tests\\screenshots\\20260712T174211657_signup_fail_student_13.png",
-          "trace": "C:\\Users\\Shreyanshu\\MHA\\tests\\artifacts\\signup-signup.adaptive-Sig-625f1-ncy-until-first-degradation-chromium",
-          "video": "tests/artifacts/videos",
-          "console_events": [
-            "SIGNUP_BUTTON_CLICKED",
-            "SIGNUP_LOADING_STARTED",
-            "SIGNUP_UI_START",
-            "SIGNUP_UI_VALIDATION_OK",
-            "SIGNUP_API_REQUEST",
-            "SIGNUP_API_ERROR",
-            "SIGNUP_RETRY",
-            "SIGNUP_API_REQUEST",
-            "SIGNUP_API_ERROR",
-            "SIGNUP_RETRY",
-            "SIGNUP_API_REQUEST",
-            "SIGNUP_API_ERROR",
-            "SIGNUP_RETRY",
-            "SIGNUP_RETRY_FAILED",
-            "SIGNUP_UI_FAILED",
-            "SIGNUP_LOADING_FINISHED"
-          ],
-          "network_signup": [
-            {
-              "method": "POST",
-              "status": null,
-              "ts": "2026-07-12T17:41:43.422Z"
-            },
-            {
-              "method": "POST",
-              "status": 429,
-              "ts": "2026-07-12T17:41:51.632Z"
-            },
-            {
-              "method": "POST",
-              "status": null,
-              "ts": "2026-07-12T17:41:52.649Z"
-            },
-            {
-              "method": "POST",
-              "status": 429,
-              "ts": "2026-07-12T17:42:00.131Z"
-            },
-            {
-              "method": "POST",
-              "status": null,
-              "ts": "2026-07-12T17:42:02.136Z"
-            },
-            {
-              "method": "POST",
-              "status": 429,
-              "ts": "2026-07-12T17:42:10.565Z"
-            }
-          ]
-        },
-        {
-          "studentNumber": 15,
-          "email": "student.20260712T174134682.pwc4291@example.com",
-          "request_id": "b145e66c-9631-402f-9353-0f41fd0740e7",
-          "http_status": 429,
-          "error_message": "Request rate limit reached",
-          "frontend_message": "locator.textContent: Timeout 20000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('p.text-red-600')\u001b[22m\n",
-          "retry_attempts": [
-            1,
-            2,
-            3
-          ],
-          "retry_delays_ms": [
-            1000,
-            2000,
-            4000
-          ],
-          "retry_triggered": true,
-          "retry_recovered": false,
-          "retry_exhausted": true,
-          "screenshot": "tests\\screenshots\\20260712T174211705_signup_fail_student_15.png",
-          "trace": "C:\\Users\\Shreyanshu\\MHA\\tests\\artifacts\\signup-signup.adaptive-Sig-625f1-ncy-until-first-degradation-chromium",
-          "video": "tests/artifacts/videos",
-          "console_events": [
-            "SIGNUP_BUTTON_CLICKED",
-            "SIGNUP_LOADING_STARTED",
-            "SIGNUP_UI_START",
-            "SIGNUP_UI_VALIDATION_OK",
-            "SIGNUP_API_REQUEST",
-            "SIGNUP_API_ERROR",
-            "SIGNUP_RETRY",
-            "SIGNUP_API_REQUEST",
-            "SIGNUP_API_ERROR",
-            "SIGNUP_RETRY",
-            "SIGNUP_API_REQUEST",
-            "SIGNUP_API_ERROR",
-            "SIGNUP_RETRY",
-            "SIGNUP_RETRY_FAILED",
-            "SIGNUP_UI_FAILED",
-            "SIGNUP_LOADING_FINISHED"
-          ],
-          "network_signup": [
-            {
-              "method": "POST",
-              "status": null,
-              "ts": "2026-07-12T17:41:44.158Z"
-            },
-            {
-              "method": "POST",
-              "status": 429,
-              "ts": "2026-07-12T17:41:51.674Z"
-            },
-            {
-              "method": "POST",
-              "status": null,
-              "ts": "2026-07-12T17:41:52.682Z"
-            },
-            {
-              "method": "POST",
-              "status": 429,
-              "ts": "2026-07-12T17:41:59.274Z"
-            },
-            {
-              "method": "POST",
-              "status": null,
-              "ts": "2026-07-12T17:42:01.289Z"
-            },
-            {
-              "method": "POST",
-              "status": 429,
-              "ts": "2026-07-12T17:42:08.990Z"
-            }
-          ]
-        },
-        {
-          "studentNumber": 17,
-          "email": "student.20260712T174134682.xeq2711@example.com",
-          "request_id": "b536f7b5-861e-4ad6-897c-374f303cf003",
-          "http_status": 429,
-          "error_message": "Request rate limit reached",
-          "frontend_message": "locator.textContent: Timeout 20000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('p.text-red-600')\u001b[22m\n",
-          "retry_attempts": [
-            1,
-            2,
-            3
-          ],
-          "retry_delays_ms": [
-            1000,
-            2000,
-            4000
-          ],
-          "retry_triggered": true,
-          "retry_recovered": false,
-          "retry_exhausted": true,
-          "screenshot": "tests\\screenshots\\20260712T174211516_signup_fail_student_17.png",
-          "trace": "C:\\Users\\Shreyanshu\\MHA\\tests\\artifacts\\signup-signup.adaptive-Sig-625f1-ncy-until-first-degradation-chromium",
-          "video": "tests/artifacts/videos",
-          "console_events": [
-            "SIGNUP_BUTTON_CLICKED",
-            "SIGNUP_LOADING_STARTED",
-            "SIGNUP_UI_START",
-            "SIGNUP_UI_VALIDATION_OK",
-            "SIGNUP_API_REQUEST",
-            "SIGNUP_API_ERROR",
-            "SIGNUP_RETRY",
-            "SIGNUP_API_REQUEST",
-            "SIGNUP_API_ERROR",
-            "SIGNUP_RETRY",
-            "SIGNUP_API_REQUEST",
-            "SIGNUP_API_ERROR",
-            "SIGNUP_RETRY"
-          ],
-          "network_signup": [
-            {
-              "method": "POST",
-              "status": null,
-              "ts": "2026-07-12T17:41:43.368Z"
-            },
-            {
-              "method": "POST",
-              "status": 429,
-              "ts": "2026-07-12T17:41:51.505Z"
-            },
-            {
-              "method": "POST",
-              "status": null,
-              "ts": "2026-07-12T17:41:52.524Z"
-            },
-            {
-              "method": "POST",
-              "status": 429,
-              "ts": "2026-07-12T17:42:00.887Z"
-            },
-            {
-              "method": "POST",
-              "status": null,
-              "ts": "2026-07-12T17:42:02.896Z"
-            },
-            {
-              "method": "POST",
-              "status": 429,
-              "ts": "2026-07-12T17:42:10.781Z"
-            }
-          ]
-        },
-        {
-          "studentNumber": 18,
-          "email": "student.20260712T174134682.vpp0808@example.com",
-          "request_id": "9e8d0e10-c5a2-4320-924e-c7a081ada1d8",
-          "http_status": 429,
-          "error_message": "Request rate limit reached",
-          "frontend_message": "locator.textContent: Timeout 20000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('p.text-red-600')\u001b[22m\n",
-          "retry_attempts": [
-            1,
-            2,
-            3
-          ],
-          "retry_delays_ms": [
-            1000,
-            2000,
-            4000
-          ],
-          "retry_triggered": true,
-          "retry_recovered": false,
-          "retry_exhausted": true,
-          "screenshot": "tests\\screenshots\\20260712T174212048_signup_fail_student_18.png",
-          "trace": "C:\\Users\\Shreyanshu\\MHA\\tests\\artifacts\\signup-signup.adaptive-Sig-625f1-ncy-until-first-degradation-chromium",
-          "video": "tests/artifacts/videos",
-          "console_events": [
-            "SIGNUP_BUTTON_CLICKED",
-            "SIGNUP_LOADING_STARTED",
-            "SIGNUP_UI_START",
-            "SIGNUP_UI_VALIDATION_OK",
-            "SIGNUP_API_REQUEST",
-            "SIGNUP_API_ERROR",
-            "SIGNUP_RETRY",
-            "SIGNUP_API_REQUEST",
-            "SIGNUP_API_ERROR",
-            "SIGNUP_RETRY",
-            "SIGNUP_API_REQUEST",
-            "SIGNUP_API_ERROR",
-            "SIGNUP_RETRY"
-          ],
-          "network_signup": [
-            {
-              "method": "POST",
-              "status": null,
-              "ts": "2026-07-12T17:41:44.630Z"
-            },
-            {
-              "method": "POST",
-              "status": 429,
-              "ts": "2026-07-12T17:41:52.020Z"
-            },
-            {
-              "method": "POST",
-              "status": null,
-              "ts": "2026-07-12T17:41:53.039Z"
-            },
-            {
-              "method": "POST",
-              "status": 429,
-              "ts": "2026-07-12T17:42:01.266Z"
-            },
-            {
-              "method": "POST",
-              "status": null,
-              "ts": "2026-07-12T17:42:03.286Z"
-            },
-            {
-              "method": "POST",
-              "status": 429,
-              "ts": "2026-07-12T17:42:10.782Z"
-            }
-          ]
-        },
-        {
-          "studentNumber": 20,
-          "email": "student.20260712T174134682.upv5164@example.com",
-          "request_id": "d17b9fc5-3aaf-4172-a55c-5ef330dc7b5f",
-          "http_status": 429,
-          "error_message": "Request rate limit reached",
-          "frontend_message": "locator.textContent: Timeout 20000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('p.text-red-600')\u001b[22m\n",
-          "retry_attempts": [
-            1,
-            2,
-            3
-          ],
-          "retry_delays_ms": [
-            1000,
-            2000,
-            4000
-          ],
-          "retry_triggered": true,
-          "retry_recovered": false,
-          "retry_exhausted": true,
-          "screenshot": "tests\\screenshots\\20260712T174210429_signup_fail_student_20.png",
-          "trace": "C:\\Users\\Shreyanshu\\MHA\\tests\\artifacts\\signup-signup.adaptive-Sig-625f1-ncy-until-first-degradation-chromium",
-          "video": "tests/artifacts/videos",
-          "console_events": [
-            "SIGNUP_BUTTON_CLICKED",
-            "SIGNUP_LOADING_STARTED",
-            "SIGNUP_UI_START",
-            "SIGNUP_UI_VALIDATION_OK",
-            "SIGNUP_API_REQUEST",
-            "SIGNUP_API_ERROR",
-            "SIGNUP_RETRY",
-            "SIGNUP_API_REQUEST",
-            "SIGNUP_API_ERROR",
-            "SIGNUP_RETRY",
-            "SIGNUP_API_REQUEST",
-            "SIGNUP_API_ERROR",
-            "SIGNUP_RETRY"
-          ],
-          "network_signup": [
-            {
-              "method": "POST",
-              "status": null,
-              "ts": "2026-07-12T17:41:43.555Z"
-            },
-            {
-              "method": "POST",
-              "status": 429,
-              "ts": "2026-07-12T17:41:50.405Z"
-            },
-            {
-              "method": "POST",
-              "status": null,
-              "ts": "2026-07-12T17:41:51.426Z"
-            },
-            {
-              "method": "POST",
-              "status": 429,
-              "ts": "2026-07-12T17:42:00.320Z"
-            },
-            {
-              "method": "POST",
-              "status": null,
-              "ts": "2026-07-12T17:42:02.323Z"
-            },
-            {
-              "method": "POST",
-              "status": 429,
-              "ts": "2026-07-12T17:42:10.886Z"
-            }
-          ]
-        }
-      ]
-    }
-  ],
   "comparison": {
     "wave_10": {
       "before_success": 8,
       "after_success": 10,
-      "delta_success": 2,
-      "before_fail": 2,
-      "after_fail": 0,
-      "delta_fail": -2
+      "delta": 2
     },
     "wave_15": {
       "before_success": 13,
       "after_success": 15,
-      "delta_success": 2,
-      "before_fail": 2,
-      "after_fail": 0,
-      "delta_fail": -2
+      "delta": 2
     },
     "wave_20": {
       "before_success": 8,
-      "after_success": 12,
-      "delta_success": 4,
-      "before_fail": 12,
-      "after_fail": 8,
-      "delta_fail": -4
-    }
-  },
-  "failure_class_comparison": {
-    "note": "Previous baseline at N=20 had substantial 429 + disconnect mix; this run counts from remaining failures.",
-    "wave20_after": {
-      "count_429": 8,
-      "count_disconnect_or_timeout": 0,
-      "failure_type_counts": {
-        "Request rate limit reached": 8
-      }
+      "after_success": 7,
+      "delta": -1
     }
   },
   "aggregate_retry": {
-    "retries_attempted": 9,
-    "retries_recovered": 1,
-    "retries_exhausted": 8
+    "attempted": 7,
+    "recovered": 0,
+    "exhausted": 7
+  },
+  "failure_classes_this_run": {
+    "rateLimit": 5,
+    "remote": 8,
+    "other": 0
   },
   "recommendation": {
     "code": "B",
