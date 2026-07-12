@@ -20,14 +20,11 @@ from middleware.request_id import RequestIdMiddleware
 from core.request_context import set_request_id
 from core.signup_logging import get_render_instance_info, log_signup_event
 
+# Do NOT attach StreamHandlers at import time.
+# Render injects GUNICORN_CMD_ARGS=--preload; handlers created before fork
+# can deadlock worker boot with no traceback.
 logging.getLogger("mha.signup").setLevel(logging.INFO)
-startup_logger = logging.getLogger("mha.startup")
-startup_logger.setLevel(logging.INFO)
-if not startup_logger.handlers:
-    _handler = logging.StreamHandler()
-    _handler.setFormatter(logging.Formatter("%(message)s"))
-    startup_logger.addHandler(_handler)
-    startup_logger.propagate = False
+logging.getLogger("mha.startup").setLevel(logging.INFO)
 
 app = FastAPI(title="MHA Backend")
 
@@ -53,72 +50,95 @@ app.add_middleware(
 
 
 @app.on_event("startup")
-def log_application_startup() -> None:
-    """Emit a one-line startup diagnostic (observability only)."""
-    started = time.perf_counter()
-    version = os.getenv("APP_VERSION") or os.getenv("RENDER_GIT_COMMIT") or "1.0.0"
-    if os.getenv("ENVIRONMENT"):
-        environment = os.getenv("ENVIRONMENT")
-    elif os.getenv("APP_ENV"):
-        environment = os.getenv("APP_ENV")
-    elif os.getenv("RENDER") or os.getenv("RENDER_SERVICE_ID"):
-        environment = "production"
-    else:
-        environment = "development"
+async def log_application_startup() -> None:
+    """Emit startup diagnostic without ever blocking / failing boot."""
+    try:
+        started = time.perf_counter()
+        version = (
+            os.getenv("APP_VERSION") or os.getenv("RENDER_GIT_COMMIT") or "1.0.0"
+        )
+        if os.getenv("ENVIRONMENT"):
+            environment = os.getenv("ENVIRONMENT")
+        elif os.getenv("APP_ENV"):
+            environment = os.getenv("APP_ENV")
+        elif os.getenv("RENDER") or os.getenv("RENDER_SERVICE_ID"):
+            environment = "production"
+        else:
+            environment = "development"
 
-    worker_count = (
-        os.getenv("WEB_CONCURRENCY")
-        or os.getenv("UVICORN_WORKERS")
-        or os.getenv("WORKERS")
-        or "1"
-    )
+        worker_count = (
+            os.getenv("WEB_CONCURRENCY")
+            or os.getenv("UVICORN_WORKERS")
+            or os.getenv("WORKERS")
+            or "1"
+        )
 
-    startup_ms = round((time.perf_counter() - started) * 1000.0, 2)
-    payload = {
-        "event": "APPLICATION_STARTUP",
-        "timestamp": datetime.now(timezone.utc).isoformat(),
-        "application_version": version,
-        "environment": environment,
-        "worker_count": worker_count,
-        "worker_id": str(os.getpid()),
-        "startup_time_ms": startup_ms,
-        "service": "backend",
-    }
-    # Include Render instance fields only when present (never invent values)
-    payload.update(get_render_instance_info())
-    import json
+        startup_ms = round((time.perf_counter() - started) * 1000.0, 2)
+        payload = {
+            "event": "APPLICATION_STARTUP",
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+            "application_version": version,
+            "environment": environment,
+            "worker_count": worker_count,
+            "worker_id": str(os.getpid()),
+            "startup_time_ms": startup_ms,
+            "service": "backend",
+        }
+        # Include Render instance fields only when present (never invent values)
+        try:
+            payload.update(get_render_instance_info())
+        except Exception:
+            pass
 
-    startup_logger.info(json.dumps(payload, default=str))
+        import json
+
+        line = json.dumps(payload, default=str)
+        # Always write to stdout (Render captures this). Logging is best-effort.
+        print(line, flush=True)
+        try:
+            logging.getLogger("mha.startup").info(line)
+        except Exception:
+            pass
+    except Exception as exc:
+        # Never prevent FastAPI / Gunicorn from becoming ready
+        try:
+            print(f'{{"event":"APPLICATION_STARTUP_LOG_FAILED","error":"{exc}"}}', flush=True)
+        except Exception:
+            pass
 
 
 @app.exception_handler(RequestValidationError)
 async def signup_aware_validation_handler(request: Request, exc: RequestValidationError):
     """Log signup validation failures without changing the default 422 response."""
-    if request.url.path.rstrip("/").endswith("/auth/signup"):
-        rid = getattr(request.state, "request_id", None) or request.headers.get(
-            "X-Request-ID"
-        )
-        if rid:
-            set_request_id(rid)
-        log_signup_event(
-            "VALIDATION_START",
-            stage="VALIDATION",
-            http_status=422,
-            auth_success=False,
-            profile_success=False,
-            level="warning",
-        )
-        log_signup_event(
-            "VALIDATION_END",
-            stage="VALIDATION",
-            http_status=422,
-            error_class="VALIDATION_ERROR",
-            exception_type="RequestValidationError",
-            error_message=str(exc.errors()),
-            auth_success=False,
-            profile_success=False,
-            level="warning",
-        )
+    try:
+        if request.url.path.rstrip("/").endswith("/auth/signup"):
+            rid = getattr(request.state, "request_id", None) or request.headers.get(
+                "X-Request-ID"
+            )
+            if rid:
+                set_request_id(rid)
+            log_signup_event(
+                "VALIDATION_START",
+                stage="VALIDATION",
+                http_status=422,
+                auth_success=False,
+                profile_success=False,
+                level="warning",
+            )
+            log_signup_event(
+                "VALIDATION_END",
+                stage="VALIDATION",
+                http_status=422,
+                error_class="VALIDATION_ERROR",
+                exception_type="RequestValidationError",
+                error_message=str(exc.errors()),
+                auth_success=False,
+                profile_success=False,
+                level="warning",
+            )
+    except Exception:
+        # Observability must never break request handling
+        pass
     return await request_validation_exception_handler(request, exc)
 
 
