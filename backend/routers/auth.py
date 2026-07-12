@@ -16,11 +16,13 @@ from core.request_context import (
     get_signup_auth_success,
     get_signup_profile_success,
     get_signup_user_id,
+    set_client_meta,
     set_request_id,
 )
 from core.signup_logging import (
     StageTimer,
     classify_signup_error,
+    extract_supabase_error,
     log_signup_event,
 )
 
@@ -36,27 +38,47 @@ router = APIRouter(prefix="/auth", tags=["Auth"])
     status_code=status.HTTP_201_CREATED,
 )
 def signup(payload: SignupRequest, request: Request):
-    # Re-bind correlation ID for threadpool worker (observability only)
+    # Re-bind correlation ID + client meta for threadpool worker (observability only)
     rid = getattr(request.state, "request_id", None) or request.headers.get("X-Request-ID")
     if rid:
         set_request_id(rid)
+
+    forwarded = request.headers.get("x-forwarded-for")
+    client_ip = (
+        (forwarded.split(",")[0].strip() if forwarded else None)
+        or request.headers.get("x-real-ip")
+        or (request.client.host if request.client else None)
+    )
+    set_client_meta(
+        client_ip=client_ip,
+        user_agent=request.headers.get("user-agent"),
+    )
 
     total_timer = StageTimer()
     email = payload.email
 
     log_signup_event(
-        "SIGNUP_BACKEND_RECEIVED",
+        "SIGNUP_RECEIVED",
         stage="BACKEND_RECEIVED",
         email=email,
         auth_success=False,
         profile_success=False,
     )
 
-    # Pydantic already validated SignupRequest → log validation passed
+    validation_timer = StageTimer()
     log_signup_event(
-        "SIGNUP_VALIDATION_PASSED",
+        "VALIDATION_START",
         stage="VALIDATION",
         email=email,
+        auth_success=False,
+        profile_success=False,
+    )
+    # Pydantic already validated SignupRequest before this handler runs
+    log_signup_event(
+        "VALIDATION_END",
+        stage="VALIDATION",
+        email=email,
+        duration_ms=validation_timer.ms(),
         auth_success=False,
         profile_success=False,
     )
@@ -65,11 +87,22 @@ def signup(payload: SignupRequest, request: Request):
         result = AuthService.signup(payload)
         duration_ms = total_timer.ms()
         log_signup_event(
-            "SIGNUP_HTTP_RESPONSE",
+            "SIGNUP_RESPONSE",
             stage="HTTP_RESPONSE",
             email=email,
             user_id=result["user_id"],
             duration_ms=duration_ms,
+            http_status=201,
+            auth_success=True,
+            profile_success=True,
+        )
+        log_signup_event(
+            "SIGNUP_TOTAL_DURATION",
+            stage="TOTAL",
+            email=email,
+            user_id=result["user_id"],
+            duration_ms=duration_ms,
+            total_duration_ms=round(duration_ms, 2),
             http_status=201,
             auth_success=True,
             profile_success=True,
@@ -83,8 +116,9 @@ def signup(payload: SignupRequest, request: Request):
         duration_ms = total_timer.ms()
         auth_ok = get_signup_auth_success()
         profile_ok = get_signup_profile_success()
+        supabase_err = extract_supabase_error(e)
         log_signup_event(
-            "SIGNUP_HTTP_RESPONSE",
+            "SIGNUP_EXCEPTION",
             stage="HTTP_RESPONSE",
             email=email,
             user_id=get_signup_user_id(),
@@ -94,9 +128,38 @@ def signup(payload: SignupRequest, request: Request):
             profile_success=profile_ok,
             exception_type=type(e).__name__,
             error_message=str(e),
+            supabase_error=supabase_err,
             error_class=classify_signup_error(e, auth_success=auth_ok),
             level="error",
         )
+        log_signup_event(
+            "SIGNUP_RESPONSE",
+            stage="HTTP_RESPONSE",
+            email=email,
+            user_id=get_signup_user_id(),
+            duration_ms=duration_ms,
+            http_status=400,
+            auth_success=auth_ok,
+            profile_success=profile_ok,
+            exception_type=type(e).__name__,
+            error_message=str(e),
+            supabase_error=supabase_err,
+            error_class=classify_signup_error(e, auth_success=auth_ok),
+            level="error",
+        )
+        log_signup_event(
+            "SIGNUP_TOTAL_DURATION",
+            stage="TOTAL",
+            email=email,
+            user_id=get_signup_user_id(),
+            duration_ms=duration_ms,
+            total_duration_ms=round(duration_ms, 2),
+            http_status=400,
+            auth_success=auth_ok,
+            profile_success=profile_ok,
+            level="error",
+        )
+        # API contract unchanged: detail remains a string
         raise HTTPException(
             status_code=400,
             detail=str(e),

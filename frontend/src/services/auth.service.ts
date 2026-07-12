@@ -11,6 +11,51 @@ export interface SignupPayload {
   course_year: number;
 }
 
+/** Extract structured Supabase / backend error fields without truncating. */
+function captureBackendException(err: any): {
+  exception_class: string;
+  supabase_error_code: string | null;
+  supabase_message: string | null;
+  http_status: number | null;
+  request_id: string | null;
+  response_detail: unknown;
+  backend_exception: unknown;
+} {
+  const status = err?.response?.status ?? null;
+  const detail = err?.response?.data ?? null;
+  const echoedId =
+    (err?.response?.headers?.["x-request-id"] as string | undefined) || null;
+
+  const nested =
+    detail && typeof detail === "object" && "detail" in detail
+      ? (detail as { detail: unknown }).detail
+      : detail;
+
+  const nestedObj =
+    nested && typeof nested === "object"
+      ? (nested as Record<string, unknown>)
+      : null;
+
+  return {
+    exception_class: err?.name || "Error",
+    supabase_error_code:
+      (nestedObj?.code as string | undefined) ??
+      (nestedObj?.error_code as string | undefined) ??
+      (nestedObj?.supabase_error_code as string | undefined) ??
+      null,
+    supabase_message:
+      (nestedObj?.message as string | undefined) ??
+      (nestedObj?.msg as string | undefined) ??
+      (typeof nested === "string" ? nested : null) ??
+      (typeof err?.message === "string" ? err.message : null),
+    http_status: status,
+    request_id: echoedId,
+    // Complete payload — never shortened
+    response_detail: detail,
+    backend_exception: nested,
+  };
+}
+
 export const signup = async (
   payload: SignupPayload,
   requestId?: string
@@ -44,27 +89,28 @@ export const signup = async (
 
     return data;
   } catch (err: any) {
-    const status = err?.response?.status ?? null;
-    const detail = err?.response?.data ?? null;
-    const echoedId =
-      (err?.response?.headers?.["x-request-id"] as string | undefined) ||
-      requestId;
+    const captured = captureBackendException(err);
+    const echoedId = captured.request_id || requestId;
 
     logSignup({
       event: "SIGNUP_API_ERROR",
       stage: "API_RESPONSE_RECEIVED",
       request_id: echoedId,
       duration_ms: Math.round(performance.now() - started),
-      http_status: status,
-      exception_type: err?.name || "Error",
+      http_status: captured.http_status,
+      exception_class: captured.exception_class,
+      exception_type: captured.exception_class,
       error_message: err?.message,
-      response_detail: detail,
+      response_detail: captured.response_detail,
+      backend_exception: captured.backend_exception,
+      supabase_error_code: captured.supabase_error_code,
+      supabase_message: captured.supabase_message,
       auth_success: false,
       profile_success: false,
       error_class:
-        status === 422
+        captured.http_status === 422
           ? "VALIDATION_ERROR"
-          : status == null
+          : captured.http_status == null
             ? "NETWORK_ERROR"
             : "UNKNOWN",
     });

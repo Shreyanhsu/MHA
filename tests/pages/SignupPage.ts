@@ -34,7 +34,7 @@ export class SignupPage extends BasePage {
     this.courseInput = this.byName("course");
     this.yearSelect = this.byName("year");
     this.submitButton = page.getByRole("button", {
-      name: /create student account/i,
+      name: /create student account|creating account/i,
     });
     this.loginLink = page.getByRole("link", { name: /log in/i });
     this.errorMessage = page.locator("p.text-red-600");

@@ -5,6 +5,9 @@ load_dotenv()  # MUST be first
 
 import logging
 import os
+import time
+from datetime import datetime, timezone
+
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.exception_handlers import request_validation_exception_handler
@@ -15,9 +18,16 @@ from routers.admin import router as admin_router
 from middleware.performance import PerformanceMiddleware
 from middleware.request_id import RequestIdMiddleware
 from core.request_context import set_request_id
-from core.signup_logging import log_signup_event
+from core.signup_logging import get_render_instance_info, log_signup_event
 
 logging.getLogger("mha.signup").setLevel(logging.INFO)
+startup_logger = logging.getLogger("mha.startup")
+startup_logger.setLevel(logging.INFO)
+if not startup_logger.handlers:
+    _handler = logging.StreamHandler()
+    _handler.setFormatter(logging.Formatter("%(message)s"))
+    startup_logger.addHandler(_handler)
+    startup_logger.propagate = False
 
 app = FastAPI(title="MHA Backend")
 
@@ -42,6 +52,45 @@ app.add_middleware(
 )
 
 
+@app.on_event("startup")
+def log_application_startup() -> None:
+    """Emit a one-line startup diagnostic (observability only)."""
+    started = time.perf_counter()
+    version = os.getenv("APP_VERSION") or os.getenv("RENDER_GIT_COMMIT") or "1.0.0"
+    if os.getenv("ENVIRONMENT"):
+        environment = os.getenv("ENVIRONMENT")
+    elif os.getenv("APP_ENV"):
+        environment = os.getenv("APP_ENV")
+    elif os.getenv("RENDER") or os.getenv("RENDER_SERVICE_ID"):
+        environment = "production"
+    else:
+        environment = "development"
+
+    worker_count = (
+        os.getenv("WEB_CONCURRENCY")
+        or os.getenv("UVICORN_WORKERS")
+        or os.getenv("WORKERS")
+        or "1"
+    )
+
+    startup_ms = round((time.perf_counter() - started) * 1000.0, 2)
+    payload = {
+        "event": "APPLICATION_STARTUP",
+        "timestamp": datetime.now(timezone.utc).isoformat(),
+        "application_version": version,
+        "environment": environment,
+        "worker_count": worker_count,
+        "worker_id": str(os.getpid()),
+        "startup_time_ms": startup_ms,
+        "service": "backend",
+    }
+    # Include Render instance fields only when present (never invent values)
+    payload.update(get_render_instance_info())
+    import json
+
+    startup_logger.info(json.dumps(payload, default=str))
+
+
 @app.exception_handler(RequestValidationError)
 async def signup_aware_validation_handler(request: Request, exc: RequestValidationError):
     """Log signup validation failures without changing the default 422 response."""
@@ -52,7 +101,15 @@ async def signup_aware_validation_handler(request: Request, exc: RequestValidati
         if rid:
             set_request_id(rid)
         log_signup_event(
-            "SIGNUP_VALIDATION_ERROR",
+            "VALIDATION_START",
+            stage="VALIDATION",
+            http_status=422,
+            auth_success=False,
+            profile_success=False,
+            level="warning",
+        )
+        log_signup_event(
+            "VALIDATION_END",
             stage="VALIDATION",
             http_status=422,
             error_class="VALIDATION_ERROR",

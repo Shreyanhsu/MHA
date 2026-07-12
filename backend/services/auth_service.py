@@ -24,12 +24,13 @@ class AuthService:
     def signup(data: SignupRequest) -> dict:
         total_timer = StageTimer()
 
+        # Reuse module-level clients (same behaviour, less per-request init cost)
         anon = get_supabase_anon()
         admin = get_supabase_admin()
 
         # 1️⃣ Create or fetch auth user
         log_signup_event(
-            "SIGNUP_AUTH_START",
+            "SUPABASE_AUTH_START",
             stage="AUTH",
             email=data.email,
             auth_success=False,
@@ -43,7 +44,7 @@ class AuthService:
             })
         except Exception as e:
             log_signup_event(
-                "SIGNUP_AUTH_FAIL",
+                "SUPABASE_AUTH_FAIL",
                 stage="AUTH",
                 email=data.email,
                 duration_ms=auth_timer.ms(),
@@ -59,7 +60,7 @@ class AuthService:
 
         if not auth_res or not auth_res.user:
             log_signup_event(
-                "SIGNUP_AUTH_FAIL",
+                "SUPABASE_AUTH_FAIL",
                 stage="AUTH",
                 email=data.email,
                 duration_ms=auth_timer.ms(),
@@ -78,7 +79,7 @@ class AuthService:
         set_signup_auth_success(user_id)
 
         log_signup_event(
-            "SIGNUP_AUTH_SUCCESS",
+            "SUPABASE_AUTH_SUCCESS",
             stage="AUTH",
             email=data.email,
             user_id=user_id,
@@ -102,7 +103,7 @@ class AuthService:
         # 3️⃣ Check if profile exists
         profile_timer = StageTimer()
         log_signup_event(
-            "SIGNUP_PROFILE_LOOKUP_START",
+            "PROFILE_LOOKUP_START",
             stage="PROFILE_LOOKUP",
             email=data.email,
             user_id=user_id,
@@ -120,7 +121,7 @@ class AuthService:
             )
         except Exception as e:
             log_signup_event(
-                "SIGNUP_PROFILE_LOOKUP_FAIL",
+                "PROFILE_LOOKUP_END",
                 stage="PROFILE_LOOKUP",
                 email=data.email,
                 user_id=user_id,
@@ -137,7 +138,7 @@ class AuthService:
 
         profile_exists = bool(existing_profile.data)
         log_signup_event(
-            "SIGNUP_PROFILE_LOOKUP_RESULT",
+            "PROFILE_LOOKUP_END",
             stage="PROFILE_LOOKUP",
             email=data.email,
             user_id=user_id,
@@ -148,9 +149,9 @@ class AuthService:
         )
 
         if profile_exists:
-            # 🔁 UPDATE existing profile
+            # 🔁 UPDATE existing profile (behaviour unchanged)
             log_signup_event(
-                "SIGNUP_PROFILE_UPDATE_START",
+                "PROFILE_UPDATE_START",
                 stage="PROFILE_UPDATE",
                 email=data.email,
                 user_id=user_id,
@@ -169,7 +170,7 @@ class AuthService:
                 )
             except Exception as e:
                 log_signup_event(
-                    "SIGNUP_PROFILE_UPDATE_FAIL",
+                    "PROFILE_UPDATE_FAIL",
                     stage="PROFILE_UPDATE",
                     email=data.email,
                     user_id=user_id,
@@ -186,7 +187,7 @@ class AuthService:
                 raise
 
             log_signup_event(
-                "SIGNUP_PROFILE_UPDATE_SUCCESS",
+                "PROFILE_UPDATE_SUCCESS",
                 stage="PROFILE_UPDATE",
                 email=data.email,
                 user_id=user_id,
@@ -204,7 +205,7 @@ class AuthService:
             }
 
             log_signup_event(
-                "SIGNUP_PROFILE_INSERT_START",
+                "PROFILE_INSERT_START",
                 stage="PROFILE_INSERT",
                 email=data.email,
                 user_id=user_id,
@@ -222,7 +223,7 @@ class AuthService:
                 )
             except Exception as e:
                 log_signup_event(
-                    "SIGNUP_PROFILE_INSERT_FAIL",
+                    "PROFILE_INSERT_FAIL",
                     stage="PROFILE_INSERT",
                     email=data.email,
                     user_id=user_id,
@@ -239,7 +240,7 @@ class AuthService:
                 raise
 
             log_signup_event(
-                "SIGNUP_PROFILE_INSERT_SUCCESS",
+                "PROFILE_INSERT_SUCCESS",
                 stage="PROFILE_INSERT",
                 email=data.email,
                 user_id=user_id,

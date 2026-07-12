@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Link, Navigate, useNavigate } from "react-router-dom";
 import { Container } from "@/components/Common/Container";
 import { Button } from "@/components/Common/Button";
@@ -11,10 +11,20 @@ import {
   maskEmail,
 } from "@/lib/signupLogger";
 
+const FIELD_ORDER = [
+  "fullName",
+  "email",
+  "password",
+  "dob",
+  "college",
+  "course",
+  "year",
+] as const;
+
 export default function Signup() {
   const navigate = useNavigate();
   const { user } = useAuth();
-
+  const formRef = useRef<HTMLFormElement>(null);
 
   const [form, setForm] = useState({
     fullName: "",
@@ -27,20 +37,57 @@ export default function Signup() {
   });
 
   const [error, setError] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  /** Synchronous guard — blocks Enter / double-click before React re-renders. */
+  const signupInFlightRef = useRef(false);
 
   // 🔐 Logged-in users should never see signup
   if (user) {
     return <Navigate to="/" replace />;
   }
 
+  const focusFirstInvalidField = () => {
+    const el = formRef.current;
+    if (!el) return;
+    for (const name of FIELD_ORDER) {
+      const value = form[name];
+      if (!value) {
+        const control = el.querySelector<
+          HTMLInputElement | HTMLSelectElement
+        >(`[name="${name}"]`);
+        control?.focus();
+        return;
+      }
+    }
+  };
+
   const handleChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>
   ) => {
+    if (signupInFlightRef.current || isSubmitting) return;
     setForm({ ...form, [e.target.name]: e.target.value });
   };
 
   const handleSignup = async (e: React.FormEvent) => {
     e.preventDefault();
+
+    logSignup({
+      event: "SIGNUP_BUTTON_CLICKED",
+      stage: "UI",
+      request_id: null,
+    });
+
+    if (signupInFlightRef.current || isSubmitting) {
+      logSignup({
+        event: "SIGNUP_DUPLICATE_CLICK_PREVENTED",
+        stage: "UI",
+        request_id: null,
+      });
+      return;
+    }
+
+    signupInFlightRef.current = true;
+    setIsSubmitting(true);
     setError("");
 
     const requestId = createRequestId();
@@ -52,6 +99,14 @@ export default function Signup() {
     } catch {
       emailHash = null;
     }
+
+    logSignup({
+      event: "SIGNUP_LOADING_STARTED",
+      stage: "UI",
+      request_id: requestId,
+      email_mask: emailMask,
+      email_hash: emailHash,
+    });
 
     logSignup({
       event: "SIGNUP_UI_START",
@@ -79,7 +134,19 @@ export default function Signup() {
         email_hash: emailHash,
         error_class: "VALIDATION_ERROR",
       });
+      logSignup({
+        event: "SIGNUP_LOADING_FINISHED",
+        stage: "UI",
+        request_id: requestId,
+        email_mask: emailMask,
+        email_hash: emailHash,
+        duration_ms: Math.round(performance.now() - started),
+      });
       setError("Please fill in all required fields.");
+      signupInFlightRef.current = false;
+      setIsSubmitting(false);
+      // Focus after controls are re-enabled
+      queueMicrotask(() => focusFirstInvalidField());
       return;
     }
 
@@ -120,21 +187,62 @@ export default function Signup() {
 
       navigate("/login");
     } catch (err: any) {
+      const responseData = err?.response?.data ?? null;
+      const detail =
+        responseData && typeof responseData === "object"
+          ? (responseData as { detail?: unknown }).detail
+          : responseData;
+      const detailObj =
+        detail && typeof detail === "object"
+          ? (detail as Record<string, unknown>)
+          : null;
+
       logSignup({
-        event: "SIGNUP_UI_FAIL",
+        event: "SIGNUP_UI_FAILED",
         stage: "UI_FAIL",
-        request_id: requestId,
+        request_id:
+          (err?.response?.headers?.["x-request-id"] as string | undefined) ||
+          requestId,
         email_mask: emailMask,
         email_hash: emailHash,
         duration_ms: Math.round(performance.now() - started),
         http_status: err?.response?.status ?? null,
+        exception_class: err?.name || "Error",
         exception_type: err?.name || "Error",
         error_message: err?.message,
-        response_detail: err?.response?.data ?? null,
+        // Full backend payload — do not truncate
+        response_detail: responseData,
+        backend_exception: detail,
+        supabase_error_code:
+          (typeof detailObj?.code === "string" ? detailObj.code : null) ??
+          (typeof detailObj?.error_code === "string"
+            ? detailObj.error_code
+            : null) ??
+          (typeof detailObj?.supabase_error_code === "string"
+            ? detailObj.supabase_error_code
+            : null),
+        supabase_message:
+          (typeof detailObj?.message === "string" ? detailObj.message : null) ??
+          (typeof detailObj?.msg === "string" ? detailObj.msg : null) ??
+          (typeof detail === "string" ? detail : null),
         auth_success: false,
         profile_success: false,
       });
+
+      // Keep user-facing message unchanged
       setError("Unable to create account. Please try again.");
+    } finally {
+      logSignup({
+        event: "SIGNUP_LOADING_FINISHED",
+        stage: "UI",
+        request_id: requestId,
+        email_mask: emailMask,
+        email_hash: emailHash,
+        duration_ms: Math.round(performance.now() - started),
+      });
+      // Re-enable all fields + button after success or failure
+      signupInFlightRef.current = false;
+      setIsSubmitting(false);
     }
   };
 
@@ -159,7 +267,7 @@ export default function Signup() {
           </p>
         </div>
 
-        <form className="space-y-16" onSubmit={handleSignup}>
+        <form ref={formRef} className="space-y-16" onSubmit={handleSignup}>
           {/* STUDENT DETAILS */}
           <Section title="Student Account Details">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
@@ -168,6 +276,7 @@ export default function Signup() {
                 name="fullName"
                 value={form.fullName}
                 onChange={handleChange}
+                disabled={isSubmitting}
               />
 
               <GlassInput
@@ -176,6 +285,7 @@ export default function Signup() {
                 name="email"
                 value={form.email}
                 onChange={handleChange}
+                disabled={isSubmitting}
               />
 
               <GlassInput
@@ -184,6 +294,7 @@ export default function Signup() {
                 name="password"
                 value={form.password}
                 onChange={handleChange}
+                disabled={isSubmitting}
               />
 
               <GlassInput
@@ -192,6 +303,7 @@ export default function Signup() {
                 name="dob"
                 value={form.dob}
                 onChange={handleChange}
+                disabled={isSubmitting}
               />
             </div>
           </Section>
@@ -204,6 +316,7 @@ export default function Signup() {
                 name="college"
                 value={form.college}
                 onChange={handleChange}
+                disabled={isSubmitting}
               />
 
               <GlassInput
@@ -211,6 +324,7 @@ export default function Signup() {
                 name="course"
                 value={form.course}
                 onChange={handleChange}
+                disabled={isSubmitting}
               />
 
               <GlassSelect
@@ -218,6 +332,7 @@ export default function Signup() {
                 name="year"
                 value={form.year}
                 onChange={handleChange}
+                disabled={isSubmitting}
                 options={[
                   { label: "Select your year", value: "" },
                   { label: "1st Year", value: "1" },
@@ -229,29 +344,73 @@ export default function Signup() {
             </div>
           </Section>
 
+          {isSubmitting && (
+            <div
+              className="rounded-xl border border-teal-200/60 bg-teal-50/50 px-4 py-3 text-sm text-teal-900"
+              role="status"
+              aria-live="polite"
+            >
+              <p className="font-medium">Creating your account...</p>
+              <p className="mt-1 text-teal-800/90">Please wait.</p>
+              <p className="mt-1 text-teal-800/90">
+                Do not refresh or click again.
+              </p>
+            </div>
+          )}
+
           {error && <p className="text-sm text-red-600">{error}</p>}
 
           {/* ACTION */}
-          <div className="pt-6">
+          <div className="pt-6 flex flex-wrap items-center gap-4">
             <Button
               type="submit"
-              className="px-16 py-3 text-base font-medium hover:translate-y-[-2px] hover:shadow-lg transition-all"
+              disabled={isSubmitting}
+              aria-busy={isSubmitting}
+              className="inline-flex items-center gap-2 px-16 py-3 text-base font-medium hover:translate-y-[-2px] hover:shadow-lg transition-all disabled:hover:translate-y-0 disabled:hover:shadow-none disabled:cursor-not-allowed"
             >
-              Create Student Account
+              {isSubmitting ? (
+                <>
+                  <span
+                    className="inline-block h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white"
+                    aria-hidden
+                  />
+                  Creating Account...
+                </>
+              ) : (
+                "Create Student Account"
+              )}
             </Button>
 
-            <p className="mt-6 text-sm text-gray-600">
-              Already registered?{" "}
-              <Link to="/login" className="text-teal-700 font-medium hover:underline">
-                Log in
-              </Link>
-            </p>
-
-            <p className="mt-3 text-xs text-gray-500 max-w-md">
-              Your data is confidential and used only for assessment
-              and academic research.
-            </p>
+            {error && !isSubmitting && (
+              <Button
+                type="submit"
+                variant="secondary"
+                disabled={isSubmitting}
+                className="px-8 py-3 text-base font-medium"
+              >
+                Try Again
+              </Button>
+            )}
           </div>
+
+          <p className="text-sm text-gray-600">
+            Already registered?{" "}
+            <Link
+              to="/login"
+              className={`text-teal-700 font-medium hover:underline ${
+                isSubmitting ? "pointer-events-none opacity-50" : ""
+              }`}
+              tabIndex={isSubmitting ? -1 : undefined}
+              aria-disabled={isSubmitting}
+            >
+              Log in
+            </Link>
+          </p>
+
+          <p className="text-xs text-gray-500 max-w-md">
+            Your data is confidential and used only for assessment
+            and academic research.
+          </p>
         </form>
       </div>
 
@@ -280,15 +439,20 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 
 function GlassInput({
   label,
+  disabled,
   ...props
 }: { label: string } & React.InputHTMLAttributes<HTMLInputElement>) {
   return (
-    <div className="group">
+    <div className={`group ${disabled ? "opacity-60" : ""}`}>
       <label className="block text-sm text-gray-700 mb-2 group-focus-within:text-teal-700 transition">
         {label}
       </label>
       <div className="rounded-xl bg-white/35 backdrop-blur-md border border-white/40 transition-all duration-300 group-hover:bg-white/45 group-focus-within:bg-white/55 group-focus-within:border-teal-300 group-focus-within:shadow-[0_0_0_3px_rgba(13,148,136,0.15)]">
-        <input {...props} className="w-full bg-transparent px-4 py-3 text-gray-800 focus:outline-none" />
+        <input
+          {...props}
+          disabled={disabled}
+          className="w-full bg-transparent px-4 py-3 text-gray-800 focus:outline-none disabled:cursor-not-allowed"
+        />
       </div>
     </div>
   );
@@ -297,18 +461,23 @@ function GlassInput({
 function GlassSelect({
   label,
   options,
+  disabled,
   ...props
 }: {
   label: string;
   options: { label: string; value: string }[];
 } & React.SelectHTMLAttributes<HTMLSelectElement>) {
   return (
-    <div className="group md:col-span-2">
+    <div className={`group md:col-span-2 ${disabled ? "opacity-60" : ""}`}>
       <label className="block text-sm text-gray-700 mb-2 group-focus-within:text-teal-700 transition">
         {label}
       </label>
       <div className="rounded-xl bg-white/35 backdrop-blur-md border border-white/40 transition-all duration-300 group-hover:bg-white/45 group-focus-within:bg-white/55 group-focus-within:border-teal-300 group-focus-within:shadow-[0_0_0_3px_rgba(13,148,136,0.15)]">
-        <select {...props} className="w-full bg-transparent px-4 py-3 text-gray-800 focus:outline-none">
+        <select
+          {...props}
+          disabled={disabled}
+          className="w-full bg-transparent px-4 py-3 text-gray-800 focus:outline-none disabled:cursor-not-allowed"
+        >
           {options.map((o) => (
             <option key={o.value} value={o.value}>
               {o.label}

@@ -8,10 +8,17 @@ import json
 import logging
 import os
 import time
+import traceback
 from datetime import datetime, timezone
 from typing import Any, Optional
 
-from core.request_context import get_request_id
+from core.request_context import (
+    get_client_ip,
+    get_request_id,
+    get_signup_auth_success,
+    get_signup_profile_success,
+    get_user_agent,
+)
 
 logger = logging.getLogger("mha.signup")
 
@@ -37,6 +44,22 @@ def _worker_id() -> str:
     return str(os.getpid())
 
 
+def get_render_instance_info() -> dict[str, str]:
+    """Return Render instance metadata only when env vars are actually set."""
+    info: dict[str, str] = {}
+    for key in (
+        "RENDER_INSTANCE_ID",
+        "RENDER_SERVICE_ID",
+        "RENDER_SERVICE_NAME",
+        "RENDER_GIT_COMMIT",
+        "RENDER_EXTERNAL_URL",
+    ):
+        value = os.getenv(key)
+        if value:
+            info[key.lower()] = value
+    return info
+
+
 def log_signup_event(
     event: str,
     *,
@@ -57,7 +80,12 @@ def log_signup_event(
     level: str = "info",
     **extra: Any,
 ) -> None:
-    """Emit one structured JSON signup log line."""
+    """Emit one structured JSON signup log line.
+
+    Every line includes request_id, timestamp, worker_id, duration,
+    http_status, user_agent, client_ip, auth_success, profile_success.
+    Exception / Supabase payloads are never truncated.
+    """
     payload: dict[str, Any] = {
         "timestamp": datetime.now(timezone.utc).isoformat(),
         "event": event,
@@ -66,24 +94,33 @@ def log_signup_event(
         "route": route,
         "worker_id": _worker_id(),
         "service": "backend",
+        "duration_ms": round(duration_ms, 2) if duration_ms is not None else None,
+        "http_status": http_status,
+        "user_agent": get_user_agent(),
+        "client_ip": get_client_ip(),
+        "auth_success": (
+            auth_success if auth_success is not None else get_signup_auth_success()
+        ),
+        "profile_success": (
+            profile_success
+            if profile_success is not None
+            else get_signup_profile_success()
+        ),
     }
 
-    if duration_ms is not None:
-        payload["duration_ms"] = round(duration_ms, 2)
-    if http_status is not None:
-        payload["http_status"] = http_status
+    # Include Render instance fields only when present (never invent values)
+    payload.update(get_render_instance_info())
+
     if user_id is not None:
         payload["user_id"] = user_id
-    if auth_success is not None:
-        payload["auth_success"] = auth_success
-    if profile_success is not None:
-        payload["profile_success"] = profile_success
     if exception_type is not None:
+        payload["exception_class"] = exception_type
         payload["exception_type"] = exception_type
     if error_message is not None:
-        payload["error_message"] = str(error_message)[:2000]
+        # Do not shorten — capture complete exception text
+        payload["error_message"] = str(error_message)
     if supabase_error is not None:
-        payload["supabase_error"] = str(supabase_error)[:2000]
+        payload["supabase_error"] = supabase_error
     if email is not None:
         payload["email_mask"] = mask_email(email)
         payload["email_hash"] = hash_email(email)
@@ -129,10 +166,47 @@ class StageTimer:
         return (time.perf_counter() - self._start) * 1000.0
 
 
-def extract_supabase_error(exc: BaseException) -> Optional[str]:
-    parts = [str(exc)]
-    for attr in ("message", "code", "status", "status_code"):
+def extract_supabase_error(exc: BaseException) -> dict[str, Any]:
+    """Capture complete Supabase / exception diagnostics — never truncated."""
+    payload: dict[str, Any] = {
+        "exception_class": type(exc).__name__,
+        "message": str(exc),
+        "traceback": "".join(
+            traceback.format_exception(type(exc), exc, exc.__traceback__)
+        ),
+    }
+    for attr in (
+        "code",
+        "error",
+        "error_code",
+        "message",
+        "msg",
+        "status",
+        "status_code",
+        "details",
+        "hint",
+        "args",
+    ):
         val = getattr(exc, attr, None)
         if val is not None:
-            parts.append(f"{attr}={val}")
-    return "; ".join(parts) if parts else None
+            payload[attr] = val if attr != "args" else list(val)
+
+    # Nested dict-like bodies from httpx / gotrue clients
+    for attr in ("json", "body", "response"):
+        val = getattr(exc, attr, None)
+        if val is None:
+            continue
+        try:
+            if callable(val):
+                val = val()
+        except Exception:
+            continue
+        if hasattr(val, "json") and callable(val.json):
+            try:
+                payload[f"{attr}_json"] = val.json()
+            except Exception:
+                payload[f"{attr}_repr"] = repr(val)
+        else:
+            payload[attr] = val
+
+    return payload
