@@ -1,5 +1,8 @@
 # backend/routers/auth.py
 
+import asyncio
+from typing import Optional
+
 from fastapi import APIRouter, HTTPException, Request, status, Depends
 
 from schemas.auth import (
@@ -26,8 +29,21 @@ from core.signup_logging import (
     log_signup_event,
     signup_error_http_status,
 )
+from core.signup_queue import (
+    QueuedSignupError,
+    SignupQueueTimeout,
+    run_signup_with_context,
+    signup_queue_manager,
+)
 
 router = APIRouter(prefix="/auth", tags=["Auth"])
+
+
+async def _run_signup(payload: SignupRequest, request_id: Optional[str]) -> dict:
+    """Single signup execution path — queue when enabled, else direct AuthService."""
+    if signup_queue_manager.enabled:
+        return await signup_queue_manager.submit(payload, request_id)
+    return await asyncio.to_thread(run_signup_with_context, payload, request_id)
 
 
 # -------------------------------------------------
@@ -38,8 +54,8 @@ router = APIRouter(prefix="/auth", tags=["Auth"])
     response_model=SignupResponse,
     status_code=status.HTTP_201_CREATED,
 )
-def signup(payload: SignupRequest, request: Request):
-    # Re-bind correlation ID + client meta for threadpool worker (observability only)
+async def signup(payload: SignupRequest, request: Request):
+    # Re-bind correlation ID + client meta for worker / thread (observability only)
     rid = getattr(request.state, "request_id", None) or request.headers.get("X-Request-ID")
     if rid:
         set_request_id(rid)
@@ -85,7 +101,7 @@ def signup(payload: SignupRequest, request: Request):
     )
 
     try:
-        result = AuthService.signup(payload)
+        result = await _run_signup(payload, rid)
         duration_ms = total_timer.ms()
         log_signup_event(
             "SIGNUP_RESPONSE",
@@ -113,47 +129,72 @@ def signup(payload: SignupRequest, request: Request):
             "email": result["email"],
             "message": "Signup successful. Please verify your email.",
         }
+    except SignupQueueTimeout:
+        duration_ms = total_timer.ms()
+        log_signup_event(
+            "QUEUE_TIMEOUT",
+            stage="QUEUE",
+            email=email,
+            duration_ms=duration_ms,
+            http_status=503,
+            auth_success=False,
+            profile_success=False,
+            level="error",
+        )
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Server temporarily busy. Please try again.",
+        )
     except Exception as e:
         duration_ms = total_timer.ms()
-        auth_ok = get_signup_auth_success()
-        profile_ok = get_signup_profile_success()
-        supabase_err = extract_supabase_error(e)
-        http_status = signup_error_http_status(e)
+        if isinstance(e, QueuedSignupError):
+            cause = e.cause
+            auth_ok = e.auth_success
+            profile_ok = e.profile_success
+            user_id = e.user_id
+        else:
+            cause = e
+            auth_ok = get_signup_auth_success()
+            profile_ok = get_signup_profile_success()
+            user_id = get_signup_user_id()
+
+        supabase_err = extract_supabase_error(cause)
+        http_status = signup_error_http_status(cause)
         log_signup_event(
             "SIGNUP_EXCEPTION",
             stage="HTTP_RESPONSE",
             email=email,
-            user_id=get_signup_user_id(),
+            user_id=user_id,
             duration_ms=duration_ms,
             http_status=http_status,
             auth_success=auth_ok,
             profile_success=profile_ok,
-            exception_type=type(e).__name__,
-            error_message=str(e),
+            exception_type=type(cause).__name__,
+            error_message=str(cause),
             supabase_error=supabase_err,
-            error_class=classify_signup_error(e, auth_success=auth_ok),
+            error_class=classify_signup_error(cause, auth_success=auth_ok),
             level="error",
         )
         log_signup_event(
             "SIGNUP_RESPONSE",
             stage="HTTP_RESPONSE",
             email=email,
-            user_id=get_signup_user_id(),
+            user_id=user_id,
             duration_ms=duration_ms,
             http_status=http_status,
             auth_success=auth_ok,
             profile_success=profile_ok,
-            exception_type=type(e).__name__,
-            error_message=str(e),
+            exception_type=type(cause).__name__,
+            error_message=str(cause),
             supabase_error=supabase_err,
-            error_class=classify_signup_error(e, auth_success=auth_ok),
+            error_class=classify_signup_error(cause, auth_success=auth_ok),
             level="error",
         )
         log_signup_event(
             "SIGNUP_TOTAL_DURATION",
             stage="TOTAL",
             email=email,
-            user_id=get_signup_user_id(),
+            user_id=user_id,
             duration_ms=duration_ms,
             total_duration_ms=round(duration_ms, 2),
             http_status=http_status,
@@ -164,7 +205,7 @@ def signup(payload: SignupRequest, request: Request):
         # Preserve accurate status (429 for rate limit); detail remains a string
         raise HTTPException(
             status_code=http_status,
-            detail=str(e),
+            detail=str(cause),
         )
 
 

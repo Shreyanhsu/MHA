@@ -1,0 +1,1651 @@
+{
+  "generatedAt": "2026-07-12T17:40:32.958Z",
+  "environment": "production",
+  "baseUrl": "https://mha-sigma.vercel.app",
+  "apiUrl": "https://mha-4.onrender.com/api/v1",
+  "startConcurrency": 10,
+  "step": 5,
+  "maxConcurrency": 10,
+  "avgDurationThresholdMs": 0,
+  "maximumSuccessfulConcurrency": 10,
+  "firstFailingConcurrency": null,
+  "stopReason": "MAX_CONCURRENCY_REACHED",
+  "likelyCause": "None",
+  "waves": [
+    {
+      "concurrency": 10,
+      "results": [
+        {
+          "studentNumber": 1,
+          "fullName": "Ishaan Nair",
+          "email": "student.20260712T174024194.hya0238@example.com",
+          "username": "student_20260712t174024194_js665",
+          "httpStatus": 201,
+          "requestId": "d6a3e4cd-4e85-4ca2-bb1b-f69c8e1fc293",
+          "durationMs": 3652,
+          "passed": true,
+          "failureReason": null,
+          "failureClass": null,
+          "redirectedToLogin": true,
+          "consoleLogs": [
+            {
+              "type": "info",
+              "text": "[MHA_SIGNUP] {\"timestamp\":\"2026-07-12T17:40:28.427Z\",\"service\":\"frontend\",\"route\":\"/api/v1/auth/signup\",\"network\":{\"effectiveType\":\"4g\",\"downlink\":9.4,\"rtt\":0,\"saveData\":false},\"event\":\"SIGNUP_BUTTON_CLICKED\",\"stage\":\"UI\",\"request_id\":null}",
+              "timestamp": "2026-07-12T17:40:28.436Z",
+              "location": "https://mha-sigma.vercel.app/assets/index-B_DKDuBJ.js"
+            },
+            {
+              "type": "info",
+              "text": "[MHA_SIGNUP] {\"timestamp\":\"2026-07-12T17:40:28.442Z\",\"service\":\"frontend\",\"route\":\"/api/v1/auth/signup\",\"network\":{\"effectiveType\":\"4g\",\"downlink\":9.4,\"rtt\":0,\"saveData\":false},\"event\":\"SIGNUP_LOADING_STARTED\",\"stage\":\"UI\",\"request_id\":\"d6a3e4cd-4e85-4ca2-bb1b-f69c8e1fc293\",\"email_mask\":\"s***@example.com\",\"email_hash\":\"62b242fcb2021830c72b3bed3992836d297c69d06a58e11cc21062d232ece5ac\"}",
+              "timestamp": "2026-07-12T17:40:28.444Z",
+              "location": "https://mha-sigma.vercel.app/assets/index-B_DKDuBJ.js"
+            },
+            {
+              "type": "info",
+              "text": "[MHA_SIGNUP] {\"timestamp\":\"2026-07-12T17:40:28.442Z\",\"service\":\"frontend\",\"route\":\"/api/v1/auth/signup\",\"network\":{\"effectiveType\":\"4g\",\"downlink\":9.4,\"rtt\":0,\"saveData\":false},\"event\":\"SIGNUP_UI_START\",\"stage\":\"UI_START\",\"request_id\":\"d6a3e4cd-4e85-4ca2-bb1b-f69c8e1fc293\",\"email_mask\":\"s***@example.com\",\"email_hash\":\"62b242fcb2021830c72b3bed3992836d297c69d06a58e11cc21062d232ece5ac\"}",
+              "timestamp": "2026-07-12T17:40:28.444Z",
+              "location": "https://mha-sigma.vercel.app/assets/index-B_DKDuBJ.js"
+            },
+            {
+              "type": "info",
+              "text": "[MHA_SIGNUP] {\"timestamp\":\"2026-07-12T17:40:28.443Z\",\"service\":\"frontend\",\"route\":\"/api/v1/auth/signup\",\"network\":{\"effectiveType\":\"4g\",\"downlink\":9.4,\"rtt\":0,\"saveData\":false},\"event\":\"SIGNUP_UI_VALIDATION_OK\",\"stage\":\"VALIDATION\",\"request_id\":\"d6a3e4cd-4e85-4ca2-bb1b-f69c8e1fc293\",\"email_mask\":\"s***@example.com\",\"email_hash\":\"62b242fcb2021830c72b3bed3992836d297c69d06a58e11cc21062d232ece5ac\"}",
+              "timestamp": "2026-07-12T17:40:28.444Z",
+              "location": "https://mha-sigma.vercel.app/assets/index-B_DKDuBJ.js"
+            },
+            {
+              "type": "info",
+              "text": "[MHA_SIGNUP] {\"timestamp\":\"2026-07-12T17:40:28.443Z\",\"service\":\"frontend\",\"route\":\"/api/v1/auth/signup\",\"network\":{\"effectiveType\":\"4g\",\"downlink\":9.4,\"rtt\":0,\"saveData\":false},\"event\":\"SIGNUP_API_REQUEST\",\"stage\":\"API_REQUEST_SENT\",\"request_id\":\"d6a3e4cd-4e85-4ca2-bb1b-f69c8e1fc293\"}",
+              "timestamp": "2026-07-12T17:40:28.445Z",
+              "location": "https://mha-sigma.vercel.app/assets/index-B_DKDuBJ.js"
+            },
+            {
+              "type": "info",
+              "text": "[MHA_SIGNUP] {\"timestamp\":\"2026-07-12T17:40:30.709Z\",\"service\":\"frontend\",\"route\":\"/api/v1/auth/signup\",\"network\":{\"effectiveType\":\"4g\",\"downlink\":9.4,\"rtt\":0,\"saveData\":false},\"event\":\"SIGNUP_API_RESPONSE\",\"stage\":\"API_RESPONSE_RECEIVED\",\"request_id\":\"d6a3e4cd-4e85-4ca2-bb1b-f69c8e1fc293\",\"duration_ms\":2266,\"http_status\":201,\"user_id\":\"663fbd82-06e6-40cb-89c1-be050453e58f\",\"auth_success\":true,\"profile_success\":true}",
+              "timestamp": "2026-07-12T17:40:30.724Z",
+              "location": "https://mha-sigma.vercel.app/assets/index-B_DKDuBJ.js"
+            },
+            {
+              "type": "info",
+              "text": "[MHA_SIGNUP] {\"timestamp\":\"2026-07-12T17:40:30.710Z\",\"service\":\"frontend\",\"route\":\"/api/v1/auth/signup\",\"network\":{\"effectiveType\":\"4g\",\"downlink\":9.4,\"rtt\":0,\"saveData\":false},\"event\":\"SIGNUP_UI_SUCCESS\",\"stage\":\"UI_SUCCESS\",\"request_id\":\"d6a3e4cd-4e85-4ca2-bb1b-f69c8e1fc293\",\"email_mask\":\"s***@example.com\",\"email_hash\":\"62b242fcb2021830c72b3bed3992836d297c69d06a58e11cc21062d232ece5ac\",\"duration_ms\":2277,\"user_id\":\"663fbd82-06e6-40cb-89c1-be050453e58f\",\"auth_success\":true,\"profile_success\":true,\"http_status\":201}",
+              "timestamp": "2026-07-12T17:40:30.724Z",
+              "location": "https://mha-sigma.vercel.app/assets/index-B_DKDuBJ.js"
+            },
+            {
+              "type": "info",
+              "text": "[MHA_SIGNUP] {\"timestamp\":\"2026-07-12T17:40:30.711Z\",\"service\":\"frontend\",\"route\":\"/api/v1/auth/signup\",\"network\":{\"effectiveType\":\"4g\",\"downlink\":9.4,\"rtt\":0,\"saveData\":false},\"event\":\"SIGNUP_LOADING_FINISHED\",\"stage\":\"UI\",\"request_id\":\"d6a3e4cd-4e85-4ca2-bb1b-f69c8e1fc293\",\"email_mask\":\"s***@example.com\",\"email_hash\":\"62b242fcb2021830c72b3bed3992836d297c69d06a58e11cc21062d232ece5ac\",\"duration_ms\":2278}",
+              "timestamp": "2026-07-12T17:40:30.724Z",
+              "location": "https://mha-sigma.vercel.app/assets/index-B_DKDuBJ.js"
+            }
+          ],
+          "networkLogs": [
+            {
+              "method": "GET",
+              "url": "https://mha-sigma.vercel.app/signup",
+              "resourceType": "document",
+              "timestamp": "2026-07-12T17:40:24.528Z",
+              "requestHeaders": {
+                "accept-language": "en-US",
+                "upgrade-insecure-requests": "1",
+                "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/149.0.7827.55 Safari/537.36",
+                "sec-ch-ua": "\"HeadlessChrome\";v=\"149\", \"Chromium\";v=\"149\", \"Not)A;Brand\";v=\"24\"",
+                "sec-ch-ua-mobile": "?0",
+                "sec-ch-ua-platform": "\"Windows\""
+              }
+            },
+            {
+              "method": "GET",
+              "url": "https://mha-sigma.vercel.app/signup",
+              "status": 200,
+              "resourceType": "document",
+              "timestamp": "2026-07-12T17:40:24.570Z"
+            },
+            {
+              "method": "GET",
+              "url": "https://mha-sigma.vercel.app/assets/index-B_DKDuBJ.js",
+              "resourceType": "script",
+              "timestamp": "2026-07-12T17:40:24.577Z",
+              "requestHeaders": {
+                "origin": "https://mha-sigma.vercel.app",
+                "sec-ch-ua-platform": "\"Windows\"",
+                "referer": "https://mha-sigma.vercel.app/signup",
+                "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/149.0.7827.55 Safari/537.36",
+                "sec-ch-ua": "\"HeadlessChrome\";v=\"149\", \"Chromium\";v=\"149\", \"Not)A;Brand\";v=\"24\"",
+                "accept-language": "en-US",
+                "sec-ch-ua-mobile": "?0"
+              }
+            },
+            {
+              "method": "GET",
+              "url": "https://mha-sigma.vercel.app/assets/index-CdMASt7N.css",
+              "resourceType": "stylesheet",
+              "timestamp": "2026-07-12T17:40:24.577Z",
+              "requestHeaders": {
+                "origin": "https://mha-sigma.vercel.app",
+                "sec-ch-ua-platform": "\"Windows\"",
+                "referer": "https://mha-sigma.vercel.app/signup",
+                "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/149.0.7827.55 Safari/537.36",
+                "sec-ch-ua": "\"HeadlessChrome\";v=\"149\", \"Chromium\";v=\"149\", \"Not)A;Brand\";v=\"24\"",
+                "accept-language": "en-US",
+                "sec-ch-ua-mobile": "?0"
+              }
+            },
+            {
+              "method": "GET",
+              "url": "https://mha-sigma.vercel.app/assets/index-CdMASt7N.css",
+              "status": 200,
+              "resourceType": "stylesheet",
+              "timestamp": "2026-07-12T17:40:24.603Z"
+            },
+            {
+              "method": "GET",
+              "url": "https://mha-sigma.vercel.app/assets/index-B_DKDuBJ.js",
+              "status": 200,
+              "resourceType": "script",
+              "timestamp": "2026-07-12T17:40:25.170Z"
+            },
+            {
+              "method": "POST",
+              "url": "https://mha-4.onrender.com/api/v1/auth/signup",
+              "resourceType": "xhr",
+              "timestamp": "2026-07-12T17:40:28.452Z",
+              "requestHeaders": {
+                "x-request-id": "d6a3e4cd-4e85-4ca2-bb1b-f69c8e1fc293",
+                "sec-ch-ua-platform": "\"Windows\"",
+                "referer": "https://mha-sigma.vercel.app/",
+                "accept-language": "en-US",
+                "sec-ch-ua": "\"HeadlessChrome\";v=\"149\", \"Chromium\";v=\"149\", \"Not)A;Brand\";v=\"24\"",
+                "sec-ch-ua-mobile": "?0",
+                "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/149.0.7827.55 Safari/537.36",
+                "accept": "application/json, text/plain, */*",
+                "content-type": "application/json"
+              }
+            },
+            {
+              "method": "POST",
+              "url": "https://mha-4.onrender.com/api/v1/auth/signup",
+              "status": 201,
+              "resourceType": "xhr",
+              "timestamp": "2026-07-12T17:40:30.719Z"
+            }
+          ],
+          "screenshotPath": null,
+          "traceHint": null,
+          "videoHint": null,
+          "responseBody": {
+            "user_id": "663fbd82-06e6-40cb-89c1-be050453e58f",
+            "email": "student.20260712t174024194.hya0238@example.com",
+            "message": "Signup successful. Please verify your email."
+          }
+        },
+        {
+          "studentNumber": 2,
+          "fullName": "Rohan Singh",
+          "email": "student.20260712T174024194.zyn4839@example.com",
+          "username": "student_20260712t174024194_vb031",
+          "httpStatus": 201,
+          "requestId": "caa2952e-21bc-4bc3-baaa-9086f511470c",
+          "durationMs": 3462,
+          "passed": true,
+          "failureReason": null,
+          "failureClass": null,
+          "redirectedToLogin": true,
+          "consoleLogs": [
+            {
+              "type": "info",
+              "text": "[MHA_SIGNUP] {\"timestamp\":\"2026-07-12T17:40:27.856Z\",\"service\":\"frontend\",\"route\":\"/api/v1/auth/signup\",\"network\":{\"effectiveType\":\"4g\",\"downlink\":9.5,\"rtt\":0,\"saveData\":false},\"event\":\"SIGNUP_BUTTON_CLICKED\",\"stage\":\"UI\",\"request_id\":null}",
+              "timestamp": "2026-07-12T17:40:27.861Z",
+              "location": "https://mha-sigma.vercel.app/assets/index-B_DKDuBJ.js"
+            },
+            {
+              "type": "info",
+              "text": "[MHA_SIGNUP] {\"timestamp\":\"2026-07-12T17:40:27.866Z\",\"service\":\"frontend\",\"route\":\"/api/v1/auth/signup\",\"network\":{\"effectiveType\":\"4g\",\"downlink\":9.5,\"rtt\":0,\"saveData\":false},\"event\":\"SIGNUP_LOADING_STARTED\",\"stage\":\"UI\",\"request_id\":\"caa2952e-21bc-4bc3-baaa-9086f511470c\",\"email_mask\":\"s***@example.com\",\"email_hash\":\"0bb78676f58e4e8fc4a723a2df7447186b3f700646fd0bf2c5b23bc7e1de928c\"}",
+              "timestamp": "2026-07-12T17:40:27.868Z",
+              "location": "https://mha-sigma.vercel.app/assets/index-B_DKDuBJ.js"
+            },
+            {
+              "type": "info",
+              "text": "[MHA_SIGNUP] {\"timestamp\":\"2026-07-12T17:40:27.866Z\",\"service\":\"frontend\",\"route\":\"/api/v1/auth/signup\",\"network\":{\"effectiveType\":\"4g\",\"downlink\":9.5,\"rtt\":0,\"saveData\":false},\"event\":\"SIGNUP_UI_START\",\"stage\":\"UI_START\",\"request_id\":\"caa2952e-21bc-4bc3-baaa-9086f511470c\",\"email_mask\":\"s***@example.com\",\"email_hash\":\"0bb78676f58e4e8fc4a723a2df7447186b3f700646fd0bf2c5b23bc7e1de928c\"}",
+              "timestamp": "2026-07-12T17:40:27.868Z",
+              "location": "https://mha-sigma.vercel.app/assets/index-B_DKDuBJ.js"
+            },
+            {
+              "type": "info",
+              "text": "[MHA_SIGNUP] {\"timestamp\":\"2026-07-12T17:40:27.866Z\",\"service\":\"frontend\",\"route\":\"/api/v1/auth/signup\",\"network\":{\"effectiveType\":\"4g\",\"downlink\":9.5,\"rtt\":0,\"saveData\":false},\"event\":\"SIGNUP_UI_VALIDATION_OK\",\"stage\":\"VALIDATION\",\"request_id\":\"caa2952e-21bc-4bc3-baaa-9086f511470c\",\"email_mask\":\"s***@example.com\",\"email_hash\":\"0bb78676f58e4e8fc4a723a2df7447186b3f700646fd0bf2c5b23bc7e1de928c\"}",
+              "timestamp": "2026-07-12T17:40:27.868Z",
+              "location": "https://mha-sigma.vercel.app/assets/index-B_DKDuBJ.js"
+            },
+            {
+              "type": "info",
+              "text": "[MHA_SIGNUP] {\"timestamp\":\"2026-07-12T17:40:27.867Z\",\"service\":\"frontend\",\"route\":\"/api/v1/auth/signup\",\"network\":{\"effectiveType\":\"4g\",\"downlink\":9.5,\"rtt\":0,\"saveData\":false},\"event\":\"SIGNUP_API_REQUEST\",\"stage\":\"API_REQUEST_SENT\",\"request_id\":\"caa2952e-21bc-4bc3-baaa-9086f511470c\"}",
+              "timestamp": "2026-07-12T17:40:27.868Z",
+              "location": "https://mha-sigma.vercel.app/assets/index-B_DKDuBJ.js"
+            },
+            {
+              "type": "info",
+              "text": "[MHA_SIGNUP] {\"timestamp\":\"2026-07-12T17:40:30.537Z\",\"service\":\"frontend\",\"route\":\"/api/v1/auth/signup\",\"network\":{\"effectiveType\":\"4g\",\"downlink\":9.5,\"rtt\":0,\"saveData\":false},\"event\":\"SIGNUP_API_RESPONSE\",\"stage\":\"API_RESPONSE_RECEIVED\",\"request_id\":\"caa2952e-21bc-4bc3-baaa-9086f511470c\",\"duration_ms\":2671,\"http_status\":201,\"user_id\":\"56169ffd-227e-45b1-adf9-2f06bc577e6e\",\"auth_success\":true,\"profile_success\":true}",
+              "timestamp": "2026-07-12T17:40:30.539Z",
+              "location": "https://mha-sigma.vercel.app/assets/index-B_DKDuBJ.js"
+            },
+            {
+              "type": "info",
+              "text": "[MHA_SIGNUP] {\"timestamp\":\"2026-07-12T17:40:30.537Z\",\"service\":\"frontend\",\"route\":\"/api/v1/auth/signup\",\"network\":{\"effectiveType\":\"4g\",\"downlink\":9.5,\"rtt\":0,\"saveData\":false},\"event\":\"SIGNUP_UI_SUCCESS\",\"stage\":\"UI_SUCCESS\",\"request_id\":\"caa2952e-21bc-4bc3-baaa-9086f511470c\",\"email_mask\":\"s***@example.com\",\"email_hash\":\"0bb78676f58e4e8fc4a723a2df7447186b3f700646fd0bf2c5b23bc7e1de928c\",\"duration_ms\":2677,\"user_id\":\"56169ffd-227e-45b1-adf9-2f06bc577e6e\",\"auth_success\":true,\"profile_success\":true,\"http_status\":201}",
+              "timestamp": "2026-07-12T17:40:30.539Z",
+              "location": "https://mha-sigma.vercel.app/assets/index-B_DKDuBJ.js"
+            },
+            {
+              "type": "info",
+              "text": "[MHA_SIGNUP] {\"timestamp\":\"2026-07-12T17:40:30.538Z\",\"service\":\"frontend\",\"route\":\"/api/v1/auth/signup\",\"network\":{\"effectiveType\":\"4g\",\"downlink\":9.5,\"rtt\":0,\"saveData\":false},\"event\":\"SIGNUP_LOADING_FINISHED\",\"stage\":\"UI\",\"request_id\":\"caa2952e-21bc-4bc3-baaa-9086f511470c\",\"email_mask\":\"s***@example.com\",\"email_hash\":\"0bb78676f58e4e8fc4a723a2df7447186b3f700646fd0bf2c5b23bc7e1de928c\",\"duration_ms\":2678}",
+              "timestamp": "2026-07-12T17:40:30.540Z",
+              "location": "https://mha-sigma.vercel.app/assets/index-B_DKDuBJ.js"
+            }
+          ],
+          "networkLogs": [
+            {
+              "method": "GET",
+              "url": "https://mha-sigma.vercel.app/signup",
+              "resourceType": "document",
+              "timestamp": "2026-07-12T17:40:24.526Z",
+              "requestHeaders": {
+                "accept-language": "en-US",
+                "upgrade-insecure-requests": "1",
+                "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/149.0.7827.55 Safari/537.36",
+                "sec-ch-ua": "\"HeadlessChrome\";v=\"149\", \"Chromium\";v=\"149\", \"Not)A;Brand\";v=\"24\"",
+                "sec-ch-ua-mobile": "?0",
+                "sec-ch-ua-platform": "\"Windows\""
+              }
+            },
+            {
+              "method": "GET",
+              "url": "https://mha-sigma.vercel.app/signup",
+              "status": 200,
+              "resourceType": "document",
+              "timestamp": "2026-07-12T17:40:24.569Z"
+            },
+            {
+              "method": "GET",
+              "url": "https://mha-sigma.vercel.app/assets/index-B_DKDuBJ.js",
+              "resourceType": "script",
+              "timestamp": "2026-07-12T17:40:24.576Z",
+              "requestHeaders": {
+                "origin": "https://mha-sigma.vercel.app",
+                "sec-ch-ua-platform": "\"Windows\"",
+                "referer": "https://mha-sigma.vercel.app/signup",
+                "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/149.0.7827.55 Safari/537.36",
+                "sec-ch-ua": "\"HeadlessChrome\";v=\"149\", \"Chromium\";v=\"149\", \"Not)A;Brand\";v=\"24\"",
+                "accept-language": "en-US",
+                "sec-ch-ua-mobile": "?0"
+              }
+            },
+            {
+              "method": "GET",
+              "url": "https://mha-sigma.vercel.app/assets/index-CdMASt7N.css",
+              "resourceType": "stylesheet",
+              "timestamp": "2026-07-12T17:40:24.577Z",
+              "requestHeaders": {
+                "origin": "https://mha-sigma.vercel.app",
+                "sec-ch-ua-platform": "\"Windows\"",
+                "referer": "https://mha-sigma.vercel.app/signup",
+                "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/149.0.7827.55 Safari/537.36",
+                "sec-ch-ua": "\"HeadlessChrome\";v=\"149\", \"Chromium\";v=\"149\", \"Not)A;Brand\";v=\"24\"",
+                "accept-language": "en-US",
+                "sec-ch-ua-mobile": "?0"
+              }
+            },
+            {
+              "method": "GET",
+              "url": "https://mha-sigma.vercel.app/assets/index-CdMASt7N.css",
+              "status": 200,
+              "resourceType": "stylesheet",
+              "timestamp": "2026-07-12T17:40:24.594Z"
+            },
+            {
+              "method": "GET",
+              "url": "https://mha-sigma.vercel.app/assets/index-B_DKDuBJ.js",
+              "status": 200,
+              "resourceType": "script",
+              "timestamp": "2026-07-12T17:40:25.109Z"
+            },
+            {
+              "method": "POST",
+              "url": "https://mha-4.onrender.com/api/v1/auth/signup",
+              "resourceType": "xhr",
+              "timestamp": "2026-07-12T17:40:27.872Z",
+              "requestHeaders": {
+                "x-request-id": "caa2952e-21bc-4bc3-baaa-9086f511470c",
+                "sec-ch-ua-platform": "\"Windows\"",
+                "referer": "https://mha-sigma.vercel.app/",
+                "accept-language": "en-US",
+                "sec-ch-ua": "\"HeadlessChrome\";v=\"149\", \"Chromium\";v=\"149\", \"Not)A;Brand\";v=\"24\"",
+                "sec-ch-ua-mobile": "?0",
+                "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/149.0.7827.55 Safari/537.36",
+                "accept": "application/json, text/plain, */*",
+                "content-type": "application/json"
+              }
+            },
+            {
+              "method": "POST",
+              "url": "https://mha-4.onrender.com/api/v1/auth/signup",
+              "status": 201,
+              "resourceType": "xhr",
+              "timestamp": "2026-07-12T17:40:30.536Z"
+            }
+          ],
+          "screenshotPath": null,
+          "traceHint": null,
+          "videoHint": null,
+          "responseBody": {
+            "user_id": "56169ffd-227e-45b1-adf9-2f06bc577e6e",
+            "email": "student.20260712t174024194.zyn4839@example.com",
+            "message": "Signup successful. Please verify your email."
+          }
+        },
+        {
+          "studentNumber": 3,
+          "fullName": "Meera Patel",
+          "email": "student.20260712T174024194.rsq2448@example.com",
+          "username": "student_20260712t174024194_xz103",
+          "httpStatus": 201,
+          "requestId": "c85b0ccc-8e40-41a9-bc5a-89df6e0e5e20",
+          "durationMs": 3351,
+          "passed": true,
+          "failureReason": null,
+          "failureClass": null,
+          "redirectedToLogin": true,
+          "consoleLogs": [
+            {
+              "type": "info",
+              "text": "[MHA_SIGNUP] {\"timestamp\":\"2026-07-12T17:40:28.551Z\",\"service\":\"frontend\",\"route\":\"/api/v1/auth/signup\",\"network\":{\"effectiveType\":\"4g\",\"downlink\":10,\"rtt\":0,\"saveData\":false},\"event\":\"SIGNUP_BUTTON_CLICKED\",\"stage\":\"UI\",\"request_id\":null}",
+              "timestamp": "2026-07-12T17:40:28.557Z",
+              "location": "https://mha-sigma.vercel.app/assets/index-B_DKDuBJ.js"
+            },
+            {
+              "type": "info",
+              "text": "[MHA_SIGNUP] {\"timestamp\":\"2026-07-12T17:40:28.565Z\",\"service\":\"frontend\",\"route\":\"/api/v1/auth/signup\",\"network\":{\"effectiveType\":\"4g\",\"downlink\":10,\"rtt\":0,\"saveData\":false},\"event\":\"SIGNUP_LOADING_STARTED\",\"stage\":\"UI\",\"request_id\":\"c85b0ccc-8e40-41a9-bc5a-89df6e0e5e20\",\"email_mask\":\"s***@example.com\",\"email_hash\":\"a61b41ba4b4ee56365583cd84b1a1759f0b10ac5fc9986ac694cd57d68aef824\"}",
+              "timestamp": "2026-07-12T17:40:28.567Z",
+              "location": "https://mha-sigma.vercel.app/assets/index-B_DKDuBJ.js"
+            },
+            {
+              "type": "info",
+              "text": "[MHA_SIGNUP] {\"timestamp\":\"2026-07-12T17:40:28.565Z\",\"service\":\"frontend\",\"route\":\"/api/v1/auth/signup\",\"network\":{\"effectiveType\":\"4g\",\"downlink\":10,\"rtt\":0,\"saveData\":false},\"event\":\"SIGNUP_UI_START\",\"stage\":\"UI_START\",\"request_id\":\"c85b0ccc-8e40-41a9-bc5a-89df6e0e5e20\",\"email_mask\":\"s***@example.com\",\"email_hash\":\"a61b41ba4b4ee56365583cd84b1a1759f0b10ac5fc9986ac694cd57d68aef824\"}",
+              "timestamp": "2026-07-12T17:40:28.568Z",
+              "location": "https://mha-sigma.vercel.app/assets/index-B_DKDuBJ.js"
+            },
+            {
+              "type": "info",
+              "text": "[MHA_SIGNUP] {\"timestamp\":\"2026-07-12T17:40:28.565Z\",\"service\":\"frontend\",\"route\":\"/api/v1/auth/signup\",\"network\":{\"effectiveType\":\"4g\",\"downlink\":10,\"rtt\":0,\"saveData\":false},\"event\":\"SIGNUP_UI_VALIDATION_OK\",\"stage\":\"VALIDATION\",\"request_id\":\"c85b0ccc-8e40-41a9-bc5a-89df6e0e5e20\",\"email_mask\":\"s***@example.com\",\"email_hash\":\"a61b41ba4b4ee56365583cd84b1a1759f0b10ac5fc9986ac694cd57d68aef824\"}",
+              "timestamp": "2026-07-12T17:40:28.568Z",
+              "location": "https://mha-sigma.vercel.app/assets/index-B_DKDuBJ.js"
+            },
+            {
+              "type": "info",
+              "text": "[MHA_SIGNUP] {\"timestamp\":\"2026-07-12T17:40:28.566Z\",\"service\":\"frontend\",\"route\":\"/api/v1/auth/signup\",\"network\":{\"effectiveType\":\"4g\",\"downlink\":10,\"rtt\":0,\"saveData\":false},\"event\":\"SIGNUP_API_REQUEST\",\"stage\":\"API_REQUEST_SENT\",\"request_id\":\"c85b0ccc-8e40-41a9-bc5a-89df6e0e5e20\"}",
+              "timestamp": "2026-07-12T17:40:28.568Z",
+              "location": "https://mha-sigma.vercel.app/assets/index-B_DKDuBJ.js"
+            },
+            {
+              "type": "info",
+              "text": "[MHA_SIGNUP] {\"timestamp\":\"2026-07-12T17:40:30.432Z\",\"service\":\"frontend\",\"route\":\"/api/v1/auth/signup\",\"network\":{\"effectiveType\":\"4g\",\"downlink\":10,\"rtt\":0,\"saveData\":false},\"event\":\"SIGNUP_API_RESPONSE\",\"stage\":\"API_RESPONSE_RECEIVED\",\"request_id\":\"c85b0ccc-8e40-41a9-bc5a-89df6e0e5e20\",\"duration_ms\":1867,\"http_status\":201,\"user_id\":\"46c74d7b-de5f-4704-bd9d-28d30194b53e\",\"auth_success\":true,\"profile_success\":true}",
+              "timestamp": "2026-07-12T17:40:30.434Z",
+              "location": "https://mha-sigma.vercel.app/assets/index-B_DKDuBJ.js"
+            },
+            {
+              "type": "info",
+              "text": "[MHA_SIGNUP] {\"timestamp\":\"2026-07-12T17:40:30.432Z\",\"service\":\"frontend\",\"route\":\"/api/v1/auth/signup\",\"network\":{\"effectiveType\":\"4g\",\"downlink\":10,\"rtt\":0,\"saveData\":false},\"event\":\"SIGNUP_UI_SUCCESS\",\"stage\":\"UI_SUCCESS\",\"request_id\":\"c85b0ccc-8e40-41a9-bc5a-89df6e0e5e20\",\"email_mask\":\"s***@example.com\",\"email_hash\":\"a61b41ba4b4ee56365583cd84b1a1759f0b10ac5fc9986ac694cd57d68aef824\",\"duration_ms\":1876,\"user_id\":\"46c74d7b-de5f-4704-bd9d-28d30194b53e\",\"auth_success\":true,\"profile_success\":true,\"http_status\":201}",
+              "timestamp": "2026-07-12T17:40:30.434Z",
+              "location": "https://mha-sigma.vercel.app/assets/index-B_DKDuBJ.js"
+            },
+            {
+              "type": "info",
+              "text": "[MHA_SIGNUP] {\"timestamp\":\"2026-07-12T17:40:30.433Z\",\"service\":\"frontend\",\"route\":\"/api/v1/auth/signup\",\"network\":{\"effectiveType\":\"4g\",\"downlink\":10,\"rtt\":0,\"saveData\":false},\"event\":\"SIGNUP_LOADING_FINISHED\",\"stage\":\"UI\",\"request_id\":\"c85b0ccc-8e40-41a9-bc5a-89df6e0e5e20\",\"email_mask\":\"s***@example.com\",\"email_hash\":\"a61b41ba4b4ee56365583cd84b1a1759f0b10ac5fc9986ac694cd57d68aef824\",\"duration_ms\":1877}",
+              "timestamp": "2026-07-12T17:40:30.435Z",
+              "location": "https://mha-sigma.vercel.app/assets/index-B_DKDuBJ.js"
+            }
+          ],
+          "networkLogs": [
+            {
+              "method": "GET",
+              "url": "https://mha-sigma.vercel.app/signup",
+              "resourceType": "document",
+              "timestamp": "2026-07-12T17:40:24.528Z",
+              "requestHeaders": {
+                "accept-language": "en-US",
+                "upgrade-insecure-requests": "1",
+                "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/149.0.7827.55 Safari/537.36",
+                "sec-ch-ua": "\"HeadlessChrome\";v=\"149\", \"Chromium\";v=\"149\", \"Not)A;Brand\";v=\"24\"",
+                "sec-ch-ua-mobile": "?0",
+                "sec-ch-ua-platform": "\"Windows\""
+              }
+            },
+            {
+              "method": "GET",
+              "url": "https://mha-sigma.vercel.app/signup",
+              "status": 200,
+              "resourceType": "document",
+              "timestamp": "2026-07-12T17:40:24.621Z"
+            },
+            {
+              "method": "GET",
+              "url": "https://mha-sigma.vercel.app/assets/index-B_DKDuBJ.js",
+              "resourceType": "script",
+              "timestamp": "2026-07-12T17:40:24.627Z",
+              "requestHeaders": {
+                "origin": "https://mha-sigma.vercel.app",
+                "sec-ch-ua-platform": "\"Windows\"",
+                "referer": "https://mha-sigma.vercel.app/signup",
+                "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/149.0.7827.55 Safari/537.36",
+                "sec-ch-ua": "\"HeadlessChrome\";v=\"149\", \"Chromium\";v=\"149\", \"Not)A;Brand\";v=\"24\"",
+                "accept-language": "en-US",
+                "sec-ch-ua-mobile": "?0"
+              }
+            },
+            {
+              "method": "GET",
+              "url": "https://mha-sigma.vercel.app/assets/index-CdMASt7N.css",
+              "resourceType": "stylesheet",
+              "timestamp": "2026-07-12T17:40:24.627Z",
+              "requestHeaders": {
+                "origin": "https://mha-sigma.vercel.app",
+                "sec-ch-ua-platform": "\"Windows\"",
+                "referer": "https://mha-sigma.vercel.app/signup",
+                "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/149.0.7827.55 Safari/537.36",
+                "sec-ch-ua": "\"HeadlessChrome\";v=\"149\", \"Chromium\";v=\"149\", \"Not)A;Brand\";v=\"24\"",
+                "accept-language": "en-US",
+                "sec-ch-ua-mobile": "?0"
+              }
+            },
+            {
+              "method": "GET",
+              "url": "https://mha-sigma.vercel.app/assets/index-CdMASt7N.css",
+              "status": 200,
+              "resourceType": "stylesheet",
+              "timestamp": "2026-07-12T17:40:24.689Z"
+            },
+            {
+              "method": "GET",
+              "url": "https://mha-sigma.vercel.app/assets/index-B_DKDuBJ.js",
+              "status": 200,
+              "resourceType": "script",
+              "timestamp": "2026-07-12T17:40:25.230Z"
+            },
+            {
+              "method": "POST",
+              "url": "https://mha-4.onrender.com/api/v1/auth/signup",
+              "resourceType": "xhr",
+              "timestamp": "2026-07-12T17:40:28.576Z",
+              "requestHeaders": {
+                "x-request-id": "c85b0ccc-8e40-41a9-bc5a-89df6e0e5e20",
+                "sec-ch-ua-platform": "\"Windows\"",
+                "referer": "https://mha-sigma.vercel.app/",
+                "accept-language": "en-US",
+                "sec-ch-ua": "\"HeadlessChrome\";v=\"149\", \"Chromium\";v=\"149\", \"Not)A;Brand\";v=\"24\"",
+                "sec-ch-ua-mobile": "?0",
+                "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/149.0.7827.55 Safari/537.36",
+                "accept": "application/json, text/plain, */*",
+                "content-type": "application/json"
+              }
+            },
+            {
+              "method": "POST",
+              "url": "https://mha-4.onrender.com/api/v1/auth/signup",
+              "status": 201,
+              "resourceType": "xhr",
+              "timestamp": "2026-07-12T17:40:30.433Z"
+            }
+          ],
+          "screenshotPath": null,
+          "traceHint": null,
+          "videoHint": null,
+          "responseBody": {
+            "user_id": "46c74d7b-de5f-4704-bd9d-28d30194b53e",
+            "email": "student.20260712t174024194.rsq2448@example.com",
+            "message": "Signup successful. Please verify your email."
+          }
+        },
+        {
+          "studentNumber": 4,
+          "fullName": "Aarav Joshi",
+          "email": "student.20260712T174024194.edk2304@example.com",
+          "username": "student_20260712t174024194_ox123",
+          "httpStatus": 201,
+          "requestId": "ff874071-053c-4494-9b04-011898afa8ad",
+          "durationMs": 1725,
+          "passed": true,
+          "failureReason": null,
+          "failureClass": null,
+          "redirectedToLogin": true,
+          "consoleLogs": [
+            {
+              "type": "info",
+              "text": "[MHA_SIGNUP] {\"timestamp\":\"2026-07-12T17:40:27.903Z\",\"service\":\"frontend\",\"route\":\"/api/v1/auth/signup\",\"network\":{\"effectiveType\":\"4g\",\"downlink\":10,\"rtt\":0,\"saveData\":false},\"event\":\"SIGNUP_BUTTON_CLICKED\",\"stage\":\"UI\",\"request_id\":null}",
+              "timestamp": "2026-07-12T17:40:27.908Z",
+              "location": "https://mha-sigma.vercel.app/assets/index-B_DKDuBJ.js"
+            },
+            {
+              "type": "info",
+              "text": "[MHA_SIGNUP] {\"timestamp\":\"2026-07-12T17:40:27.912Z\",\"service\":\"frontend\",\"route\":\"/api/v1/auth/signup\",\"network\":{\"effectiveType\":\"4g\",\"downlink\":10,\"rtt\":0,\"saveData\":false},\"event\":\"SIGNUP_LOADING_STARTED\",\"stage\":\"UI\",\"request_id\":\"ff874071-053c-4494-9b04-011898afa8ad\",\"email_mask\":\"s***@example.com\",\"email_hash\":\"4b5b3a5be0be441ebcb8f4648edf1f120b7a66e493d64209fa34bc924c92d6ac\"}",
+              "timestamp": "2026-07-12T17:40:27.914Z",
+              "location": "https://mha-sigma.vercel.app/assets/index-B_DKDuBJ.js"
+            },
+            {
+              "type": "info",
+              "text": "[MHA_SIGNUP] {\"timestamp\":\"2026-07-12T17:40:27.913Z\",\"service\":\"frontend\",\"route\":\"/api/v1/auth/signup\",\"network\":{\"effectiveType\":\"4g\",\"downlink\":10,\"rtt\":0,\"saveData\":false},\"event\":\"SIGNUP_UI_START\",\"stage\":\"UI_START\",\"request_id\":\"ff874071-053c-4494-9b04-011898afa8ad\",\"email_mask\":\"s***@example.com\",\"email_hash\":\"4b5b3a5be0be441ebcb8f4648edf1f120b7a66e493d64209fa34bc924c92d6ac\"}",
+              "timestamp": "2026-07-12T17:40:27.914Z",
+              "location": "https://mha-sigma.vercel.app/assets/index-B_DKDuBJ.js"
+            },
+            {
+              "type": "info",
+              "text": "[MHA_SIGNUP] {\"timestamp\":\"2026-07-12T17:40:27.913Z\",\"service\":\"frontend\",\"route\":\"/api/v1/auth/signup\",\"network\":{\"effectiveType\":\"4g\",\"downlink\":10,\"rtt\":0,\"saveData\":false},\"event\":\"SIGNUP_UI_VALIDATION_OK\",\"stage\":\"VALIDATION\",\"request_id\":\"ff874071-053c-4494-9b04-011898afa8ad\",\"email_mask\":\"s***@example.com\",\"email_hash\":\"4b5b3a5be0be441ebcb8f4648edf1f120b7a66e493d64209fa34bc924c92d6ac\"}",
+              "timestamp": "2026-07-12T17:40:27.914Z",
+              "location": "https://mha-sigma.vercel.app/assets/index-B_DKDuBJ.js"
+            },
+            {
+              "type": "info",
+              "text": "[MHA_SIGNUP] {\"timestamp\":\"2026-07-12T17:40:27.913Z\",\"service\":\"frontend\",\"route\":\"/api/v1/auth/signup\",\"network\":{\"effectiveType\":\"4g\",\"downlink\":10,\"rtt\":0,\"saveData\":false},\"event\":\"SIGNUP_API_REQUEST\",\"stage\":\"API_REQUEST_SENT\",\"request_id\":\"ff874071-053c-4494-9b04-011898afa8ad\"}",
+              "timestamp": "2026-07-12T17:40:27.915Z",
+              "location": "https://mha-sigma.vercel.app/assets/index-B_DKDuBJ.js"
+            },
+            {
+              "type": "info",
+              "text": "[MHA_SIGNUP] {\"timestamp\":\"2026-07-12T17:40:28.806Z\",\"service\":\"frontend\",\"route\":\"/api/v1/auth/signup\",\"network\":{\"effectiveType\":\"4g\",\"downlink\":10,\"rtt\":0,\"saveData\":false},\"event\":\"SIGNUP_API_RESPONSE\",\"stage\":\"API_RESPONSE_RECEIVED\",\"request_id\":\"ff874071-053c-4494-9b04-011898afa8ad\",\"duration_ms\":892,\"http_status\":201,\"user_id\":\"3bb98f86-90eb-492d-ace9-3e74e5d0d6d9\",\"auth_success\":true,\"profile_success\":true}",
+              "timestamp": "2026-07-12T17:40:28.809Z",
+              "location": "https://mha-sigma.vercel.app/assets/index-B_DKDuBJ.js"
+            },
+            {
+              "type": "info",
+              "text": "[MHA_SIGNUP] {\"timestamp\":\"2026-07-12T17:40:28.806Z\",\"service\":\"frontend\",\"route\":\"/api/v1/auth/signup\",\"network\":{\"effectiveType\":\"4g\",\"downlink\":10,\"rtt\":0,\"saveData\":false},\"event\":\"SIGNUP_UI_SUCCESS\",\"stage\":\"UI_SUCCESS\",\"request_id\":\"ff874071-053c-4494-9b04-011898afa8ad\",\"email_mask\":\"s***@example.com\",\"email_hash\":\"4b5b3a5be0be441ebcb8f4648edf1f120b7a66e493d64209fa34bc924c92d6ac\",\"duration_ms\":898,\"user_id\":\"3bb98f86-90eb-492d-ace9-3e74e5d0d6d9\",\"auth_success\":true,\"profile_success\":true,\"http_status\":201}",
+              "timestamp": "2026-07-12T17:40:28.809Z",
+              "location": "https://mha-sigma.vercel.app/assets/index-B_DKDuBJ.js"
+            },
+            {
+              "type": "info",
+              "text": "[MHA_SIGNUP] {\"timestamp\":\"2026-07-12T17:40:28.807Z\",\"service\":\"frontend\",\"route\":\"/api/v1/auth/signup\",\"network\":{\"effectiveType\":\"4g\",\"downlink\":10,\"rtt\":0,\"saveData\":false},\"event\":\"SIGNUP_LOADING_FINISHED\",\"stage\":\"UI\",\"request_id\":\"ff874071-053c-4494-9b04-011898afa8ad\",\"email_mask\":\"s***@example.com\",\"email_hash\":\"4b5b3a5be0be441ebcb8f4648edf1f120b7a66e493d64209fa34bc924c92d6ac\",\"duration_ms\":899}",
+              "timestamp": "2026-07-12T17:40:28.810Z",
+              "location": "https://mha-sigma.vercel.app/assets/index-B_DKDuBJ.js"
+            }
+          ],
+          "networkLogs": [
+            {
+              "method": "GET",
+              "url": "https://mha-sigma.vercel.app/signup",
+              "resourceType": "document",
+              "timestamp": "2026-07-12T17:40:24.528Z",
+              "requestHeaders": {
+                "accept-language": "en-US",
+                "upgrade-insecure-requests": "1",
+                "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/149.0.7827.55 Safari/537.36",
+                "sec-ch-ua": "\"HeadlessChrome\";v=\"149\", \"Chromium\";v=\"149\", \"Not)A;Brand\";v=\"24\"",
+                "sec-ch-ua-mobile": "?0",
+                "sec-ch-ua-platform": "\"Windows\""
+              }
+            },
+            {
+              "method": "GET",
+              "url": "https://mha-sigma.vercel.app/signup",
+              "status": 200,
+              "resourceType": "document",
+              "timestamp": "2026-07-12T17:40:24.567Z"
+            },
+            {
+              "method": "GET",
+              "url": "https://mha-sigma.vercel.app/assets/index-B_DKDuBJ.js",
+              "resourceType": "script",
+              "timestamp": "2026-07-12T17:40:24.574Z",
+              "requestHeaders": {
+                "origin": "https://mha-sigma.vercel.app",
+                "sec-ch-ua-platform": "\"Windows\"",
+                "referer": "https://mha-sigma.vercel.app/signup",
+                "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/149.0.7827.55 Safari/537.36",
+                "sec-ch-ua": "\"HeadlessChrome\";v=\"149\", \"Chromium\";v=\"149\", \"Not)A;Brand\";v=\"24\"",
+                "accept-language": "en-US",
+                "sec-ch-ua-mobile": "?0"
+              }
+            },
+            {
+              "method": "GET",
+              "url": "https://mha-sigma.vercel.app/assets/index-CdMASt7N.css",
+              "resourceType": "stylesheet",
+              "timestamp": "2026-07-12T17:40:24.574Z",
+              "requestHeaders": {
+                "origin": "https://mha-sigma.vercel.app",
+                "sec-ch-ua-platform": "\"Windows\"",
+                "referer": "https://mha-sigma.vercel.app/signup",
+                "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/149.0.7827.55 Safari/537.36",
+                "sec-ch-ua": "\"HeadlessChrome\";v=\"149\", \"Chromium\";v=\"149\", \"Not)A;Brand\";v=\"24\"",
+                "accept-language": "en-US",
+                "sec-ch-ua-mobile": "?0"
+              }
+            },
+            {
+              "method": "GET",
+              "url": "https://mha-sigma.vercel.app/assets/index-CdMASt7N.css",
+              "status": 200,
+              "resourceType": "stylesheet",
+              "timestamp": "2026-07-12T17:40:24.603Z"
+            },
+            {
+              "method": "GET",
+              "url": "https://mha-sigma.vercel.app/assets/index-B_DKDuBJ.js",
+              "status": 200,
+              "resourceType": "script",
+              "timestamp": "2026-07-12T17:40:24.880Z"
+            },
+            {
+              "method": "POST",
+              "url": "https://mha-4.onrender.com/api/v1/auth/signup",
+              "resourceType": "xhr",
+              "timestamp": "2026-07-12T17:40:27.919Z",
+              "requestHeaders": {
+                "x-request-id": "ff874071-053c-4494-9b04-011898afa8ad",
+                "sec-ch-ua-platform": "\"Windows\"",
+                "referer": "https://mha-sigma.vercel.app/",
+                "accept-language": "en-US",
+                "sec-ch-ua": "\"HeadlessChrome\";v=\"149\", \"Chromium\";v=\"149\", \"Not)A;Brand\";v=\"24\"",
+                "sec-ch-ua-mobile": "?0",
+                "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/149.0.7827.55 Safari/537.36",
+                "accept": "application/json, text/plain, */*",
+                "content-type": "application/json"
+              }
+            },
+            {
+              "method": "POST",
+              "url": "https://mha-4.onrender.com/api/v1/auth/signup",
+              "status": 201,
+              "resourceType": "xhr",
+              "timestamp": "2026-07-12T17:40:28.807Z"
+            }
+          ],
+          "screenshotPath": null,
+          "traceHint": null,
+          "videoHint": null,
+          "responseBody": {
+            "user_id": "3bb98f86-90eb-492d-ace9-3e74e5d0d6d9",
+            "email": "student.20260712t174024194.edk2304@example.com",
+            "message": "Signup successful. Please verify your email."
+          }
+        },
+        {
+          "studentNumber": 5,
+          "fullName": "Neha Joshi",
+          "email": "student.20260712T174024194.cvm0106@example.com",
+          "username": "student_20260712t174024194_vg819",
+          "httpStatus": 201,
+          "requestId": "b53f0d32-2fb6-4bb0-b815-0ef0bdc93742",
+          "durationMs": 3636,
+          "passed": true,
+          "failureReason": null,
+          "failureClass": null,
+          "redirectedToLogin": true,
+          "consoleLogs": [
+            {
+              "type": "info",
+              "text": "[MHA_SIGNUP] {\"timestamp\":\"2026-07-12T17:40:28.145Z\",\"service\":\"frontend\",\"route\":\"/api/v1/auth/signup\",\"network\":{\"effectiveType\":\"4g\",\"downlink\":10,\"rtt\":0,\"saveData\":false},\"event\":\"SIGNUP_BUTTON_CLICKED\",\"stage\":\"UI\",\"request_id\":null}",
+              "timestamp": "2026-07-12T17:40:28.150Z",
+              "location": "https://mha-sigma.vercel.app/assets/index-B_DKDuBJ.js"
+            },
+            {
+              "type": "info",
+              "text": "[MHA_SIGNUP] {\"timestamp\":\"2026-07-12T17:40:28.155Z\",\"service\":\"frontend\",\"route\":\"/api/v1/auth/signup\",\"network\":{\"effectiveType\":\"4g\",\"downlink\":10,\"rtt\":0,\"saveData\":false},\"event\":\"SIGNUP_LOADING_STARTED\",\"stage\":\"UI\",\"request_id\":\"b53f0d32-2fb6-4bb0-b815-0ef0bdc93742\",\"email_mask\":\"s***@example.com\",\"email_hash\":\"be1e2aa77e0fbc45739440d4602f74c8bf053762f6067cd655c9167ada073503\"}",
+              "timestamp": "2026-07-12T17:40:28.155Z",
+              "location": "https://mha-sigma.vercel.app/assets/index-B_DKDuBJ.js"
+            },
+            {
+              "type": "info",
+              "text": "[MHA_SIGNUP] {\"timestamp\":\"2026-07-12T17:40:28.155Z\",\"service\":\"frontend\",\"route\":\"/api/v1/auth/signup\",\"network\":{\"effectiveType\":\"4g\",\"downlink\":10,\"rtt\":0,\"saveData\":false},\"event\":\"SIGNUP_UI_START\",\"stage\":\"UI_START\",\"request_id\":\"b53f0d32-2fb6-4bb0-b815-0ef0bdc93742\",\"email_mask\":\"s***@example.com\",\"email_hash\":\"be1e2aa77e0fbc45739440d4602f74c8bf053762f6067cd655c9167ada073503\"}",
+              "timestamp": "2026-07-12T17:40:28.155Z",
+              "location": "https://mha-sigma.vercel.app/assets/index-B_DKDuBJ.js"
+            },
+            {
+              "type": "info",
+              "text": "[MHA_SIGNUP] {\"timestamp\":\"2026-07-12T17:40:28.155Z\",\"service\":\"frontend\",\"route\":\"/api/v1/auth/signup\",\"network\":{\"effectiveType\":\"4g\",\"downlink\":10,\"rtt\":0,\"saveData\":false},\"event\":\"SIGNUP_UI_VALIDATION_OK\",\"stage\":\"VALIDATION\",\"request_id\":\"b53f0d32-2fb6-4bb0-b815-0ef0bdc93742\",\"email_mask\":\"s***@example.com\",\"email_hash\":\"be1e2aa77e0fbc45739440d4602f74c8bf053762f6067cd655c9167ada073503\"}",
+              "timestamp": "2026-07-12T17:40:28.155Z",
+              "location": "https://mha-sigma.vercel.app/assets/index-B_DKDuBJ.js"
+            },
+            {
+              "type": "info",
+              "text": "[MHA_SIGNUP] {\"timestamp\":\"2026-07-12T17:40:28.155Z\",\"service\":\"frontend\",\"route\":\"/api/v1/auth/signup\",\"network\":{\"effectiveType\":\"4g\",\"downlink\":10,\"rtt\":0,\"saveData\":false},\"event\":\"SIGNUP_API_REQUEST\",\"stage\":\"API_REQUEST_SENT\",\"request_id\":\"b53f0d32-2fb6-4bb0-b815-0ef0bdc93742\"}",
+              "timestamp": "2026-07-12T17:40:28.156Z",
+              "location": "https://mha-sigma.vercel.app/assets/index-B_DKDuBJ.js"
+            },
+            {
+              "type": "info",
+              "text": "[MHA_SIGNUP] {\"timestamp\":\"2026-07-12T17:40:30.702Z\",\"service\":\"frontend\",\"route\":\"/api/v1/auth/signup\",\"network\":{\"effectiveType\":\"4g\",\"downlink\":10,\"rtt\":0,\"saveData\":false},\"event\":\"SIGNUP_API_RESPONSE\",\"stage\":\"API_RESPONSE_RECEIVED\",\"request_id\":\"b53f0d32-2fb6-4bb0-b815-0ef0bdc93742\",\"duration_ms\":2547,\"http_status\":201,\"user_id\":\"da1fb7a9-4c6e-4fb8-8ae0-8c213d1cb464\",\"auth_success\":true,\"profile_success\":true}",
+              "timestamp": "2026-07-12T17:40:30.704Z",
+              "location": "https://mha-sigma.vercel.app/assets/index-B_DKDuBJ.js"
+            },
+            {
+              "type": "info",
+              "text": "[MHA_SIGNUP] {\"timestamp\":\"2026-07-12T17:40:30.702Z\",\"service\":\"frontend\",\"route\":\"/api/v1/auth/signup\",\"network\":{\"effectiveType\":\"4g\",\"downlink\":10,\"rtt\":0,\"saveData\":false},\"event\":\"SIGNUP_UI_SUCCESS\",\"stage\":\"UI_SUCCESS\",\"request_id\":\"b53f0d32-2fb6-4bb0-b815-0ef0bdc93742\",\"email_mask\":\"s***@example.com\",\"email_hash\":\"be1e2aa77e0fbc45739440d4602f74c8bf053762f6067cd655c9167ada073503\",\"duration_ms\":2552,\"user_id\":\"da1fb7a9-4c6e-4fb8-8ae0-8c213d1cb464\",\"auth_success\":true,\"profile_success\":true,\"http_status\":201}",
+              "timestamp": "2026-07-12T17:40:30.706Z",
+              "location": "https://mha-sigma.vercel.app/assets/index-B_DKDuBJ.js"
+            },
+            {
+              "type": "info",
+              "text": "[MHA_SIGNUP] {\"timestamp\":\"2026-07-12T17:40:30.703Z\",\"service\":\"frontend\",\"route\":\"/api/v1/auth/signup\",\"network\":{\"effectiveType\":\"4g\",\"downlink\":10,\"rtt\":0,\"saveData\":false},\"event\":\"SIGNUP_LOADING_FINISHED\",\"stage\":\"UI\",\"request_id\":\"b53f0d32-2fb6-4bb0-b815-0ef0bdc93742\",\"email_mask\":\"s***@example.com\",\"email_hash\":\"be1e2aa77e0fbc45739440d4602f74c8bf053762f6067cd655c9167ada073503\",\"duration_ms\":2554}",
+              "timestamp": "2026-07-12T17:40:30.710Z",
+              "location": "https://mha-sigma.vercel.app/assets/index-B_DKDuBJ.js"
+            }
+          ],
+          "networkLogs": [
+            {
+              "method": "GET",
+              "url": "https://mha-sigma.vercel.app/signup",
+              "resourceType": "document",
+              "timestamp": "2026-07-12T17:40:24.528Z",
+              "requestHeaders": {
+                "accept-language": "en-US",
+                "upgrade-insecure-requests": "1",
+                "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/149.0.7827.55 Safari/537.36",
+                "sec-ch-ua": "\"HeadlessChrome\";v=\"149\", \"Chromium\";v=\"149\", \"Not)A;Brand\";v=\"24\"",
+                "sec-ch-ua-mobile": "?0",
+                "sec-ch-ua-platform": "\"Windows\""
+              }
+            },
+            {
+              "method": "GET",
+              "url": "https://mha-sigma.vercel.app/signup",
+              "status": 200,
+              "resourceType": "document",
+              "timestamp": "2026-07-12T17:40:24.586Z"
+            },
+            {
+              "method": "GET",
+              "url": "https://mha-sigma.vercel.app/assets/index-B_DKDuBJ.js",
+              "resourceType": "script",
+              "timestamp": "2026-07-12T17:40:24.596Z",
+              "requestHeaders": {
+                "origin": "https://mha-sigma.vercel.app",
+                "sec-ch-ua-platform": "\"Windows\"",
+                "referer": "https://mha-sigma.vercel.app/signup",
+                "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/149.0.7827.55 Safari/537.36",
+                "sec-ch-ua": "\"HeadlessChrome\";v=\"149\", \"Chromium\";v=\"149\", \"Not)A;Brand\";v=\"24\"",
+                "accept-language": "en-US",
+                "sec-ch-ua-mobile": "?0"
+              }
+            },
+            {
+              "method": "GET",
+              "url": "https://mha-sigma.vercel.app/assets/index-CdMASt7N.css",
+              "resourceType": "stylesheet",
+              "timestamp": "2026-07-12T17:40:24.596Z",
+              "requestHeaders": {
+                "origin": "https://mha-sigma.vercel.app",
+                "sec-ch-ua-platform": "\"Windows\"",
+                "referer": "https://mha-sigma.vercel.app/signup",
+                "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/149.0.7827.55 Safari/537.36",
+                "sec-ch-ua": "\"HeadlessChrome\";v=\"149\", \"Chromium\";v=\"149\", \"Not)A;Brand\";v=\"24\"",
+                "accept-language": "en-US",
+                "sec-ch-ua-mobile": "?0"
+              }
+            },
+            {
+              "method": "GET",
+              "url": "https://mha-sigma.vercel.app/assets/index-CdMASt7N.css",
+              "status": 200,
+              "resourceType": "stylesheet",
+              "timestamp": "2026-07-12T17:40:24.641Z"
+            },
+            {
+              "method": "GET",
+              "url": "https://mha-sigma.vercel.app/assets/index-B_DKDuBJ.js",
+              "status": 200,
+              "resourceType": "script",
+              "timestamp": "2026-07-12T17:40:25.109Z"
+            },
+            {
+              "method": "POST",
+              "url": "https://mha-4.onrender.com/api/v1/auth/signup",
+              "resourceType": "xhr",
+              "timestamp": "2026-07-12T17:40:28.159Z",
+              "requestHeaders": {
+                "x-request-id": "b53f0d32-2fb6-4bb0-b815-0ef0bdc93742",
+                "sec-ch-ua-platform": "\"Windows\"",
+                "referer": "https://mha-sigma.vercel.app/",
+                "accept-language": "en-US",
+                "sec-ch-ua": "\"HeadlessChrome\";v=\"149\", \"Chromium\";v=\"149\", \"Not)A;Brand\";v=\"24\"",
+                "sec-ch-ua-mobile": "?0",
+                "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/149.0.7827.55 Safari/537.36",
+                "accept": "application/json, text/plain, */*",
+                "content-type": "application/json"
+              }
+            },
+            {
+              "method": "POST",
+              "url": "https://mha-4.onrender.com/api/v1/auth/signup",
+              "status": 201,
+              "resourceType": "xhr",
+              "timestamp": "2026-07-12T17:40:30.703Z"
+            }
+          ],
+          "screenshotPath": null,
+          "traceHint": null,
+          "videoHint": null,
+          "responseBody": {
+            "user_id": "da1fb7a9-4c6e-4fb8-8ae0-8c213d1cb464",
+            "email": "student.20260712t174024194.cvm0106@example.com",
+            "message": "Signup successful. Please verify your email."
+          }
+        },
+        {
+          "studentNumber": 6,
+          "fullName": "Rohan Nair",
+          "email": "student.20260712T174024194.xti3740@example.com",
+          "username": "student_20260712t174024194_dp011",
+          "httpStatus": 201,
+          "requestId": "db2cadf2-7136-4111-b140-6767a0ff558a",
+          "durationMs": 2737,
+          "passed": true,
+          "failureReason": null,
+          "failureClass": null,
+          "redirectedToLogin": true,
+          "consoleLogs": [
+            {
+              "type": "info",
+              "text": "[MHA_SIGNUP] {\"timestamp\":\"2026-07-12T17:40:28.924Z\",\"service\":\"frontend\",\"route\":\"/api/v1/auth/signup\",\"network\":{\"effectiveType\":\"4g\",\"downlink\":10,\"rtt\":0,\"saveData\":false},\"event\":\"SIGNUP_BUTTON_CLICKED\",\"stage\":\"UI\",\"request_id\":null}",
+              "timestamp": "2026-07-12T17:40:28.931Z",
+              "location": "https://mha-sigma.vercel.app/assets/index-B_DKDuBJ.js"
+            },
+            {
+              "type": "info",
+              "text": "[MHA_SIGNUP] {\"timestamp\":\"2026-07-12T17:40:28.937Z\",\"service\":\"frontend\",\"route\":\"/api/v1/auth/signup\",\"network\":{\"effectiveType\":\"4g\",\"downlink\":10,\"rtt\":0,\"saveData\":false},\"event\":\"SIGNUP_LOADING_STARTED\",\"stage\":\"UI\",\"request_id\":\"db2cadf2-7136-4111-b140-6767a0ff558a\",\"email_mask\":\"s***@example.com\",\"email_hash\":\"f7a614526c6d72326de54c5863aac952944da0e00c2675141868264a11a0caae\"}",
+              "timestamp": "2026-07-12T17:40:28.939Z",
+              "location": "https://mha-sigma.vercel.app/assets/index-B_DKDuBJ.js"
+            },
+            {
+              "type": "info",
+              "text": "[MHA_SIGNUP] {\"timestamp\":\"2026-07-12T17:40:28.938Z\",\"service\":\"frontend\",\"route\":\"/api/v1/auth/signup\",\"network\":{\"effectiveType\":\"4g\",\"downlink\":10,\"rtt\":0,\"saveData\":false},\"event\":\"SIGNUP_UI_START\",\"stage\":\"UI_START\",\"request_id\":\"db2cadf2-7136-4111-b140-6767a0ff558a\",\"email_mask\":\"s***@example.com\",\"email_hash\":\"f7a614526c6d72326de54c5863aac952944da0e00c2675141868264a11a0caae\"}",
+              "timestamp": "2026-07-12T17:40:28.939Z",
+              "location": "https://mha-sigma.vercel.app/assets/index-B_DKDuBJ.js"
+            },
+            {
+              "type": "info",
+              "text": "[MHA_SIGNUP] {\"timestamp\":\"2026-07-12T17:40:28.938Z\",\"service\":\"frontend\",\"route\":\"/api/v1/auth/signup\",\"network\":{\"effectiveType\":\"4g\",\"downlink\":10,\"rtt\":0,\"saveData\":false},\"event\":\"SIGNUP_UI_VALIDATION_OK\",\"stage\":\"VALIDATION\",\"request_id\":\"db2cadf2-7136-4111-b140-6767a0ff558a\",\"email_mask\":\"s***@example.com\",\"email_hash\":\"f7a614526c6d72326de54c5863aac952944da0e00c2675141868264a11a0caae\"}",
+              "timestamp": "2026-07-12T17:40:28.939Z",
+              "location": "https://mha-sigma.vercel.app/assets/index-B_DKDuBJ.js"
+            },
+            {
+              "type": "info",
+              "text": "[MHA_SIGNUP] {\"timestamp\":\"2026-07-12T17:40:28.938Z\",\"service\":\"frontend\",\"route\":\"/api/v1/auth/signup\",\"network\":{\"effectiveType\":\"4g\",\"downlink\":10,\"rtt\":0,\"saveData\":false},\"event\":\"SIGNUP_API_REQUEST\",\"stage\":\"API_REQUEST_SENT\",\"request_id\":\"db2cadf2-7136-4111-b140-6767a0ff558a\"}",
+              "timestamp": "2026-07-12T17:40:28.939Z",
+              "location": "https://mha-sigma.vercel.app/assets/index-B_DKDuBJ.js"
+            },
+            {
+              "type": "info",
+              "text": "[MHA_SIGNUP] {\"timestamp\":\"2026-07-12T17:40:29.767Z\",\"service\":\"frontend\",\"route\":\"/api/v1/auth/signup\",\"network\":{\"effectiveType\":\"4g\",\"downlink\":10,\"rtt\":0,\"saveData\":false},\"event\":\"SIGNUP_API_RESPONSE\",\"stage\":\"API_RESPONSE_RECEIVED\",\"request_id\":\"db2cadf2-7136-4111-b140-6767a0ff558a\",\"duration_ms\":829,\"http_status\":201,\"user_id\":\"97bb1eb7-d236-404b-8948-4b36a5944184\",\"auth_success\":true,\"profile_success\":true}",
+              "timestamp": "2026-07-12T17:40:29.769Z",
+              "location": "https://mha-sigma.vercel.app/assets/index-B_DKDuBJ.js"
+            },
+            {
+              "type": "info",
+              "text": "[MHA_SIGNUP] {\"timestamp\":\"2026-07-12T17:40:29.767Z\",\"service\":\"frontend\",\"route\":\"/api/v1/auth/signup\",\"network\":{\"effectiveType\":\"4g\",\"downlink\":10,\"rtt\":0,\"saveData\":false},\"event\":\"SIGNUP_UI_SUCCESS\",\"stage\":\"UI_SUCCESS\",\"request_id\":\"db2cadf2-7136-4111-b140-6767a0ff558a\",\"email_mask\":\"s***@example.com\",\"email_hash\":\"f7a614526c6d72326de54c5863aac952944da0e00c2675141868264a11a0caae\",\"duration_ms\":837,\"user_id\":\"97bb1eb7-d236-404b-8948-4b36a5944184\",\"auth_success\":true,\"profile_success\":true,\"http_status\":201}",
+              "timestamp": "2026-07-12T17:40:29.769Z",
+              "location": "https://mha-sigma.vercel.app/assets/index-B_DKDuBJ.js"
+            },
+            {
+              "type": "info",
+              "text": "[MHA_SIGNUP] {\"timestamp\":\"2026-07-12T17:40:29.767Z\",\"service\":\"frontend\",\"route\":\"/api/v1/auth/signup\",\"network\":{\"effectiveType\":\"4g\",\"downlink\":10,\"rtt\":0,\"saveData\":false},\"event\":\"SIGNUP_LOADING_FINISHED\",\"stage\":\"UI\",\"request_id\":\"db2cadf2-7136-4111-b140-6767a0ff558a\",\"email_mask\":\"s***@example.com\",\"email_hash\":\"f7a614526c6d72326de54c5863aac952944da0e00c2675141868264a11a0caae\",\"duration_ms\":838}",
+              "timestamp": "2026-07-12T17:40:29.770Z",
+              "location": "https://mha-sigma.vercel.app/assets/index-B_DKDuBJ.js"
+            }
+          ],
+          "networkLogs": [
+            {
+              "method": "GET",
+              "url": "https://mha-sigma.vercel.app/signup",
+              "resourceType": "document",
+              "timestamp": "2026-07-12T17:40:24.526Z",
+              "requestHeaders": {
+                "accept-language": "en-US",
+                "upgrade-insecure-requests": "1",
+                "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/149.0.7827.55 Safari/537.36",
+                "sec-ch-ua": "\"HeadlessChrome\";v=\"149\", \"Chromium\";v=\"149\", \"Not)A;Brand\";v=\"24\"",
+                "sec-ch-ua-mobile": "?0",
+                "sec-ch-ua-platform": "\"Windows\""
+              }
+            },
+            {
+              "method": "GET",
+              "url": "https://mha-sigma.vercel.app/signup",
+              "status": 200,
+              "resourceType": "document",
+              "timestamp": "2026-07-12T17:40:24.587Z"
+            },
+            {
+              "method": "GET",
+              "url": "https://mha-sigma.vercel.app/assets/index-B_DKDuBJ.js",
+              "resourceType": "script",
+              "timestamp": "2026-07-12T17:40:24.596Z",
+              "requestHeaders": {
+                "origin": "https://mha-sigma.vercel.app",
+                "sec-ch-ua-platform": "\"Windows\"",
+                "referer": "https://mha-sigma.vercel.app/signup",
+                "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/149.0.7827.55 Safari/537.36",
+                "sec-ch-ua": "\"HeadlessChrome\";v=\"149\", \"Chromium\";v=\"149\", \"Not)A;Brand\";v=\"24\"",
+                "accept-language": "en-US",
+                "sec-ch-ua-mobile": "?0"
+              }
+            },
+            {
+              "method": "GET",
+              "url": "https://mha-sigma.vercel.app/assets/index-CdMASt7N.css",
+              "resourceType": "stylesheet",
+              "timestamp": "2026-07-12T17:40:24.596Z",
+              "requestHeaders": {
+                "origin": "https://mha-sigma.vercel.app",
+                "sec-ch-ua-platform": "\"Windows\"",
+                "referer": "https://mha-sigma.vercel.app/signup",
+                "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/149.0.7827.55 Safari/537.36",
+                "sec-ch-ua": "\"HeadlessChrome\";v=\"149\", \"Chromium\";v=\"149\", \"Not)A;Brand\";v=\"24\"",
+                "accept-language": "en-US",
+                "sec-ch-ua-mobile": "?0"
+              }
+            },
+            {
+              "method": "GET",
+              "url": "https://mha-sigma.vercel.app/assets/index-CdMASt7N.css",
+              "status": 200,
+              "resourceType": "stylesheet",
+              "timestamp": "2026-07-12T17:40:24.820Z"
+            },
+            {
+              "method": "GET",
+              "url": "https://mha-sigma.vercel.app/assets/index-B_DKDuBJ.js",
+              "status": 200,
+              "resourceType": "script",
+              "timestamp": "2026-07-12T17:40:25.151Z"
+            },
+            {
+              "method": "POST",
+              "url": "https://mha-4.onrender.com/api/v1/auth/signup",
+              "resourceType": "xhr",
+              "timestamp": "2026-07-12T17:40:28.943Z",
+              "requestHeaders": {
+                "x-request-id": "db2cadf2-7136-4111-b140-6767a0ff558a",
+                "sec-ch-ua-platform": "\"Windows\"",
+                "referer": "https://mha-sigma.vercel.app/",
+                "accept-language": "en-US",
+                "sec-ch-ua": "\"HeadlessChrome\";v=\"149\", \"Chromium\";v=\"149\", \"Not)A;Brand\";v=\"24\"",
+                "sec-ch-ua-mobile": "?0",
+                "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/149.0.7827.55 Safari/537.36",
+                "accept": "application/json, text/plain, */*",
+                "content-type": "application/json"
+              }
+            },
+            {
+              "method": "POST",
+              "url": "https://mha-4.onrender.com/api/v1/auth/signup",
+              "status": 201,
+              "resourceType": "xhr",
+              "timestamp": "2026-07-12T17:40:29.768Z"
+            }
+          ],
+          "screenshotPath": null,
+          "traceHint": null,
+          "videoHint": null,
+          "responseBody": {
+            "user_id": "97bb1eb7-d236-404b-8948-4b36a5944184",
+            "email": "student.20260712t174024194.xti3740@example.com",
+            "message": "Signup successful. Please verify your email."
+          }
+        },
+        {
+          "studentNumber": 7,
+          "fullName": "Aarav Iyer",
+          "email": "student.20260712T174024194.lbu0699@example.com",
+          "username": "student_20260712t174024194_wx646",
+          "httpStatus": 201,
+          "requestId": "d9f54347-8a7f-413e-9a39-4dd8ec768de4",
+          "durationMs": 2676,
+          "passed": true,
+          "failureReason": null,
+          "failureClass": null,
+          "redirectedToLogin": true,
+          "consoleLogs": [
+            {
+              "type": "info",
+              "text": "[MHA_SIGNUP] {\"timestamp\":\"2026-07-12T17:40:27.620Z\",\"service\":\"frontend\",\"route\":\"/api/v1/auth/signup\",\"network\":{\"effectiveType\":\"4g\",\"downlink\":10,\"rtt\":0,\"saveData\":false},\"event\":\"SIGNUP_BUTTON_CLICKED\",\"stage\":\"UI\",\"request_id\":null}",
+              "timestamp": "2026-07-12T17:40:27.627Z",
+              "location": "https://mha-sigma.vercel.app/assets/index-B_DKDuBJ.js"
+            },
+            {
+              "type": "info",
+              "text": "[MHA_SIGNUP] {\"timestamp\":\"2026-07-12T17:40:27.630Z\",\"service\":\"frontend\",\"route\":\"/api/v1/auth/signup\",\"network\":{\"effectiveType\":\"4g\",\"downlink\":10,\"rtt\":0,\"saveData\":false},\"event\":\"SIGNUP_LOADING_STARTED\",\"stage\":\"UI\",\"request_id\":\"d9f54347-8a7f-413e-9a39-4dd8ec768de4\",\"email_mask\":\"s***@example.com\",\"email_hash\":\"d283028d46123bb7c5a9d96db6aae1de966f309024085f4484c667242ad9bb2a\"}",
+              "timestamp": "2026-07-12T17:40:27.632Z",
+              "location": "https://mha-sigma.vercel.app/assets/index-B_DKDuBJ.js"
+            },
+            {
+              "type": "info",
+              "text": "[MHA_SIGNUP] {\"timestamp\":\"2026-07-12T17:40:27.630Z\",\"service\":\"frontend\",\"route\":\"/api/v1/auth/signup\",\"network\":{\"effectiveType\":\"4g\",\"downlink\":10,\"rtt\":0,\"saveData\":false},\"event\":\"SIGNUP_UI_START\",\"stage\":\"UI_START\",\"request_id\":\"d9f54347-8a7f-413e-9a39-4dd8ec768de4\",\"email_mask\":\"s***@example.com\",\"email_hash\":\"d283028d46123bb7c5a9d96db6aae1de966f309024085f4484c667242ad9bb2a\"}",
+              "timestamp": "2026-07-12T17:40:27.632Z",
+              "location": "https://mha-sigma.vercel.app/assets/index-B_DKDuBJ.js"
+            },
+            {
+              "type": "info",
+              "text": "[MHA_SIGNUP] {\"timestamp\":\"2026-07-12T17:40:27.630Z\",\"service\":\"frontend\",\"route\":\"/api/v1/auth/signup\",\"network\":{\"effectiveType\":\"4g\",\"downlink\":10,\"rtt\":0,\"saveData\":false},\"event\":\"SIGNUP_UI_VALIDATION_OK\",\"stage\":\"VALIDATION\",\"request_id\":\"d9f54347-8a7f-413e-9a39-4dd8ec768de4\",\"email_mask\":\"s***@example.com\",\"email_hash\":\"d283028d46123bb7c5a9d96db6aae1de966f309024085f4484c667242ad9bb2a\"}",
+              "timestamp": "2026-07-12T17:40:27.632Z",
+              "location": "https://mha-sigma.vercel.app/assets/index-B_DKDuBJ.js"
+            },
+            {
+              "type": "info",
+              "text": "[MHA_SIGNUP] {\"timestamp\":\"2026-07-12T17:40:27.630Z\",\"service\":\"frontend\",\"route\":\"/api/v1/auth/signup\",\"network\":{\"effectiveType\":\"4g\",\"downlink\":10,\"rtt\":0,\"saveData\":false},\"event\":\"SIGNUP_API_REQUEST\",\"stage\":\"API_REQUEST_SENT\",\"request_id\":\"d9f54347-8a7f-413e-9a39-4dd8ec768de4\"}",
+              "timestamp": "2026-07-12T17:40:27.632Z",
+              "location": "https://mha-sigma.vercel.app/assets/index-B_DKDuBJ.js"
+            },
+            {
+              "type": "info",
+              "text": "[MHA_SIGNUP] {\"timestamp\":\"2026-07-12T17:40:29.765Z\",\"service\":\"frontend\",\"route\":\"/api/v1/auth/signup\",\"network\":{\"effectiveType\":\"4g\",\"downlink\":10,\"rtt\":0,\"saveData\":false},\"event\":\"SIGNUP_API_RESPONSE\",\"stage\":\"API_RESPONSE_RECEIVED\",\"request_id\":\"d9f54347-8a7f-413e-9a39-4dd8ec768de4\",\"duration_ms\":2135,\"http_status\":201,\"user_id\":\"a2ec922c-f52e-4b4d-ae3c-dd0613fbf890\",\"auth_success\":true,\"profile_success\":true}",
+              "timestamp": "2026-07-12T17:40:29.767Z",
+              "location": "https://mha-sigma.vercel.app/assets/index-B_DKDuBJ.js"
+            },
+            {
+              "type": "info",
+              "text": "[MHA_SIGNUP] {\"timestamp\":\"2026-07-12T17:40:29.765Z\",\"service\":\"frontend\",\"route\":\"/api/v1/auth/signup\",\"network\":{\"effectiveType\":\"4g\",\"downlink\":10,\"rtt\":0,\"saveData\":false},\"event\":\"SIGNUP_UI_SUCCESS\",\"stage\":\"UI_SUCCESS\",\"request_id\":\"d9f54347-8a7f-413e-9a39-4dd8ec768de4\",\"email_mask\":\"s***@example.com\",\"email_hash\":\"d283028d46123bb7c5a9d96db6aae1de966f309024085f4484c667242ad9bb2a\",\"duration_ms\":2140,\"user_id\":\"a2ec922c-f52e-4b4d-ae3c-dd0613fbf890\",\"auth_success\":true,\"profile_success\":true,\"http_status\":201}",
+              "timestamp": "2026-07-12T17:40:29.768Z",
+              "location": "https://mha-sigma.vercel.app/assets/index-B_DKDuBJ.js"
+            },
+            {
+              "type": "info",
+              "text": "[MHA_SIGNUP] {\"timestamp\":\"2026-07-12T17:40:29.766Z\",\"service\":\"frontend\",\"route\":\"/api/v1/auth/signup\",\"network\":{\"effectiveType\":\"4g\",\"downlink\":10,\"rtt\":0,\"saveData\":false},\"event\":\"SIGNUP_LOADING_FINISHED\",\"stage\":\"UI\",\"request_id\":\"d9f54347-8a7f-413e-9a39-4dd8ec768de4\",\"email_mask\":\"s***@example.com\",\"email_hash\":\"d283028d46123bb7c5a9d96db6aae1de966f309024085f4484c667242ad9bb2a\",\"duration_ms\":2141}",
+              "timestamp": "2026-07-12T17:40:29.768Z",
+              "location": "https://mha-sigma.vercel.app/assets/index-B_DKDuBJ.js"
+            }
+          ],
+          "networkLogs": [
+            {
+              "method": "GET",
+              "url": "https://mha-sigma.vercel.app/signup",
+              "resourceType": "document",
+              "timestamp": "2026-07-12T17:40:24.526Z",
+              "requestHeaders": {
+                "accept-language": "en-US",
+                "upgrade-insecure-requests": "1",
+                "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/149.0.7827.55 Safari/537.36",
+                "sec-ch-ua": "\"HeadlessChrome\";v=\"149\", \"Chromium\";v=\"149\", \"Not)A;Brand\";v=\"24\"",
+                "sec-ch-ua-mobile": "?0",
+                "sec-ch-ua-platform": "\"Windows\""
+              }
+            },
+            {
+              "method": "GET",
+              "url": "https://mha-sigma.vercel.app/signup",
+              "status": 200,
+              "resourceType": "document",
+              "timestamp": "2026-07-12T17:40:24.582Z"
+            },
+            {
+              "method": "GET",
+              "url": "https://mha-sigma.vercel.app/assets/index-B_DKDuBJ.js",
+              "resourceType": "script",
+              "timestamp": "2026-07-12T17:40:24.589Z",
+              "requestHeaders": {
+                "origin": "https://mha-sigma.vercel.app",
+                "sec-ch-ua-platform": "\"Windows\"",
+                "referer": "https://mha-sigma.vercel.app/signup",
+                "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/149.0.7827.55 Safari/537.36",
+                "sec-ch-ua": "\"HeadlessChrome\";v=\"149\", \"Chromium\";v=\"149\", \"Not)A;Brand\";v=\"24\"",
+                "accept-language": "en-US",
+                "sec-ch-ua-mobile": "?0"
+              }
+            },
+            {
+              "method": "GET",
+              "url": "https://mha-sigma.vercel.app/assets/index-CdMASt7N.css",
+              "resourceType": "stylesheet",
+              "timestamp": "2026-07-12T17:40:24.590Z",
+              "requestHeaders": {
+                "origin": "https://mha-sigma.vercel.app",
+                "sec-ch-ua-platform": "\"Windows\"",
+                "referer": "https://mha-sigma.vercel.app/signup",
+                "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/149.0.7827.55 Safari/537.36",
+                "sec-ch-ua": "\"HeadlessChrome\";v=\"149\", \"Chromium\";v=\"149\", \"Not)A;Brand\";v=\"24\"",
+                "accept-language": "en-US",
+                "sec-ch-ua-mobile": "?0"
+              }
+            },
+            {
+              "method": "GET",
+              "url": "https://mha-sigma.vercel.app/assets/index-CdMASt7N.css",
+              "status": 200,
+              "resourceType": "stylesheet",
+              "timestamp": "2026-07-12T17:40:24.627Z"
+            },
+            {
+              "method": "GET",
+              "url": "https://mha-sigma.vercel.app/assets/index-B_DKDuBJ.js",
+              "status": 200,
+              "resourceType": "script",
+              "timestamp": "2026-07-12T17:40:25.095Z"
+            },
+            {
+              "method": "POST",
+              "url": "https://mha-4.onrender.com/api/v1/auth/signup",
+              "resourceType": "xhr",
+              "timestamp": "2026-07-12T17:40:27.635Z",
+              "requestHeaders": {
+                "x-request-id": "d9f54347-8a7f-413e-9a39-4dd8ec768de4",
+                "sec-ch-ua-platform": "\"Windows\"",
+                "referer": "https://mha-sigma.vercel.app/",
+                "accept-language": "en-US",
+                "sec-ch-ua": "\"HeadlessChrome\";v=\"149\", \"Chromium\";v=\"149\", \"Not)A;Brand\";v=\"24\"",
+                "sec-ch-ua-mobile": "?0",
+                "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/149.0.7827.55 Safari/537.36",
+                "accept": "application/json, text/plain, */*",
+                "content-type": "application/json"
+              }
+            },
+            {
+              "method": "POST",
+              "url": "https://mha-4.onrender.com/api/v1/auth/signup",
+              "status": 201,
+              "resourceType": "xhr",
+              "timestamp": "2026-07-12T17:40:29.766Z"
+            }
+          ],
+          "screenshotPath": null,
+          "traceHint": null,
+          "videoHint": null,
+          "responseBody": {
+            "user_id": "a2ec922c-f52e-4b4d-ae3c-dd0613fbf890",
+            "email": "student.20260712t174024194.lbu0699@example.com",
+            "message": "Signup successful. Please verify your email."
+          }
+        },
+        {
+          "studentNumber": 8,
+          "fullName": "Kabir Khan",
+          "email": "student.20260712T174024194.idh9632@example.com",
+          "username": "student_20260712t174024194_dq571",
+          "httpStatus": 201,
+          "requestId": "d461fb89-d130-457b-909c-61d62e72d8da",
+          "durationMs": 3116,
+          "passed": true,
+          "failureReason": null,
+          "failureClass": null,
+          "redirectedToLogin": true,
+          "consoleLogs": [
+            {
+              "type": "info",
+              "text": "[MHA_SIGNUP] {\"timestamp\":\"2026-07-12T17:40:28.054Z\",\"service\":\"frontend\",\"route\":\"/api/v1/auth/signup\",\"network\":{\"effectiveType\":\"4g\",\"downlink\":9.9,\"rtt\":0,\"saveData\":false},\"event\":\"SIGNUP_BUTTON_CLICKED\",\"stage\":\"UI\",\"request_id\":null}",
+              "timestamp": "2026-07-12T17:40:28.059Z",
+              "location": "https://mha-sigma.vercel.app/assets/index-B_DKDuBJ.js"
+            },
+            {
+              "type": "info",
+              "text": "[MHA_SIGNUP] {\"timestamp\":\"2026-07-12T17:40:28.062Z\",\"service\":\"frontend\",\"route\":\"/api/v1/auth/signup\",\"network\":{\"effectiveType\":\"4g\",\"downlink\":9.9,\"rtt\":0,\"saveData\":false},\"event\":\"SIGNUP_LOADING_STARTED\",\"stage\":\"UI\",\"request_id\":\"d461fb89-d130-457b-909c-61d62e72d8da\",\"email_mask\":\"s***@example.com\",\"email_hash\":\"cdb038e1db82e954b8a3560d7d5e2dd1f4bd70d6604fe9aa3bd9427d0da3f87a\"}",
+              "timestamp": "2026-07-12T17:40:28.064Z",
+              "location": "https://mha-sigma.vercel.app/assets/index-B_DKDuBJ.js"
+            },
+            {
+              "type": "info",
+              "text": "[MHA_SIGNUP] {\"timestamp\":\"2026-07-12T17:40:28.062Z\",\"service\":\"frontend\",\"route\":\"/api/v1/auth/signup\",\"network\":{\"effectiveType\":\"4g\",\"downlink\":9.9,\"rtt\":0,\"saveData\":false},\"event\":\"SIGNUP_UI_START\",\"stage\":\"UI_START\",\"request_id\":\"d461fb89-d130-457b-909c-61d62e72d8da\",\"email_mask\":\"s***@example.com\",\"email_hash\":\"cdb038e1db82e954b8a3560d7d5e2dd1f4bd70d6604fe9aa3bd9427d0da3f87a\"}",
+              "timestamp": "2026-07-12T17:40:28.064Z",
+              "location": "https://mha-sigma.vercel.app/assets/index-B_DKDuBJ.js"
+            },
+            {
+              "type": "info",
+              "text": "[MHA_SIGNUP] {\"timestamp\":\"2026-07-12T17:40:28.062Z\",\"service\":\"frontend\",\"route\":\"/api/v1/auth/signup\",\"network\":{\"effectiveType\":\"4g\",\"downlink\":9.9,\"rtt\":0,\"saveData\":false},\"event\":\"SIGNUP_UI_VALIDATION_OK\",\"stage\":\"VALIDATION\",\"request_id\":\"d461fb89-d130-457b-909c-61d62e72d8da\",\"email_mask\":\"s***@example.com\",\"email_hash\":\"cdb038e1db82e954b8a3560d7d5e2dd1f4bd70d6604fe9aa3bd9427d0da3f87a\"}",
+              "timestamp": "2026-07-12T17:40:28.064Z",
+              "location": "https://mha-sigma.vercel.app/assets/index-B_DKDuBJ.js"
+            },
+            {
+              "type": "info",
+              "text": "[MHA_SIGNUP] {\"timestamp\":\"2026-07-12T17:40:28.063Z\",\"service\":\"frontend\",\"route\":\"/api/v1/auth/signup\",\"network\":{\"effectiveType\":\"4g\",\"downlink\":9.9,\"rtt\":0,\"saveData\":false},\"event\":\"SIGNUP_API_REQUEST\",\"stage\":\"API_REQUEST_SENT\",\"request_id\":\"d461fb89-d130-457b-909c-61d62e72d8da\"}",
+              "timestamp": "2026-07-12T17:40:28.064Z",
+              "location": "https://mha-sigma.vercel.app/assets/index-B_DKDuBJ.js"
+            },
+            {
+              "type": "info",
+              "text": "[MHA_SIGNUP] {\"timestamp\":\"2026-07-12T17:40:30.207Z\",\"service\":\"frontend\",\"route\":\"/api/v1/auth/signup\",\"network\":{\"effectiveType\":\"4g\",\"downlink\":9.9,\"rtt\":0,\"saveData\":false},\"event\":\"SIGNUP_API_RESPONSE\",\"stage\":\"API_RESPONSE_RECEIVED\",\"request_id\":\"d461fb89-d130-457b-909c-61d62e72d8da\",\"duration_ms\":2144,\"http_status\":201,\"user_id\":\"dba17ee5-d9cf-4027-877c-b2141849ae3e\",\"auth_success\":true,\"profile_success\":true}",
+              "timestamp": "2026-07-12T17:40:30.209Z",
+              "location": "https://mha-sigma.vercel.app/assets/index-B_DKDuBJ.js"
+            },
+            {
+              "type": "info",
+              "text": "[MHA_SIGNUP] {\"timestamp\":\"2026-07-12T17:40:30.207Z\",\"service\":\"frontend\",\"route\":\"/api/v1/auth/signup\",\"network\":{\"effectiveType\":\"4g\",\"downlink\":9.9,\"rtt\":0,\"saveData\":false},\"event\":\"SIGNUP_UI_SUCCESS\",\"stage\":\"UI_SUCCESS\",\"request_id\":\"d461fb89-d130-457b-909c-61d62e72d8da\",\"email_mask\":\"s***@example.com\",\"email_hash\":\"cdb038e1db82e954b8a3560d7d5e2dd1f4bd70d6604fe9aa3bd9427d0da3f87a\",\"duration_ms\":2149,\"user_id\":\"dba17ee5-d9cf-4027-877c-b2141849ae3e\",\"auth_success\":true,\"profile_success\":true,\"http_status\":201}",
+              "timestamp": "2026-07-12T17:40:30.209Z",
+              "location": "https://mha-sigma.vercel.app/assets/index-B_DKDuBJ.js"
+            },
+            {
+              "type": "info",
+              "text": "[MHA_SIGNUP] {\"timestamp\":\"2026-07-12T17:40:30.208Z\",\"service\":\"frontend\",\"route\":\"/api/v1/auth/signup\",\"network\":{\"effectiveType\":\"4g\",\"downlink\":9.9,\"rtt\":0,\"saveData\":false},\"event\":\"SIGNUP_LOADING_FINISHED\",\"stage\":\"UI\",\"request_id\":\"d461fb89-d130-457b-909c-61d62e72d8da\",\"email_mask\":\"s***@example.com\",\"email_hash\":\"cdb038e1db82e954b8a3560d7d5e2dd1f4bd70d6604fe9aa3bd9427d0da3f87a\",\"duration_ms\":2150}",
+              "timestamp": "2026-07-12T17:40:30.210Z",
+              "location": "https://mha-sigma.vercel.app/assets/index-B_DKDuBJ.js"
+            }
+          ],
+          "networkLogs": [
+            {
+              "method": "GET",
+              "url": "https://mha-sigma.vercel.app/signup",
+              "resourceType": "document",
+              "timestamp": "2026-07-12T17:40:24.526Z",
+              "requestHeaders": {
+                "accept-language": "en-US",
+                "upgrade-insecure-requests": "1",
+                "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/149.0.7827.55 Safari/537.36",
+                "sec-ch-ua": "\"HeadlessChrome\";v=\"149\", \"Chromium\";v=\"149\", \"Not)A;Brand\";v=\"24\"",
+                "sec-ch-ua-mobile": "?0",
+                "sec-ch-ua-platform": "\"Windows\""
+              }
+            },
+            {
+              "method": "GET",
+              "url": "https://mha-sigma.vercel.app/signup",
+              "status": 200,
+              "resourceType": "document",
+              "timestamp": "2026-07-12T17:40:24.568Z"
+            },
+            {
+              "method": "GET",
+              "url": "https://mha-sigma.vercel.app/assets/index-B_DKDuBJ.js",
+              "resourceType": "script",
+              "timestamp": "2026-07-12T17:40:24.576Z",
+              "requestHeaders": {
+                "origin": "https://mha-sigma.vercel.app",
+                "sec-ch-ua-platform": "\"Windows\"",
+                "referer": "https://mha-sigma.vercel.app/signup",
+                "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/149.0.7827.55 Safari/537.36",
+                "sec-ch-ua": "\"HeadlessChrome\";v=\"149\", \"Chromium\";v=\"149\", \"Not)A;Brand\";v=\"24\"",
+                "accept-language": "en-US",
+                "sec-ch-ua-mobile": "?0"
+              }
+            },
+            {
+              "method": "GET",
+              "url": "https://mha-sigma.vercel.app/assets/index-CdMASt7N.css",
+              "resourceType": "stylesheet",
+              "timestamp": "2026-07-12T17:40:24.576Z",
+              "requestHeaders": {
+                "origin": "https://mha-sigma.vercel.app",
+                "sec-ch-ua-platform": "\"Windows\"",
+                "referer": "https://mha-sigma.vercel.app/signup",
+                "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/149.0.7827.55 Safari/537.36",
+                "sec-ch-ua": "\"HeadlessChrome\";v=\"149\", \"Chromium\";v=\"149\", \"Not)A;Brand\";v=\"24\"",
+                "accept-language": "en-US",
+                "sec-ch-ua-mobile": "?0"
+              }
+            },
+            {
+              "method": "GET",
+              "url": "https://mha-sigma.vercel.app/assets/index-CdMASt7N.css",
+              "status": 200,
+              "resourceType": "stylesheet",
+              "timestamp": "2026-07-12T17:40:24.593Z"
+            },
+            {
+              "method": "GET",
+              "url": "https://mha-sigma.vercel.app/assets/index-B_DKDuBJ.js",
+              "status": 200,
+              "resourceType": "script",
+              "timestamp": "2026-07-12T17:40:25.146Z"
+            },
+            {
+              "method": "POST",
+              "url": "https://mha-4.onrender.com/api/v1/auth/signup",
+              "resourceType": "xhr",
+              "timestamp": "2026-07-12T17:40:28.067Z",
+              "requestHeaders": {
+                "x-request-id": "d461fb89-d130-457b-909c-61d62e72d8da",
+                "sec-ch-ua-platform": "\"Windows\"",
+                "referer": "https://mha-sigma.vercel.app/",
+                "accept-language": "en-US",
+                "sec-ch-ua": "\"HeadlessChrome\";v=\"149\", \"Chromium\";v=\"149\", \"Not)A;Brand\";v=\"24\"",
+                "sec-ch-ua-mobile": "?0",
+                "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/149.0.7827.55 Safari/537.36",
+                "accept": "application/json, text/plain, */*",
+                "content-type": "application/json"
+              }
+            },
+            {
+              "method": "POST",
+              "url": "https://mha-4.onrender.com/api/v1/auth/signup",
+              "status": 201,
+              "resourceType": "xhr",
+              "timestamp": "2026-07-12T17:40:30.208Z"
+            }
+          ],
+          "screenshotPath": null,
+          "traceHint": null,
+          "videoHint": null,
+          "responseBody": {
+            "user_id": "dba17ee5-d9cf-4027-877c-b2141849ae3e",
+            "email": "student.20260712t174024194.idh9632@example.com",
+            "message": "Signup successful. Please verify your email."
+          }
+        },
+        {
+          "studentNumber": 9,
+          "fullName": "Kabir Sharma",
+          "email": "student.20260712T174024194.hvz5941@example.com",
+          "username": "student_20260712t174024194_ec650",
+          "httpStatus": 201,
+          "requestId": "2380d453-44f5-4ba6-a0e0-83be7fdb2e9f",
+          "durationMs": 2584,
+          "passed": true,
+          "failureReason": null,
+          "failureClass": null,
+          "redirectedToLogin": true,
+          "consoleLogs": [
+            {
+              "type": "info",
+              "text": "[MHA_SIGNUP] {\"timestamp\":\"2026-07-12T17:40:27.679Z\",\"service\":\"frontend\",\"route\":\"/api/v1/auth/signup\",\"network\":{\"effectiveType\":\"4g\",\"downlink\":10,\"rtt\":0,\"saveData\":false},\"event\":\"SIGNUP_BUTTON_CLICKED\",\"stage\":\"UI\",\"request_id\":null}",
+              "timestamp": "2026-07-12T17:40:27.684Z",
+              "location": "https://mha-sigma.vercel.app/assets/index-B_DKDuBJ.js"
+            },
+            {
+              "type": "info",
+              "text": "[MHA_SIGNUP] {\"timestamp\":\"2026-07-12T17:40:27.688Z\",\"service\":\"frontend\",\"route\":\"/api/v1/auth/signup\",\"network\":{\"effectiveType\":\"4g\",\"downlink\":10,\"rtt\":0,\"saveData\":false},\"event\":\"SIGNUP_LOADING_STARTED\",\"stage\":\"UI\",\"request_id\":\"2380d453-44f5-4ba6-a0e0-83be7fdb2e9f\",\"email_mask\":\"s***@example.com\",\"email_hash\":\"249a25207bc92c767254cf4d38b28bd3d8c3ed2c2d4fb59ef9c1d0ceccd12363\"}",
+              "timestamp": "2026-07-12T17:40:27.689Z",
+              "location": "https://mha-sigma.vercel.app/assets/index-B_DKDuBJ.js"
+            },
+            {
+              "type": "info",
+              "text": "[MHA_SIGNUP] {\"timestamp\":\"2026-07-12T17:40:27.688Z\",\"service\":\"frontend\",\"route\":\"/api/v1/auth/signup\",\"network\":{\"effectiveType\":\"4g\",\"downlink\":10,\"rtt\":0,\"saveData\":false},\"event\":\"SIGNUP_UI_START\",\"stage\":\"UI_START\",\"request_id\":\"2380d453-44f5-4ba6-a0e0-83be7fdb2e9f\",\"email_mask\":\"s***@example.com\",\"email_hash\":\"249a25207bc92c767254cf4d38b28bd3d8c3ed2c2d4fb59ef9c1d0ceccd12363\"}",
+              "timestamp": "2026-07-12T17:40:27.689Z",
+              "location": "https://mha-sigma.vercel.app/assets/index-B_DKDuBJ.js"
+            },
+            {
+              "type": "info",
+              "text": "[MHA_SIGNUP] {\"timestamp\":\"2026-07-12T17:40:27.688Z\",\"service\":\"frontend\",\"route\":\"/api/v1/auth/signup\",\"network\":{\"effectiveType\":\"4g\",\"downlink\":10,\"rtt\":0,\"saveData\":false},\"event\":\"SIGNUP_UI_VALIDATION_OK\",\"stage\":\"VALIDATION\",\"request_id\":\"2380d453-44f5-4ba6-a0e0-83be7fdb2e9f\",\"email_mask\":\"s***@example.com\",\"email_hash\":\"249a25207bc92c767254cf4d38b28bd3d8c3ed2c2d4fb59ef9c1d0ceccd12363\"}",
+              "timestamp": "2026-07-12T17:40:27.689Z",
+              "location": "https://mha-sigma.vercel.app/assets/index-B_DKDuBJ.js"
+            },
+            {
+              "type": "info",
+              "text": "[MHA_SIGNUP] {\"timestamp\":\"2026-07-12T17:40:27.688Z\",\"service\":\"frontend\",\"route\":\"/api/v1/auth/signup\",\"network\":{\"effectiveType\":\"4g\",\"downlink\":10,\"rtt\":0,\"saveData\":false},\"event\":\"SIGNUP_API_REQUEST\",\"stage\":\"API_REQUEST_SENT\",\"request_id\":\"2380d453-44f5-4ba6-a0e0-83be7fdb2e9f\"}",
+              "timestamp": "2026-07-12T17:40:27.689Z",
+              "location": "https://mha-sigma.vercel.app/assets/index-B_DKDuBJ.js"
+            },
+            {
+              "type": "info",
+              "text": "[MHA_SIGNUP] {\"timestamp\":\"2026-07-12T17:40:29.678Z\",\"service\":\"frontend\",\"route\":\"/api/v1/auth/signup\",\"network\":{\"effectiveType\":\"4g\",\"downlink\":10,\"rtt\":0,\"saveData\":false},\"event\":\"SIGNUP_API_RESPONSE\",\"stage\":\"API_RESPONSE_RECEIVED\",\"request_id\":\"2380d453-44f5-4ba6-a0e0-83be7fdb2e9f\",\"duration_ms\":1990,\"http_status\":201,\"user_id\":\"efbf041c-95d3-4b33-b11c-4f9479fa6d12\",\"auth_success\":true,\"profile_success\":true}",
+              "timestamp": "2026-07-12T17:40:29.680Z",
+              "location": "https://mha-sigma.vercel.app/assets/index-B_DKDuBJ.js"
+            },
+            {
+              "type": "info",
+              "text": "[MHA_SIGNUP] {\"timestamp\":\"2026-07-12T17:40:29.678Z\",\"service\":\"frontend\",\"route\":\"/api/v1/auth/signup\",\"network\":{\"effectiveType\":\"4g\",\"downlink\":10,\"rtt\":0,\"saveData\":false},\"event\":\"SIGNUP_UI_SUCCESS\",\"stage\":\"UI_SUCCESS\",\"request_id\":\"2380d453-44f5-4ba6-a0e0-83be7fdb2e9f\",\"email_mask\":\"s***@example.com\",\"email_hash\":\"249a25207bc92c767254cf4d38b28bd3d8c3ed2c2d4fb59ef9c1d0ceccd12363\",\"duration_ms\":1994,\"user_id\":\"efbf041c-95d3-4b33-b11c-4f9479fa6d12\",\"auth_success\":true,\"profile_success\":true,\"http_status\":201}",
+              "timestamp": "2026-07-12T17:40:29.681Z",
+              "location": "https://mha-sigma.vercel.app/assets/index-B_DKDuBJ.js"
+            },
+            {
+              "type": "info",
+              "text": "[MHA_SIGNUP] {\"timestamp\":\"2026-07-12T17:40:29.679Z\",\"service\":\"frontend\",\"route\":\"/api/v1/auth/signup\",\"network\":{\"effectiveType\":\"4g\",\"downlink\":10,\"rtt\":0,\"saveData\":false},\"event\":\"SIGNUP_LOADING_FINISHED\",\"stage\":\"UI\",\"request_id\":\"2380d453-44f5-4ba6-a0e0-83be7fdb2e9f\",\"email_mask\":\"s***@example.com\",\"email_hash\":\"249a25207bc92c767254cf4d38b28bd3d8c3ed2c2d4fb59ef9c1d0ceccd12363\",\"duration_ms\":1995}",
+              "timestamp": "2026-07-12T17:40:29.682Z",
+              "location": "https://mha-sigma.vercel.app/assets/index-B_DKDuBJ.js"
+            }
+          ],
+          "networkLogs": [
+            {
+              "method": "GET",
+              "url": "https://mha-sigma.vercel.app/signup",
+              "resourceType": "document",
+              "timestamp": "2026-07-12T17:40:24.528Z",
+              "requestHeaders": {
+                "accept-language": "en-US",
+                "upgrade-insecure-requests": "1",
+                "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/149.0.7827.55 Safari/537.36",
+                "sec-ch-ua": "\"HeadlessChrome\";v=\"149\", \"Chromium\";v=\"149\", \"Not)A;Brand\";v=\"24\"",
+                "sec-ch-ua-mobile": "?0",
+                "sec-ch-ua-platform": "\"Windows\""
+              }
+            },
+            {
+              "method": "GET",
+              "url": "https://mha-sigma.vercel.app/signup",
+              "status": 200,
+              "resourceType": "document",
+              "timestamp": "2026-07-12T17:40:24.569Z"
+            },
+            {
+              "method": "GET",
+              "url": "https://mha-sigma.vercel.app/assets/index-B_DKDuBJ.js",
+              "resourceType": "script",
+              "timestamp": "2026-07-12T17:40:24.577Z",
+              "requestHeaders": {
+                "origin": "https://mha-sigma.vercel.app",
+                "sec-ch-ua-platform": "\"Windows\"",
+                "referer": "https://mha-sigma.vercel.app/signup",
+                "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/149.0.7827.55 Safari/537.36",
+                "sec-ch-ua": "\"HeadlessChrome\";v=\"149\", \"Chromium\";v=\"149\", \"Not)A;Brand\";v=\"24\"",
+                "accept-language": "en-US",
+                "sec-ch-ua-mobile": "?0"
+              }
+            },
+            {
+              "method": "GET",
+              "url": "https://mha-sigma.vercel.app/assets/index-CdMASt7N.css",
+              "resourceType": "stylesheet",
+              "timestamp": "2026-07-12T17:40:24.577Z",
+              "requestHeaders": {
+                "origin": "https://mha-sigma.vercel.app",
+                "sec-ch-ua-platform": "\"Windows\"",
+                "referer": "https://mha-sigma.vercel.app/signup",
+                "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/149.0.7827.55 Safari/537.36",
+                "sec-ch-ua": "\"HeadlessChrome\";v=\"149\", \"Chromium\";v=\"149\", \"Not)A;Brand\";v=\"24\"",
+                "accept-language": "en-US",
+                "sec-ch-ua-mobile": "?0"
+              }
+            },
+            {
+              "method": "GET",
+              "url": "https://mha-sigma.vercel.app/assets/index-CdMASt7N.css",
+              "status": 200,
+              "resourceType": "stylesheet",
+              "timestamp": "2026-07-12T17:40:24.603Z"
+            },
+            {
+              "method": "GET",
+              "url": "https://mha-sigma.vercel.app/assets/index-B_DKDuBJ.js",
+              "status": 200,
+              "resourceType": "script",
+              "timestamp": "2026-07-12T17:40:25.109Z"
+            },
+            {
+              "method": "POST",
+              "url": "https://mha-4.onrender.com/api/v1/auth/signup",
+              "resourceType": "xhr",
+              "timestamp": "2026-07-12T17:40:27.692Z",
+              "requestHeaders": {
+                "x-request-id": "2380d453-44f5-4ba6-a0e0-83be7fdb2e9f",
+                "sec-ch-ua-platform": "\"Windows\"",
+                "referer": "https://mha-sigma.vercel.app/",
+                "accept-language": "en-US",
+                "sec-ch-ua": "\"HeadlessChrome\";v=\"149\", \"Chromium\";v=\"149\", \"Not)A;Brand\";v=\"24\"",
+                "sec-ch-ua-mobile": "?0",
+                "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/149.0.7827.55 Safari/537.36",
+                "accept": "application/json, text/plain, */*",
+                "content-type": "application/json"
+              }
+            },
+            {
+              "method": "POST",
+              "url": "https://mha-4.onrender.com/api/v1/auth/signup",
+              "status": 201,
+              "resourceType": "xhr",
+              "timestamp": "2026-07-12T17:40:29.679Z"
+            }
+          ],
+          "screenshotPath": null,
+          "traceHint": null,
+          "videoHint": null,
+          "responseBody": {
+            "user_id": "efbf041c-95d3-4b33-b11c-4f9479fa6d12",
+            "email": "student.20260712t174024194.hvz5941@example.com",
+            "message": "Signup successful. Please verify your email."
+          }
+        },
+        {
+          "studentNumber": 10,
+          "fullName": "Vihaan Das",
+          "email": "student.20260712T174024194.ejr3156@example.com",
+          "username": "student_20260712t174024194_yz538",
+          "httpStatus": 201,
+          "requestId": "b38025ff-a5e3-4815-a1b7-e2a5548d1296",
+          "durationMs": 3623,
+          "passed": true,
+          "failureReason": null,
+          "failureClass": null,
+          "redirectedToLogin": true,
+          "consoleLogs": [
+            {
+              "type": "info",
+              "text": "[MHA_SIGNUP] {\"timestamp\":\"2026-07-12T17:40:28.551Z\",\"service\":\"frontend\",\"route\":\"/api/v1/auth/signup\",\"network\":{\"effectiveType\":\"4g\",\"downlink\":10,\"rtt\":0,\"saveData\":false},\"event\":\"SIGNUP_BUTTON_CLICKED\",\"stage\":\"UI\",\"request_id\":null}",
+              "timestamp": "2026-07-12T17:40:28.557Z",
+              "location": "https://mha-sigma.vercel.app/assets/index-B_DKDuBJ.js"
+            },
+            {
+              "type": "info",
+              "text": "[MHA_SIGNUP] {\"timestamp\":\"2026-07-12T17:40:28.565Z\",\"service\":\"frontend\",\"route\":\"/api/v1/auth/signup\",\"network\":{\"effectiveType\":\"4g\",\"downlink\":10,\"rtt\":0,\"saveData\":false},\"event\":\"SIGNUP_LOADING_STARTED\",\"stage\":\"UI\",\"request_id\":\"b38025ff-a5e3-4815-a1b7-e2a5548d1296\",\"email_mask\":\"s***@example.com\",\"email_hash\":\"3fbca8dce232a19c0184838417f3590d05f47839d5e2c3586433878f090aeac5\"}",
+              "timestamp": "2026-07-12T17:40:28.567Z",
+              "location": "https://mha-sigma.vercel.app/assets/index-B_DKDuBJ.js"
+            },
+            {
+              "type": "info",
+              "text": "[MHA_SIGNUP] {\"timestamp\":\"2026-07-12T17:40:28.565Z\",\"service\":\"frontend\",\"route\":\"/api/v1/auth/signup\",\"network\":{\"effectiveType\":\"4g\",\"downlink\":10,\"rtt\":0,\"saveData\":false},\"event\":\"SIGNUP_UI_START\",\"stage\":\"UI_START\",\"request_id\":\"b38025ff-a5e3-4815-a1b7-e2a5548d1296\",\"email_mask\":\"s***@example.com\",\"email_hash\":\"3fbca8dce232a19c0184838417f3590d05f47839d5e2c3586433878f090aeac5\"}",
+              "timestamp": "2026-07-12T17:40:28.568Z",
+              "location": "https://mha-sigma.vercel.app/assets/index-B_DKDuBJ.js"
+            },
+            {
+              "type": "info",
+              "text": "[MHA_SIGNUP] {\"timestamp\":\"2026-07-12T17:40:28.565Z\",\"service\":\"frontend\",\"route\":\"/api/v1/auth/signup\",\"network\":{\"effectiveType\":\"4g\",\"downlink\":10,\"rtt\":0,\"saveData\":false},\"event\":\"SIGNUP_UI_VALIDATION_OK\",\"stage\":\"VALIDATION\",\"request_id\":\"b38025ff-a5e3-4815-a1b7-e2a5548d1296\",\"email_mask\":\"s***@example.com\",\"email_hash\":\"3fbca8dce232a19c0184838417f3590d05f47839d5e2c3586433878f090aeac5\"}",
+              "timestamp": "2026-07-12T17:40:28.568Z",
+              "location": "https://mha-sigma.vercel.app/assets/index-B_DKDuBJ.js"
+            },
+            {
+              "type": "info",
+              "text": "[MHA_SIGNUP] {\"timestamp\":\"2026-07-12T17:40:28.566Z\",\"service\":\"frontend\",\"route\":\"/api/v1/auth/signup\",\"network\":{\"effectiveType\":\"4g\",\"downlink\":10,\"rtt\":0,\"saveData\":false},\"event\":\"SIGNUP_API_REQUEST\",\"stage\":\"API_REQUEST_SENT\",\"request_id\":\"b38025ff-a5e3-4815-a1b7-e2a5548d1296\"}",
+              "timestamp": "2026-07-12T17:40:28.568Z",
+              "location": "https://mha-sigma.vercel.app/assets/index-B_DKDuBJ.js"
+            },
+            {
+              "type": "info",
+              "text": "[MHA_SIGNUP] {\"timestamp\":\"2026-07-12T17:40:30.703Z\",\"service\":\"frontend\",\"route\":\"/api/v1/auth/signup\",\"network\":{\"effectiveType\":\"4g\",\"downlink\":10,\"rtt\":0,\"saveData\":false},\"event\":\"SIGNUP_API_RESPONSE\",\"stage\":\"API_RESPONSE_RECEIVED\",\"request_id\":\"b38025ff-a5e3-4815-a1b7-e2a5548d1296\",\"duration_ms\":2137,\"http_status\":201,\"user_id\":\"c00ebe5d-8f8e-4f18-a97e-7a761f960294\",\"auth_success\":true,\"profile_success\":true}",
+              "timestamp": "2026-07-12T17:40:30.710Z",
+              "location": "https://mha-sigma.vercel.app/assets/index-B_DKDuBJ.js"
+            },
+            {
+              "type": "info",
+              "text": "[MHA_SIGNUP] {\"timestamp\":\"2026-07-12T17:40:30.703Z\",\"service\":\"frontend\",\"route\":\"/api/v1/auth/signup\",\"network\":{\"effectiveType\":\"4g\",\"downlink\":10,\"rtt\":0,\"saveData\":false},\"event\":\"SIGNUP_UI_SUCCESS\",\"stage\":\"UI_SUCCESS\",\"request_id\":\"b38025ff-a5e3-4815-a1b7-e2a5548d1296\",\"email_mask\":\"s***@example.com\",\"email_hash\":\"3fbca8dce232a19c0184838417f3590d05f47839d5e2c3586433878f090aeac5\",\"duration_ms\":2147,\"user_id\":\"c00ebe5d-8f8e-4f18-a97e-7a761f960294\",\"auth_success\":true,\"profile_success\":true,\"http_status\":201}",
+              "timestamp": "2026-07-12T17:40:30.710Z",
+              "location": "https://mha-sigma.vercel.app/assets/index-B_DKDuBJ.js"
+            },
+            {
+              "type": "info",
+              "text": "[MHA_SIGNUP] {\"timestamp\":\"2026-07-12T17:40:30.704Z\",\"service\":\"frontend\",\"route\":\"/api/v1/auth/signup\",\"network\":{\"effectiveType\":\"4g\",\"downlink\":10,\"rtt\":0,\"saveData\":false},\"event\":\"SIGNUP_LOADING_FINISHED\",\"stage\":\"UI\",\"request_id\":\"b38025ff-a5e3-4815-a1b7-e2a5548d1296\",\"email_mask\":\"s***@example.com\",\"email_hash\":\"3fbca8dce232a19c0184838417f3590d05f47839d5e2c3586433878f090aeac5\",\"duration_ms\":2148}",
+              "timestamp": "2026-07-12T17:40:30.713Z",
+              "location": "https://mha-sigma.vercel.app/assets/index-B_DKDuBJ.js"
+            }
+          ],
+          "networkLogs": [
+            {
+              "method": "GET",
+              "url": "https://mha-sigma.vercel.app/signup",
+              "resourceType": "document",
+              "timestamp": "2026-07-12T17:40:24.528Z",
+              "requestHeaders": {
+                "accept-language": "en-US",
+                "upgrade-insecure-requests": "1",
+                "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/149.0.7827.55 Safari/537.36",
+                "sec-ch-ua": "\"HeadlessChrome\";v=\"149\", \"Chromium\";v=\"149\", \"Not)A;Brand\";v=\"24\"",
+                "sec-ch-ua-mobile": "?0",
+                "sec-ch-ua-platform": "\"Windows\""
+              }
+            },
+            {
+              "method": "GET",
+              "url": "https://mha-sigma.vercel.app/signup",
+              "status": 200,
+              "resourceType": "document",
+              "timestamp": "2026-07-12T17:40:24.588Z"
+            },
+            {
+              "method": "GET",
+              "url": "https://mha-sigma.vercel.app/assets/index-B_DKDuBJ.js",
+              "resourceType": "script",
+              "timestamp": "2026-07-12T17:40:24.600Z",
+              "requestHeaders": {
+                "origin": "https://mha-sigma.vercel.app",
+                "sec-ch-ua-platform": "\"Windows\"",
+                "referer": "https://mha-sigma.vercel.app/signup",
+                "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/149.0.7827.55 Safari/537.36",
+                "sec-ch-ua": "\"HeadlessChrome\";v=\"149\", \"Chromium\";v=\"149\", \"Not)A;Brand\";v=\"24\"",
+                "accept-language": "en-US",
+                "sec-ch-ua-mobile": "?0"
+              }
+            },
+            {
+              "method": "GET",
+              "url": "https://mha-sigma.vercel.app/assets/index-CdMASt7N.css",
+              "resourceType": "stylesheet",
+              "timestamp": "2026-07-12T17:40:24.600Z",
+              "requestHeaders": {
+                "origin": "https://mha-sigma.vercel.app",
+                "sec-ch-ua-platform": "\"Windows\"",
+                "referer": "https://mha-sigma.vercel.app/signup",
+                "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/149.0.7827.55 Safari/537.36",
+                "sec-ch-ua": "\"HeadlessChrome\";v=\"149\", \"Chromium\";v=\"149\", \"Not)A;Brand\";v=\"24\"",
+                "accept-language": "en-US",
+                "sec-ch-ua-mobile": "?0"
+              }
+            },
+            {
+              "method": "GET",
+              "url": "https://mha-sigma.vercel.app/assets/index-CdMASt7N.css",
+              "status": 200,
+              "resourceType": "stylesheet",
+              "timestamp": "2026-07-12T17:40:24.634Z"
+            },
+            {
+              "method": "GET",
+              "url": "https://mha-sigma.vercel.app/assets/index-B_DKDuBJ.js",
+              "status": 200,
+              "resourceType": "script",
+              "timestamp": "2026-07-12T17:40:25.204Z"
+            },
+            {
+              "method": "POST",
+              "url": "https://mha-4.onrender.com/api/v1/auth/signup",
+              "resourceType": "xhr",
+              "timestamp": "2026-07-12T17:40:28.576Z",
+              "requestHeaders": {
+                "x-request-id": "b38025ff-a5e3-4815-a1b7-e2a5548d1296",
+                "sec-ch-ua-platform": "\"Windows\"",
+                "referer": "https://mha-sigma.vercel.app/",
+                "accept-language": "en-US",
+                "sec-ch-ua": "\"HeadlessChrome\";v=\"149\", \"Chromium\";v=\"149\", \"Not)A;Brand\";v=\"24\"",
+                "sec-ch-ua-mobile": "?0",
+                "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/149.0.7827.55 Safari/537.36",
+                "accept": "application/json, text/plain, */*",
+                "content-type": "application/json"
+              }
+            },
+            {
+              "method": "POST",
+              "url": "https://mha-4.onrender.com/api/v1/auth/signup",
+              "status": 201,
+              "resourceType": "xhr",
+              "timestamp": "2026-07-12T17:40:30.708Z"
+            }
+          ],
+          "screenshotPath": null,
+          "traceHint": null,
+          "videoHint": null,
+          "responseBody": {
+            "user_id": "c00ebe5d-8f8e-4f18-a97e-7a761f960294",
+            "email": "student.20260712t174024194.ejr3156@example.com",
+            "message": "Signup successful. Please verify your email."
+          }
+        }
+      ],
+      "successful": 10,
+      "failed": 0,
+      "successRate": 100,
+      "averageDurationMs": 3056,
+      "medianDurationMs": 3234,
+      "p95DurationMs": 3652,
+      "fastestMs": 1725,
+      "slowestMs": 3652,
+      "stopReason": null
+    }
+  ],
+  "failedRequestIds": []
+}

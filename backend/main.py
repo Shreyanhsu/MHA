@@ -19,6 +19,7 @@ from middleware.performance import PerformanceMiddleware
 from middleware.request_id import RequestIdMiddleware
 from core.request_context import set_request_id
 from core.signup_logging import get_render_instance_info, log_signup_event
+from core.signup_queue import signup_queue_manager
 
 # Do NOT attach StreamHandlers at import time.
 # Render injects GUNICORN_CMD_ARGS=--preload; handlers created before fork
@@ -105,6 +106,27 @@ async def log_application_startup() -> None:
             print(f'{{"event":"APPLICATION_STARTUP_LOG_FAILED","error":"{exc}"}}', flush=True)
         except Exception:
             pass
+
+    # Signup queue: best-effort — never block boot if init fails
+    try:
+        await signup_queue_manager.start()
+    except Exception as exc:
+        try:
+            print(
+                f'{{"event":"QUEUE_DISABLED","error":"{exc}","reason":"startup_failed"}}',
+                flush=True,
+            )
+        except Exception:
+            pass
+
+
+@app.on_event("shutdown")
+async def stop_signup_queue() -> None:
+    """Stop the signup queue worker cleanly (best-effort)."""
+    try:
+        await signup_queue_manager.stop()
+    except Exception:
+        pass
 
 
 @app.exception_handler(RequestValidationError)
