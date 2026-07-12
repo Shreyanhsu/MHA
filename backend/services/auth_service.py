@@ -1,8 +1,5 @@
 # backend/services/auth_service.py
 
-import time
-from typing import Optional
-
 from database.supabase_client import (
     get_supabase_anon,
     get_supabase_admin,
@@ -10,16 +7,26 @@ from database.supabase_client import (
 from schemas.auth import SignupRequest, LoginRequest
 from core.request_context import set_signup_auth_success, set_signup_profile_success
 from core.signup_logging import (
-    SIGNUP_RATE_LIMIT_DELAYS_SEC,
-    SIGNUP_RATE_LIMIT_MAX_ATTEMPTS,
     SIGNUP_SLOW_MS,
     StageTimer,
-    _exception_code,
     classify_signup_error,
     extract_supabase_error,
-    is_supabase_rate_limit_error,
     log_signup_event,
 )
+from core.supabase_retry import with_supabase_retry
+
+
+def _is_duplicate_profile_error(exc: BaseException) -> bool:
+    msg = str(exc).lower()
+    return any(
+        s in msg
+        for s in (
+            "duplicate",
+            "unique",
+            "already exists",
+            "conflict",
+        )
+    )
 
 
 class AuthService:
@@ -35,7 +42,7 @@ class AuthService:
         anon = get_supabase_anon()
         admin = get_supabase_admin()
 
-        # 1️⃣ Create or fetch auth user (retry only on Supabase Auth rate limit)
+        # 1️⃣ Create auth user — retries transient failures only (never repeats after success)
         log_signup_event(
             "SUPABASE_AUTH_START",
             stage="AUTH",
@@ -44,97 +51,32 @@ class AuthService:
             profile_success=False,
         )
         auth_timer = StageTimer()
-        auth_res = None
-        last_auth_error: Optional[Exception] = None
-
-        for attempt in range(1, SIGNUP_RATE_LIMIT_MAX_ATTEMPTS + 1):
-            try:
-                auth_res = anon.auth.sign_up({
+        try:
+            auth_res = with_supabase_retry(
+                lambda: anon.auth.sign_up({
                     "email": data.email,
                     "password": data.password,
-                })
-                if attempt > 1:
-                    log_signup_event(
-                        "SIGNUP_RETRY_SUCCESS",
-                        stage="AUTH_RETRY",
-                        email=data.email,
-                        auth_success=False,
-                        profile_success=False,
-                        attempt=attempt,
-                        max_attempts=SIGNUP_RATE_LIMIT_MAX_ATTEMPTS,
-                    )
-                last_auth_error = None
-                break
-            except Exception as e:
-                last_auth_error = e
-                if not is_supabase_rate_limit_error(e):
-                    log_signup_event(
-                        "SUPABASE_AUTH_FAIL",
-                        stage="AUTH",
-                        email=data.email,
-                        duration_ms=auth_timer.ms(),
-                        auth_success=False,
-                        profile_success=False,
-                        exception_type=type(e).__name__,
-                        error_message=str(e),
-                        supabase_error=extract_supabase_error(e),
-                        error_class=classify_signup_error(e, auth_success=False),
-                        level="error",
-                    )
-                    raise
-
-                delay = SIGNUP_RATE_LIMIT_DELAYS_SEC[attempt - 1]
-                supabase_code = _exception_code(e) or "over_request_rate_limit"
-
-                log_signup_event(
-                    "SIGNUP_RETRY",
-                    stage="AUTH_RETRY",
-                    email=data.email,
-                    auth_success=False,
-                    profile_success=False,
-                    attempt=attempt,
-                    delay_sec=delay,
-                    supabase_code=supabase_code,
-                    error_message=str(e),
-                )
-
-                if attempt >= SIGNUP_RATE_LIMIT_MAX_ATTEMPTS:
-                    # Spec: wait after final attempt, then raise original exception
-                    time.sleep(delay)
-                    log_signup_event(
-                        "SIGNUP_RETRY_FAILED",
-                        stage="AUTH_RETRY",
-                        email=data.email,
-                        duration_ms=auth_timer.ms(),
-                        auth_success=False,
-                        profile_success=False,
-                        attempt=attempt,
-                        max_attempts=SIGNUP_RATE_LIMIT_MAX_ATTEMPTS,
-                        supabase_code=supabase_code,
-                        error_message=str(e),
-                        supabase_error=extract_supabase_error(e),
-                        error_class="RATE_LIMIT",
-                        level="error",
-                    )
-                    log_signup_event(
-                        "SUPABASE_AUTH_FAIL",
-                        stage="AUTH",
-                        email=data.email,
-                        duration_ms=auth_timer.ms(),
-                        auth_success=False,
-                        profile_success=False,
-                        exception_type=type(e).__name__,
-                        error_message=str(e),
-                        supabase_error=extract_supabase_error(e),
-                        error_class="RATE_LIMIT",
-                        level="error",
-                    )
-                    raise
-
-                time.sleep(delay)
-
-        if last_auth_error is not None:
-            raise last_auth_error
+                }),
+                operation="AUTH_SIGN_UP",
+                email=data.email,
+                auth_success=False,
+                profile_success=False,
+            )
+        except Exception as e:
+            log_signup_event(
+                "SUPABASE_AUTH_FAIL",
+                stage="AUTH",
+                email=data.email,
+                duration_ms=auth_timer.ms(),
+                auth_success=False,
+                profile_success=False,
+                exception_type=type(e).__name__,
+                error_message=str(e),
+                supabase_error=extract_supabase_error(e),
+                error_class=classify_signup_error(e, auth_success=False),
+                level="error",
+            )
+            raise
 
         if not auth_res or not auth_res.user:
             log_signup_event(
@@ -178,7 +120,8 @@ class AuthService:
         if data.date_of_birth:
             profile_payload["date_of_birth"] = data.date_of_birth.isoformat()
 
-        # 3️⃣ Check if profile exists
+        # 3️⃣ Profile path — auth already succeeded; NEVER re-call sign_up here.
+        #    Retries apply only to lookup / insert / update.
         profile_timer = StageTimer()
         log_signup_event(
             "PROFILE_LOOKUP_START",
@@ -190,12 +133,19 @@ class AuthService:
         )
 
         try:
-            existing_profile = (
-                admin
-                .table("profiles")
-                .select("id")
-                .eq("id", user.id)
-                .execute()
+            existing_profile = with_supabase_retry(
+                lambda: (
+                    admin
+                    .table("profiles")
+                    .select("id")
+                    .eq("id", user.id)
+                    .execute()
+                ),
+                operation="PROFILE_LOOKUP",
+                email=data.email,
+                user_id=user_id,
+                auth_success=True,
+                profile_success=False,
             )
         except Exception as e:
             log_signup_event(
@@ -227,6 +177,7 @@ class AuthService:
         )
 
         if profile_exists:
+            # Idempotent: profile already present — update fields, then success
             log_signup_event(
                 "PROFILE_UPDATE_START",
                 stage="PROFILE_UPDATE",
@@ -238,12 +189,19 @@ class AuthService:
             )
             update_timer = StageTimer()
             try:
-                (
-                    admin
-                    .table("profiles")
-                    .update(profile_payload)
-                    .eq("id", user.id)
-                    .execute()
+                with_supabase_retry(
+                    lambda: (
+                        admin
+                        .table("profiles")
+                        .update(profile_payload)
+                        .eq("id", user.id)
+                        .execute()
+                    ),
+                    operation="PROFILE_UPDATE",
+                    email=data.email,
+                    user_id=user_id,
+                    auth_success=True,
+                    profile_success=False,
                 )
             except Exception as e:
                 log_signup_event(
@@ -291,41 +249,108 @@ class AuthService:
             )
             insert_timer = StageTimer()
             try:
-                (
-                    admin
-                    .table("profiles")
-                    .insert(insert_payload)
-                    .execute()
+                with_supabase_retry(
+                    lambda: (
+                        admin
+                        .table("profiles")
+                        .insert(insert_payload)
+                        .execute()
+                    ),
+                    operation="PROFILE_INSERT",
+                    email=data.email,
+                    user_id=user_id,
+                    auth_success=True,
+                    profile_success=False,
                 )
-            except Exception as e:
+                profile_op = "insert"
                 log_signup_event(
-                    "PROFILE_INSERT_FAIL",
+                    "PROFILE_INSERT_SUCCESS",
                     stage="PROFILE_INSERT",
                     email=data.email,
                     user_id=user_id,
                     duration_ms=insert_timer.ms(),
                     auth_success=True,
-                    profile_success=False,
+                    profile_success=True,
                     profile_op="insert",
-                    exception_type=type(e).__name__,
-                    error_message=str(e),
-                    supabase_error=extract_supabase_error(e),
-                    error_class=classify_signup_error(e, auth_success=True),
-                    level="error",
                 )
-                raise
-
-            log_signup_event(
-                "PROFILE_INSERT_SUCCESS",
-                stage="PROFILE_INSERT",
-                email=data.email,
-                user_id=user_id,
-                duration_ms=insert_timer.ms(),
-                auth_success=True,
-                profile_success=True,
-                profile_op="insert",
-            )
-            profile_op = "insert"
+            except Exception as e:
+                # Race / partial completion: profile may already exist — finish safely
+                if _is_duplicate_profile_error(e):
+                    existing = with_supabase_retry(
+                        lambda: (
+                            admin
+                            .table("profiles")
+                            .select("id")
+                            .eq("id", user.id)
+                            .execute()
+                        ),
+                        operation="PROFILE_LOOKUP",
+                        email=data.email,
+                        user_id=user_id,
+                        auth_success=True,
+                        profile_success=False,
+                    )
+                    if existing.data:
+                        with_supabase_retry(
+                            lambda: (
+                                admin
+                                .table("profiles")
+                                .update(profile_payload)
+                                .eq("id", user.id)
+                                .execute()
+                            ),
+                            operation="PROFILE_UPDATE",
+                            email=data.email,
+                            user_id=user_id,
+                            auth_success=True,
+                            profile_success=False,
+                        )
+                        profile_op = "update"
+                        log_signup_event(
+                            "PROFILE_INSERT_SUCCESS",
+                            stage="PROFILE_INSERT",
+                            email=data.email,
+                            user_id=user_id,
+                            duration_ms=insert_timer.ms(),
+                            auth_success=True,
+                            profile_success=True,
+                            profile_op="update",
+                            note="duplicate_resolved_to_update",
+                        )
+                    else:
+                        log_signup_event(
+                            "PROFILE_INSERT_FAIL",
+                            stage="PROFILE_INSERT",
+                            email=data.email,
+                            user_id=user_id,
+                            duration_ms=insert_timer.ms(),
+                            auth_success=True,
+                            profile_success=False,
+                            profile_op="insert",
+                            exception_type=type(e).__name__,
+                            error_message=str(e),
+                            supabase_error=extract_supabase_error(e),
+                            error_class=classify_signup_error(e, auth_success=True),
+                            level="error",
+                        )
+                        raise
+                else:
+                    log_signup_event(
+                        "PROFILE_INSERT_FAIL",
+                        stage="PROFILE_INSERT",
+                        email=data.email,
+                        user_id=user_id,
+                        duration_ms=insert_timer.ms(),
+                        auth_success=True,
+                        profile_success=False,
+                        profile_op="insert",
+                        exception_type=type(e).__name__,
+                        error_message=str(e),
+                        supabase_error=extract_supabase_error(e),
+                        error_class=classify_signup_error(e, auth_success=True),
+                        level="error",
+                    )
+                    raise
 
         profile_duration_ms = profile_timer.ms()
         total_ms = total_timer.ms()

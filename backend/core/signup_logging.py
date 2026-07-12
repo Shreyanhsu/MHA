@@ -24,10 +24,6 @@ logger = logging.getLogger("mha.signup")
 
 SIGNUP_SLOW_MS = float(os.getenv("SIGNUP_SLOW_THRESHOLD_MS", "1000"))
 
-# Auth signup rate-limit retry (seconds after attempt 1 / 2 / 3 failures)
-SIGNUP_RATE_LIMIT_MAX_ATTEMPTS = 3
-SIGNUP_RATE_LIMIT_DELAYS_SEC = (1, 2, 4)
-
 
 def _exception_code(exc: BaseException) -> Optional[str]:
     for attr in ("code", "error_code"):
@@ -63,36 +59,10 @@ def _exception_http_status(exc: BaseException) -> Optional[int]:
 
 def is_supabase_rate_limit_error(exc: BaseException) -> bool:
     """True only for transient Supabase Auth rate limits — never for validation/dupes."""
-    msg_l = str(exc).lower()
-    code = (_exception_code(exc) or "").lower()
-    http_status = _exception_http_status(exc)
+    # Delegate to shared classifier (lazy import avoids circular dependency)
+    from core.supabase_retry import is_rate_limit_error
 
-    # Never retry these
-    if any(
-        s in msg_l
-        for s in (
-            "already registered",
-            "already been registered",
-            "user already exists",
-            "email address is invalid",
-            "invalid email",
-            "weak password",
-            "password should",
-            "invalid password",
-            "signup requires a valid password",
-        )
-    ):
-        return False
-
-    if http_status == 429:
-        return True
-    if code in ("over_request_rate_limit", "429"):
-        return True
-    if "request rate limit reached" in msg_l:
-        return True
-    if "over_request_rate_limit" in msg_l:
-        return True
-    return False
+    return is_rate_limit_error(exc)
 
 
 def signup_error_http_status(exc: BaseException) -> int:
