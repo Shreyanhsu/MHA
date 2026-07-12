@@ -1,0 +1,363 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# C extensions
+*.so
+
+# Distribution / packaging
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+# Python packaging dirs at repo root only — do NOT ignore frontend/src/lib/
+/lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+pip-wheel-metadata/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# PyInstaller
+*.manifest
+*.spec
+
+# Installer logs
+pip-log.txt
+pip-delete-this-directory.txt
+
+# Unit test / coverage reports
+htmlcov/
+.tox/
+.nox/
+.coverage
+.coverage.*
+.cache
+nosetests.xml
+coverage.xml
+*.cover
+*.py,cover
+.hypothesis/
+.pytest_cache/
+
+# Translations
+*.mo
+*.pot
+
+# Django stuff:
+*.log
+local_settings.py
+db.sqlite3
+db.sqlite3-journal
+
+# Flask stuff:
+instance/
+.webassets-cache
+
+# Scrapy stuff:
+.scrapy
+
+# Sphinx documentation
+docs/_build/
+
+# PyBuilder
+target/
+
+# Jupyter Notebook
+.ipynb_checkpoints
+
+# IPython
+profile_default/
+ipython_config.py
+
+# pyenv
+.python-version
+
+# pipenv
+Pipfile.lock
+
+# PEP 582
+__pypackages__/
+
+# Celery stuff
+celerybeat-schedule
+celerybeat.pid
+
+# SageMath parsed files
+*.sage.py
+
+# Environments
+.env
+.venv
+env/
+venv/
+ENV/
+env.bak/
+venv.bak/
+.env.local
+.env.*.local
+
+# Spyder project settings
+.spyderproject
+.spyproject
+
+# Rope project settings
+.ropeproject
+
+# mkdocs documentation
+/site
+
+# mypy
+.mypy_cache/
+.dmypy.json
+dmypy.json
+
+# Pyre type checker
+.pyre/
+
+# ============================================================================
+# FASTAPI SPECIFIC
+# ============================================================================
+
+# FastAPI
+.uvicorn_reload
+
+# Alembic (database migrations)
+alembic/
+
+# ============================================================================
+# DATABASE
+# ============================================================================
+
+# SQLite
+*.db
+*.sqlite
+*.sqlite3
+
+# PostgreSQL
+*.pg_dump
+
+# MongoDB
+.mongorc.js
+
+# ============================================================================
+# IDE & EDITOR
+# ============================================================================
+
+# VS Code
+.vscode/
+*.code-workspace
+.vscode/settings.json
+.vscode/launch.json
+.vscode/extensions.json
+
+# PyCharm
+.idea/
+*.iml
+*.iws
+*.ipr
+
+# Sublime Text
+*.sublime-project
+*.sublime-workspace
+
+# Vim
+*.swp
+*.swo
+*~
+.vim/
+
+# Emacs
+*~
+\#*\#
+.\#*
+
+# Cursor (AI IDE)
+.cursor/
+.cursorignore
+
+# ============================================================================
+# NODE / REACT / TAILWIND
+# ============================================================================
+
+# Dependencies
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# Production
+dist/
+build/
+.next/
+out/
+
+# Misc
+.DS_Store
+*.pem
+.env*.local
+
+# Debug
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Local env files
+.env*.local
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# Vercel
+.vercel
+
+# Testing
+.coverage
+coverage/
+junit.xml
+
+# Tailwind CSS
+.tailwindcss/
+tailwind.config.js.example
+
+# React specific
+src/react-app-env.d.ts
+
+# ============================================================================
+# GIT
+# ============================================================================
+
+.git/
+# Note: do not ignore .gitignore itself — it must be tracked so ignore rules
+# (including /lib/ vs frontend/src/lib/) stay consistent for all clones.
+# ============================================================================
+# OPERATING SYSTEM
+# ============================================================================
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# Windows
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# Linux
+.directory
+
+# ============================================================================
+# VSCODE WORKSPACE
+# ============================================================================
+
+.vscode
+*.code-workspace
+
+# ============================================================================
+# DOCKER
+# ============================================================================
+
+.docker/
+docker-compose.override.yml
+Dockerfile.dev
+
+# ============================================================================
+# PROJECT SPECIFIC
+# ============================================================================
+
+# Credentials & Secrets
+secrets/
+.env.production
+*.key
+*.pem
+credentials.json
+config.secrets.json
+
+# Temporary files
+temp/
+tmp/
+*.tmp
+*.bak
+*.swp
+
+# OS temp files
+~*
+.~*
+
+# System
+.DS_Store
+Thumbs.db
+
+# ============================================================================
+# BUILD & DIST
+# ============================================================================
+
+dist/
+build/
+*.egg-info/
+.eggs/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# ============================================================================
+# LOGS
+# ============================================================================
+
+logs/
+*.log
+*.log.*
+
+# ============================================================================
+# DEPENDENCIES & LOCK FILES (Optional - uncomment if you prefer to track them)
+# ============================================================================
+
+# Uncomment if you want to ignore lock files:
+# package-lock.json
+# yarn.lock
+# Pipfile.lock
+
+# ============================================================================
+# MISC
+# ============================================================================
+
+# IDE temporary files
+*.bak
+*.tmp
+*.swp
+*~
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Archive files
+*.zip
+*.rar
+*.tar.gz
+
+# Large files (adjust as needed)
+*.mp4
+*.mov
+*.mkv
+
