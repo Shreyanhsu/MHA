@@ -24,6 +24,7 @@ from core.signup_logging import (
     classify_signup_error,
     extract_supabase_error,
     log_signup_event,
+    signup_error_http_status,
 )
 
 router = APIRouter(prefix="/auth", tags=["Auth"])
@@ -117,13 +118,14 @@ def signup(payload: SignupRequest, request: Request):
         auth_ok = get_signup_auth_success()
         profile_ok = get_signup_profile_success()
         supabase_err = extract_supabase_error(e)
+        http_status = signup_error_http_status(e)
         log_signup_event(
             "SIGNUP_EXCEPTION",
             stage="HTTP_RESPONSE",
             email=email,
             user_id=get_signup_user_id(),
             duration_ms=duration_ms,
-            http_status=400,
+            http_status=http_status,
             auth_success=auth_ok,
             profile_success=profile_ok,
             exception_type=type(e).__name__,
@@ -138,7 +140,7 @@ def signup(payload: SignupRequest, request: Request):
             email=email,
             user_id=get_signup_user_id(),
             duration_ms=duration_ms,
-            http_status=400,
+            http_status=http_status,
             auth_success=auth_ok,
             profile_success=profile_ok,
             exception_type=type(e).__name__,
@@ -154,14 +156,14 @@ def signup(payload: SignupRequest, request: Request):
             user_id=get_signup_user_id(),
             duration_ms=duration_ms,
             total_duration_ms=round(duration_ms, 2),
-            http_status=400,
+            http_status=http_status,
             auth_success=auth_ok,
             profile_success=profile_ok,
             level="error",
         )
-        # API contract unchanged: detail remains a string
+        # Preserve accurate status (429 for rate limit); detail remains a string
         raise HTTPException(
-            status_code=400,
+            status_code=http_status,
             detail=str(e),
         )
 

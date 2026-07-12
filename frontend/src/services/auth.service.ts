@@ -11,6 +11,19 @@ export interface SignupPayload {
   course_year: number;
 }
 
+export type SignupRetryInfo = {
+  attempt: number;
+  maxAttempts: number;
+  delayMs: number;
+};
+
+const FRONTEND_RATE_LIMIT_MAX_ATTEMPTS = 3;
+const FRONTEND_RATE_LIMIT_DELAYS_MS = [1000, 2000, 4000];
+
+function sleep(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
 /** Extract structured Supabase / backend error fields without truncating. */
 function captureBackendException(err: any): {
   exception_class: string;
@@ -50,18 +63,32 @@ function captureBackendException(err: any): {
       (typeof err?.message === "string" ? err.message : null),
     http_status: status,
     request_id: echoedId,
-    // Complete payload — never shortened
     response_detail: detail,
     backend_exception: nested,
   };
 }
 
-export const signup = async (
-  payload: SignupPayload,
-  requestId?: string
-) => {
-  const started = performance.now();
+function isRateLimitResponse(err: any): boolean {
+  const status = err?.response?.status;
+  if (status === 429) return true;
+  const detail = err?.response?.data?.detail;
+  const text =
+    typeof detail === "string"
+      ? detail
+      : detail && typeof detail === "object"
+        ? JSON.stringify(detail)
+        : "";
+  return (
+    text.toLowerCase().includes("request rate limit reached") ||
+    text.toLowerCase().includes("over_request_rate_limit")
+  );
+}
 
+async function postSignupOnce(
+  payload: SignupPayload,
+  requestId: string | undefined,
+  started: number
+) {
   logSignup({
     event: "SIGNUP_API_REQUEST",
     stage: "API_REQUEST_SENT",
@@ -108,15 +135,98 @@ export const signup = async (
       auth_success: false,
       profile_success: false,
       error_class:
-        captured.http_status === 422
-          ? "VALIDATION_ERROR"
-          : captured.http_status == null
-            ? "NETWORK_ERROR"
-            : "UNKNOWN",
+        captured.http_status === 429
+          ? "RATE_LIMIT"
+          : captured.http_status === 422
+            ? "VALIDATION_ERROR"
+            : captured.http_status == null
+              ? "NETWORK_ERROR"
+              : "UNKNOWN",
     });
 
     throw err;
   }
+}
+
+export const signup = async (
+  payload: SignupPayload,
+  requestId?: string,
+  options?: {
+    onRateLimitRetry?: (info: SignupRetryInfo) => void;
+  }
+) => {
+  const started = performance.now();
+  let lastError: any = null;
+
+  for (
+    let attempt = 1;
+    attempt <= FRONTEND_RATE_LIMIT_MAX_ATTEMPTS;
+    attempt++
+  ) {
+    try {
+      const data = await postSignupOnce(payload, requestId, started);
+      if (attempt > 1) {
+        logSignup({
+          event: "SIGNUP_RETRY_SUCCESS",
+          stage: "UI_RETRY",
+          request_id: requestId,
+          attempt,
+          max_attempts: FRONTEND_RATE_LIMIT_MAX_ATTEMPTS,
+          duration_ms: Math.round(performance.now() - started),
+          http_status: 201,
+        });
+      }
+      return data;
+    } catch (err: any) {
+      lastError = err;
+      if (!isRateLimitResponse(err)) {
+        throw err;
+      }
+
+      const captured = captureBackendException(err);
+      const delayMs = FRONTEND_RATE_LIMIT_DELAYS_MS[attempt - 1];
+
+      logSignup({
+        event: "SIGNUP_RETRY",
+        stage: "UI_RETRY",
+        request_id: captured.request_id || requestId,
+        attempt,
+        delay_ms: delayMs,
+        max_attempts: FRONTEND_RATE_LIMIT_MAX_ATTEMPTS,
+        http_status: captured.http_status,
+        supabase_error_code:
+          captured.supabase_error_code || "over_request_rate_limit",
+        supabase_message: captured.supabase_message,
+        backend_exception: captured.backend_exception,
+      });
+
+      options?.onRateLimitRetry?.({
+        attempt,
+        maxAttempts: FRONTEND_RATE_LIMIT_MAX_ATTEMPTS,
+        delayMs,
+      });
+
+      if (attempt >= FRONTEND_RATE_LIMIT_MAX_ATTEMPTS) {
+        await sleep(delayMs);
+        logSignup({
+          event: "SIGNUP_RETRY_FAILED",
+          stage: "UI_RETRY",
+          request_id: captured.request_id || requestId,
+          attempt,
+          max_attempts: FRONTEND_RATE_LIMIT_MAX_ATTEMPTS,
+          http_status: captured.http_status,
+          supabase_error_code:
+            captured.supabase_error_code || "over_request_rate_limit",
+          supabase_message: captured.supabase_message,
+        });
+        throw err;
+      }
+
+      await sleep(delayMs);
+    }
+  }
+
+  throw lastError;
 };
 
 export const login = async (email: string, password: string) => {

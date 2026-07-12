@@ -24,6 +24,86 @@ logger = logging.getLogger("mha.signup")
 
 SIGNUP_SLOW_MS = float(os.getenv("SIGNUP_SLOW_THRESHOLD_MS", "1000"))
 
+# Auth signup rate-limit retry (seconds after attempt 1 / 2 / 3 failures)
+SIGNUP_RATE_LIMIT_MAX_ATTEMPTS = 3
+SIGNUP_RATE_LIMIT_DELAYS_SEC = (1, 2, 4)
+
+
+def _exception_code(exc: BaseException) -> Optional[str]:
+    for attr in ("code", "error_code"):
+        val = getattr(exc, attr, None)
+        if val is not None:
+            return str(val)
+    # Nested dict-like bodies
+    for attr in ("json", "body"):
+        val = getattr(exc, attr, None)
+        if val is None:
+            continue
+        try:
+            if callable(val):
+                val = val()
+        except Exception:
+            continue
+        if isinstance(val, dict):
+            for key in ("code", "error_code", "error"):
+                if val.get(key) is not None:
+                    return str(val.get(key))
+    return None
+
+
+def _exception_http_status(exc: BaseException) -> Optional[int]:
+    for attr in ("status", "status_code"):
+        val = getattr(exc, attr, None)
+        if isinstance(val, int):
+            return val
+        if isinstance(val, str) and val.isdigit():
+            return int(val)
+    return None
+
+
+def is_supabase_rate_limit_error(exc: BaseException) -> bool:
+    """True only for transient Supabase Auth rate limits — never for validation/dupes."""
+    msg_l = str(exc).lower()
+    code = (_exception_code(exc) or "").lower()
+    http_status = _exception_http_status(exc)
+
+    # Never retry these
+    if any(
+        s in msg_l
+        for s in (
+            "already registered",
+            "already been registered",
+            "user already exists",
+            "email address is invalid",
+            "invalid email",
+            "weak password",
+            "password should",
+            "invalid password",
+            "signup requires a valid password",
+        )
+    ):
+        return False
+
+    if http_status == 429:
+        return True
+    if code in ("over_request_rate_limit", "429"):
+        return True
+    if "request rate limit reached" in msg_l:
+        return True
+    if "over_request_rate_limit" in msg_l:
+        return True
+    return False
+
+
+def signup_error_http_status(exc: BaseException) -> int:
+    """Map signup exceptions to the most accurate HTTP status."""
+    if is_supabase_rate_limit_error(exc):
+        return 429
+    status = _exception_http_status(exc)
+    if status is not None and 400 <= status <= 599:
+        return status
+    return 400
+
 
 def mask_email(email: Optional[str]) -> Optional[str]:
     if not email or "@" not in email:

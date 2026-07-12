@@ -1,0 +1,1090 @@
+{
+  "generated_at": "2026-07-12T16:04:59.433Z",
+  "environment": "production",
+  "base_url": "https://mha-sigma.vercel.app",
+  "api_url": "https://mha-4.onrender.com/api/v1",
+  "test_plan": {
+    "start": 10,
+    "step": 5,
+    "max": 30,
+    "stop_rule": "complete entire wave then stop on hard failure; latency stop disabled"
+  },
+  "waves_executed": [
+    {
+      "concurrency": 10,
+      "successful": 10,
+      "failed": 0,
+      "success_rate_pct": 100,
+      "average_duration_ms": 2814,
+      "median_duration_ms": 2819,
+      "p95_duration_ms": 2831,
+      "fastest_ms": 2789,
+      "slowest_ms": 2831,
+      "stop_reason": null
+    },
+    {
+      "concurrency": 15,
+      "successful": 15,
+      "failed": 0,
+      "success_rate_pct": 100,
+      "average_duration_ms": 3171,
+      "median_duration_ms": 2337,
+      "p95_duration_ms": 4762,
+      "fastest_ms": 1535,
+      "slowest_ms": 4762,
+      "stop_reason": null
+    },
+    {
+      "concurrency": 20,
+      "successful": 5,
+      "failed": 15,
+      "success_rate_pct": 25,
+      "average_duration_ms": 4403,
+      "median_duration_ms": 3387,
+      "p95_duration_ms": 6978,
+      "fastest_ms": 2707,
+      "slowest_ms": 8197,
+      "stop_reason": "UNABLE_TO_CREATE_ACCOUNT"
+    }
+  ],
+  "maximum_successful_concurrency": 15,
+  "first_failing_concurrency": 20,
+  "failure_percentage_at_first_fail": 75,
+  "waves_not_run": [
+    25,
+    30
+  ],
+  "waves_not_run_reason": "Stopped after concurrency 20 wave completed with hard failures",
+  "classification_counts": {
+    "NETWORK": 2,
+    "RATE_LIMIT": 13
+  },
+  "origin_counts": {
+    "Supabase": 15
+  },
+  "supabase_message_counts": {
+    "Server disconnected": 2,
+    "Request rate limit reached": 13
+  },
+  "failed_request_ids": [
+    "fb6f84c4-8bea-4e62-a77e-753c844d14c2",
+    "b16c32e9-9fdf-43b9-8857-7e37daf76843",
+    "7ccaf4ff-f9c5-49f1-98d1-2e4f4f783912",
+    "797138f4-0c22-45fc-aa7b-82458e74e545",
+    "a6afbdc7-3d21-49d1-b3cf-f997d710e14b",
+    "ca80d784-378a-4589-9092-ad3c4d1d4f4a",
+    "04a85737-5c67-401f-8838-e85c9aa05834",
+    "7e17f6cf-9652-4b71-b0ca-e94c2cc0b5c0",
+    "6bceac85-3f3c-4900-871f-113ef47ff4ee",
+    "e65f5331-b3c2-4633-b6ce-ada241736960",
+    "998a2b46-42ef-45d7-a5fd-c19a34996977",
+    "47f754da-cb38-4e81-aa5d-bd9823090f94",
+    "26454dda-8610-4c5a-a361-8df742261c32",
+    "05417244-9ac6-4ea8-9f48-6755c0638c9b",
+    "aea7547a-b88c-4189-82d7-3f79eaf47889"
+  ],
+  "successful_request_ids_wave20": [
+    "97ea322a-1e2c-4230-81f5-e385a58c052e",
+    "c196f8f4-0f92-4021-b93f-5e5b64955a29",
+    "f1d7fa2c-b8a8-4cd6-a728-602c6b3a243c",
+    "b12373fc-8e2a-486c-bfd9-5e70db04f2e6",
+    "d74ae7ea-75e6-4f87-ba8e-cb77634b5197"
+  ],
+  "failures": [
+    {
+      "studentNumber": 1,
+      "email": "student.20260712T160132082.kuq7657@example.com",
+      "request_id": "fb6f84c4-8bea-4e62-a77e-753c844d14c2",
+      "http_status": 400,
+      "duration_ms": 3430,
+      "ui_message": "Unable to create account. Please try again.",
+      "playwright_class": "HTTP_ERROR",
+      "classification": "NETWORK",
+      "origin": "Supabase",
+      "stage_inferred": "SUPABASE_AUTH",
+      "supabase_message": "Server disconnected",
+      "supabase_error_code": null,
+      "backend_exception": "Server disconnected",
+      "note": "HTTP 400 detail during signup; Supabase/httpx connection dropped in same burst. Render logs not queried.",
+      "screenshot": "tests\\screenshots\\20260712T160142061_signup_fail_student_1.png",
+      "trace_hint": "C:\\Users\\Shreyanshu\\MHA\\tests\\artifacts\\signup-signup.adaptive-Sig-625f1-ncy-until-first-degradation-chromium",
+      "video_hint": "tests/artifacts/videos",
+      "network_signup": [
+        {
+          "method": "POST",
+          "url": "https://mha-4.onrender.com/api/v1/auth/signup",
+          "status": null,
+          "ts": "2026-07-12T16:01:40.977Z"
+        },
+        {
+          "method": "POST",
+          "url": "https://mha-4.onrender.com/api/v1/auth/signup",
+          "status": 400,
+          "ts": "2026-07-12T16:01:42.020Z"
+        }
+      ],
+      "frontend_log_events": [
+        "SIGNUP_BUTTON_CLICKED",
+        "SIGNUP_LOADING_STARTED",
+        "SIGNUP_UI_START",
+        "SIGNUP_UI_VALIDATION_OK",
+        "SIGNUP_API_REQUEST",
+        "SIGNUP_API_ERROR",
+        "SIGNUP_UI_FAILED",
+        "SIGNUP_LOADING_FINISHED"
+      ],
+      "backend_correlation": {
+        "render_logs_accessed": false,
+        "reason": "RENDER_API_KEY / Render CLI not available in this environment",
+        "correlation_method": "HTTP response detail (backend HTTPException detail=str(exception)) + X-Request-ID",
+        "request_id_for_render_search": "fb6f84c4-8bea-4e62-a77e-753c844d14c2",
+        "expected_backend_events_on_rate_limit": [
+          "SIGNUP_RECEIVED",
+          "VALIDATION_START",
+          "VALIDATION_END",
+          "SUPABASE_AUTH_START",
+          "SUPABASE_AUTH_FAIL",
+          "SIGNUP_EXCEPTION",
+          "SIGNUP_RESPONSE",
+          "SIGNUP_TOTAL_DURATION"
+        ],
+        "expected_not_reached": [
+          "SUPABASE_AUTH_SUCCESS",
+          "PROFILE_LOOKUP_*",
+          "PROFILE_INSERT_*"
+        ]
+      }
+    },
+    {
+      "studentNumber": 2,
+      "email": "student.20260712T160132082.vep2966@example.com",
+      "request_id": "b16c32e9-9fdf-43b9-8857-7e37daf76843",
+      "http_status": 400,
+      "duration_ms": 6700,
+      "ui_message": "Unable to create account. Please try again.",
+      "playwright_class": "AUTH_FAILED",
+      "classification": "RATE_LIMIT",
+      "origin": "Supabase",
+      "stage_inferred": "SUPABASE_AUTH",
+      "supabase_message": "Request rate limit reached",
+      "supabase_error_code": null,
+      "backend_exception": "Request rate limit reached",
+      "note": "HTTP 400 detail from backend AuthService.signup; Supabase Auth rate limit. Profile stages not reached.",
+      "screenshot": "tests\\screenshots\\20260712T160145335_signup_fail_student_2.png",
+      "trace_hint": "C:\\Users\\Shreyanshu\\MHA\\tests\\artifacts\\signup-signup.adaptive-Sig-625f1-ncy-until-first-degradation-chromium",
+      "video_hint": "tests/artifacts/videos",
+      "network_signup": [
+        {
+          "method": "POST",
+          "url": "https://mha-4.onrender.com/api/v1/auth/signup",
+          "status": null,
+          "ts": "2026-07-12T16:01:43.820Z"
+        },
+        {
+          "method": "POST",
+          "url": "https://mha-4.onrender.com/api/v1/auth/signup",
+          "status": 400,
+          "ts": "2026-07-12T16:01:44.600Z"
+        }
+      ],
+      "frontend_log_events": [
+        "SIGNUP_BUTTON_CLICKED",
+        "SIGNUP_LOADING_STARTED",
+        "SIGNUP_UI_START",
+        "SIGNUP_UI_VALIDATION_OK",
+        "SIGNUP_API_REQUEST",
+        "SIGNUP_API_ERROR",
+        "SIGNUP_UI_FAILED",
+        "SIGNUP_LOADING_FINISHED"
+      ],
+      "backend_correlation": {
+        "render_logs_accessed": false,
+        "reason": "RENDER_API_KEY / Render CLI not available in this environment",
+        "correlation_method": "HTTP response detail (backend HTTPException detail=str(exception)) + X-Request-ID",
+        "request_id_for_render_search": "b16c32e9-9fdf-43b9-8857-7e37daf76843",
+        "expected_backend_events_on_rate_limit": [
+          "SIGNUP_RECEIVED",
+          "VALIDATION_START",
+          "VALIDATION_END",
+          "SUPABASE_AUTH_START",
+          "SUPABASE_AUTH_FAIL",
+          "SIGNUP_EXCEPTION",
+          "SIGNUP_RESPONSE",
+          "SIGNUP_TOTAL_DURATION"
+        ],
+        "expected_not_reached": [
+          "SUPABASE_AUTH_SUCCESS",
+          "PROFILE_LOOKUP_*",
+          "PROFILE_INSERT_*"
+        ]
+      }
+    },
+    {
+      "studentNumber": 3,
+      "email": "student.20260712T160132082.nsp8989@example.com",
+      "request_id": "7ccaf4ff-f9c5-49f1-98d1-2e4f4f783912",
+      "http_status": 400,
+      "duration_ms": 3423,
+      "ui_message": "Unable to create account. Please try again.",
+      "playwright_class": "AUTH_FAILED",
+      "classification": "RATE_LIMIT",
+      "origin": "Supabase",
+      "stage_inferred": "SUPABASE_AUTH",
+      "supabase_message": "Request rate limit reached",
+      "supabase_error_code": null,
+      "backend_exception": "Request rate limit reached",
+      "note": "HTTP 400 detail from backend AuthService.signup; Supabase Auth rate limit. Profile stages not reached.",
+      "screenshot": "tests\\screenshots\\20260712T160142064_signup_fail_student_3.png",
+      "trace_hint": "C:\\Users\\Shreyanshu\\MHA\\tests\\artifacts\\signup-signup.adaptive-Sig-625f1-ncy-until-first-degradation-chromium",
+      "video_hint": "tests/artifacts/videos",
+      "network_signup": [
+        {
+          "method": "POST",
+          "url": "https://mha-4.onrender.com/api/v1/auth/signup",
+          "status": null,
+          "ts": "2026-07-12T16:01:41.494Z"
+        },
+        {
+          "method": "POST",
+          "url": "https://mha-4.onrender.com/api/v1/auth/signup",
+          "status": 400,
+          "ts": "2026-07-12T16:01:42.028Z"
+        }
+      ],
+      "frontend_log_events": [
+        "SIGNUP_BUTTON_CLICKED",
+        "SIGNUP_LOADING_STARTED",
+        "SIGNUP_UI_START",
+        "SIGNUP_UI_VALIDATION_OK",
+        "SIGNUP_API_REQUEST",
+        "SIGNUP_API_ERROR",
+        "SIGNUP_UI_FAILED",
+        "SIGNUP_LOADING_FINISHED"
+      ],
+      "backend_correlation": {
+        "render_logs_accessed": false,
+        "reason": "RENDER_API_KEY / Render CLI not available in this environment",
+        "correlation_method": "HTTP response detail (backend HTTPException detail=str(exception)) + X-Request-ID",
+        "request_id_for_render_search": "7ccaf4ff-f9c5-49f1-98d1-2e4f4f783912",
+        "expected_backend_events_on_rate_limit": [
+          "SIGNUP_RECEIVED",
+          "VALIDATION_START",
+          "VALIDATION_END",
+          "SUPABASE_AUTH_START",
+          "SUPABASE_AUTH_FAIL",
+          "SIGNUP_EXCEPTION",
+          "SIGNUP_RESPONSE",
+          "SIGNUP_TOTAL_DURATION"
+        ],
+        "expected_not_reached": [
+          "SUPABASE_AUTH_SUCCESS",
+          "PROFILE_LOOKUP_*",
+          "PROFILE_INSERT_*"
+        ]
+      }
+    },
+    {
+      "studentNumber": 4,
+      "email": "student.20260712T160132082.dys5083@example.com",
+      "request_id": "797138f4-0c22-45fc-aa7b-82458e74e545",
+      "http_status": 400,
+      "duration_ms": 5447,
+      "ui_message": "Unable to create account. Please try again.",
+      "playwright_class": "AUTH_FAILED",
+      "classification": "RATE_LIMIT",
+      "origin": "Supabase",
+      "stage_inferred": "SUPABASE_AUTH",
+      "supabase_message": "Request rate limit reached",
+      "supabase_error_code": null,
+      "backend_exception": "Request rate limit reached",
+      "note": "HTTP 400 detail from backend AuthService.signup; Supabase Auth rate limit. Profile stages not reached.",
+      "screenshot": "tests\\screenshots\\20260712T160144126_signup_fail_student_4.png",
+      "trace_hint": "C:\\Users\\Shreyanshu\\MHA\\tests\\artifacts\\signup-signup.adaptive-Sig-625f1-ncy-until-first-degradation-chromium",
+      "video_hint": "tests/artifacts/videos",
+      "network_signup": [
+        {
+          "method": "POST",
+          "url": "https://mha-4.onrender.com/api/v1/auth/signup",
+          "status": null,
+          "ts": "2026-07-12T16:01:42.201Z"
+        },
+        {
+          "method": "POST",
+          "url": "https://mha-4.onrender.com/api/v1/auth/signup",
+          "status": 400,
+          "ts": "2026-07-12T16:01:43.292Z"
+        }
+      ],
+      "frontend_log_events": [
+        "SIGNUP_BUTTON_CLICKED",
+        "SIGNUP_LOADING_STARTED",
+        "SIGNUP_UI_START",
+        "SIGNUP_UI_VALIDATION_OK",
+        "SIGNUP_API_REQUEST",
+        "SIGNUP_API_ERROR",
+        "SIGNUP_UI_FAILED",
+        "SIGNUP_LOADING_FINISHED"
+      ],
+      "backend_correlation": {
+        "render_logs_accessed": false,
+        "reason": "RENDER_API_KEY / Render CLI not available in this environment",
+        "correlation_method": "HTTP response detail (backend HTTPException detail=str(exception)) + X-Request-ID",
+        "request_id_for_render_search": "797138f4-0c22-45fc-aa7b-82458e74e545",
+        "expected_backend_events_on_rate_limit": [
+          "SIGNUP_RECEIVED",
+          "VALIDATION_START",
+          "VALIDATION_END",
+          "SUPABASE_AUTH_START",
+          "SUPABASE_AUTH_FAIL",
+          "SIGNUP_EXCEPTION",
+          "SIGNUP_RESPONSE",
+          "SIGNUP_TOTAL_DURATION"
+        ],
+        "expected_not_reached": [
+          "SUPABASE_AUTH_SUCCESS",
+          "PROFILE_LOOKUP_*",
+          "PROFILE_INSERT_*"
+        ]
+      }
+    },
+    {
+      "studentNumber": 5,
+      "email": "student.20260712T160132082.slp1410@example.com",
+      "request_id": "a6afbdc7-3d21-49d1-b3cf-f997d710e14b",
+      "http_status": 400,
+      "duration_ms": 6978,
+      "ui_message": "Unable to create account. Please try again.",
+      "playwright_class": "AUTH_FAILED",
+      "classification": "RATE_LIMIT",
+      "origin": "Supabase",
+      "stage_inferred": "SUPABASE_AUTH",
+      "supabase_message": "Request rate limit reached",
+      "supabase_error_code": null,
+      "backend_exception": "Request rate limit reached",
+      "note": "HTTP 400 detail from backend AuthService.signup; Supabase Auth rate limit. Profile stages not reached.",
+      "screenshot": "tests\\screenshots\\20260712T160145665_signup_fail_student_5.png",
+      "trace_hint": "C:\\Users\\Shreyanshu\\MHA\\tests\\artifacts\\signup-signup.adaptive-Sig-625f1-ncy-until-first-degradation-chromium",
+      "video_hint": "tests/artifacts/videos",
+      "network_signup": [
+        {
+          "method": "POST",
+          "url": "https://mha-4.onrender.com/api/v1/auth/signup",
+          "status": null,
+          "ts": "2026-07-12T16:01:42.948Z"
+        },
+        {
+          "method": "POST",
+          "url": "https://mha-4.onrender.com/api/v1/auth/signup",
+          "status": 400,
+          "ts": "2026-07-12T16:01:44.882Z"
+        }
+      ],
+      "frontend_log_events": [
+        "SIGNUP_BUTTON_CLICKED",
+        "SIGNUP_LOADING_STARTED",
+        "SIGNUP_UI_START",
+        "SIGNUP_UI_VALIDATION_OK",
+        "SIGNUP_API_REQUEST",
+        "SIGNUP_API_ERROR",
+        "SIGNUP_UI_FAILED",
+        "SIGNUP_LOADING_FINISHED"
+      ],
+      "backend_correlation": {
+        "render_logs_accessed": false,
+        "reason": "RENDER_API_KEY / Render CLI not available in this environment",
+        "correlation_method": "HTTP response detail (backend HTTPException detail=str(exception)) + X-Request-ID",
+        "request_id_for_render_search": "a6afbdc7-3d21-49d1-b3cf-f997d710e14b",
+        "expected_backend_events_on_rate_limit": [
+          "SIGNUP_RECEIVED",
+          "VALIDATION_START",
+          "VALIDATION_END",
+          "SUPABASE_AUTH_START",
+          "SUPABASE_AUTH_FAIL",
+          "SIGNUP_EXCEPTION",
+          "SIGNUP_RESPONSE",
+          "SIGNUP_TOTAL_DURATION"
+        ],
+        "expected_not_reached": [
+          "SUPABASE_AUTH_SUCCESS",
+          "PROFILE_LOOKUP_*",
+          "PROFILE_INSERT_*"
+        ]
+      }
+    },
+    {
+      "studentNumber": 6,
+      "email": "student.20260712T160132082.kcv1574@example.com",
+      "request_id": "ca80d784-378a-4589-9092-ad3c4d1d4f4a",
+      "http_status": 400,
+      "duration_ms": 8197,
+      "ui_message": "Unable to create account. Please try again.",
+      "playwright_class": "AUTH_FAILED",
+      "classification": "RATE_LIMIT",
+      "origin": "Supabase",
+      "stage_inferred": "SUPABASE_AUTH",
+      "supabase_message": "Request rate limit reached",
+      "supabase_error_code": null,
+      "backend_exception": "Request rate limit reached",
+      "note": "HTTP 400 detail from backend AuthService.signup; Supabase Auth rate limit. Profile stages not reached.",
+      "screenshot": "tests\\screenshots\\20260712T160146893_signup_fail_student_6.png",
+      "trace_hint": "C:\\Users\\Shreyanshu\\MHA\\tests\\artifacts\\signup-signup.adaptive-Sig-625f1-ncy-until-first-degradation-chromium",
+      "video_hint": "tests/artifacts/videos",
+      "network_signup": [
+        {
+          "method": "POST",
+          "url": "https://mha-4.onrender.com/api/v1/auth/signup",
+          "status": null,
+          "ts": "2026-07-12T16:01:43.912Z"
+        },
+        {
+          "method": "POST",
+          "url": "https://mha-4.onrender.com/api/v1/auth/signup",
+          "status": 400,
+          "ts": "2026-07-12T16:01:44.950Z"
+        }
+      ],
+      "frontend_log_events": [
+        "SIGNUP_BUTTON_CLICKED",
+        "SIGNUP_LOADING_STARTED",
+        "SIGNUP_UI_START",
+        "SIGNUP_UI_VALIDATION_OK",
+        "SIGNUP_API_REQUEST",
+        "SIGNUP_API_ERROR",
+        "SIGNUP_UI_FAILED",
+        "SIGNUP_LOADING_FINISHED"
+      ],
+      "backend_correlation": {
+        "render_logs_accessed": false,
+        "reason": "RENDER_API_KEY / Render CLI not available in this environment",
+        "correlation_method": "HTTP response detail (backend HTTPException detail=str(exception)) + X-Request-ID",
+        "request_id_for_render_search": "ca80d784-378a-4589-9092-ad3c4d1d4f4a",
+        "expected_backend_events_on_rate_limit": [
+          "SIGNUP_RECEIVED",
+          "VALIDATION_START",
+          "VALIDATION_END",
+          "SUPABASE_AUTH_START",
+          "SUPABASE_AUTH_FAIL",
+          "SIGNUP_EXCEPTION",
+          "SIGNUP_RESPONSE",
+          "SIGNUP_TOTAL_DURATION"
+        ],
+        "expected_not_reached": [
+          "SUPABASE_AUTH_SUCCESS",
+          "PROFILE_LOOKUP_*",
+          "PROFILE_INSERT_*"
+        ]
+      }
+    },
+    {
+      "studentNumber": 7,
+      "email": "student.20260712T160132082.cxq1665@example.com",
+      "request_id": "04a85737-5c67-401f-8838-e85c9aa05834",
+      "http_status": 400,
+      "duration_ms": 6573,
+      "ui_message": "Unable to create account. Please try again.",
+      "playwright_class": "AUTH_FAILED",
+      "classification": "RATE_LIMIT",
+      "origin": "Supabase",
+      "stage_inferred": "SUPABASE_AUTH",
+      "supabase_message": "Request rate limit reached",
+      "supabase_error_code": null,
+      "backend_exception": "Request rate limit reached",
+      "note": "HTTP 400 detail from backend AuthService.signup; Supabase Auth rate limit. Profile stages not reached.",
+      "screenshot": "tests\\screenshots\\20260712T160145272_signup_fail_student_7.png",
+      "trace_hint": "C:\\Users\\Shreyanshu\\MHA\\tests\\artifacts\\signup-signup.adaptive-Sig-625f1-ncy-until-first-degradation-chromium",
+      "video_hint": "tests/artifacts/videos",
+      "network_signup": [
+        {
+          "method": "POST",
+          "url": "https://mha-4.onrender.com/api/v1/auth/signup",
+          "status": null,
+          "ts": "2026-07-12T16:01:42.569Z"
+        },
+        {
+          "method": "POST",
+          "url": "https://mha-4.onrender.com/api/v1/auth/signup",
+          "status": 400,
+          "ts": "2026-07-12T16:01:44.600Z"
+        }
+      ],
+      "frontend_log_events": [
+        "SIGNUP_BUTTON_CLICKED",
+        "SIGNUP_LOADING_STARTED",
+        "SIGNUP_UI_START",
+        "SIGNUP_UI_VALIDATION_OK",
+        "SIGNUP_API_REQUEST",
+        "SIGNUP_API_ERROR",
+        "SIGNUP_UI_FAILED",
+        "SIGNUP_LOADING_FINISHED"
+      ],
+      "backend_correlation": {
+        "render_logs_accessed": false,
+        "reason": "RENDER_API_KEY / Render CLI not available in this environment",
+        "correlation_method": "HTTP response detail (backend HTTPException detail=str(exception)) + X-Request-ID",
+        "request_id_for_render_search": "04a85737-5c67-401f-8838-e85c9aa05834",
+        "expected_backend_events_on_rate_limit": [
+          "SIGNUP_RECEIVED",
+          "VALIDATION_START",
+          "VALIDATION_END",
+          "SUPABASE_AUTH_START",
+          "SUPABASE_AUTH_FAIL",
+          "SIGNUP_EXCEPTION",
+          "SIGNUP_RESPONSE",
+          "SIGNUP_TOTAL_DURATION"
+        ],
+        "expected_not_reached": [
+          "SUPABASE_AUTH_SUCCESS",
+          "PROFILE_LOOKUP_*",
+          "PROFILE_INSERT_*"
+        ]
+      }
+    },
+    {
+      "studentNumber": 8,
+      "email": "student.20260712T160132082.hmr5119@example.com",
+      "request_id": "7e17f6cf-9652-4b71-b0ca-e94c2cc0b5c0",
+      "http_status": 400,
+      "duration_ms": 3024,
+      "ui_message": "Unable to create account. Please try again.",
+      "playwright_class": "AUTH_FAILED",
+      "classification": "RATE_LIMIT",
+      "origin": "Supabase",
+      "stage_inferred": "SUPABASE_AUTH",
+      "supabase_message": "Request rate limit reached",
+      "supabase_error_code": null,
+      "backend_exception": "Request rate limit reached",
+      "note": "HTTP 400 detail from backend AuthService.signup; Supabase Auth rate limit. Profile stages not reached.",
+      "screenshot": "tests\\screenshots\\20260712T160141728_signup_fail_student_8.png",
+      "trace_hint": "C:\\Users\\Shreyanshu\\MHA\\tests\\artifacts\\signup-signup.adaptive-Sig-625f1-ncy-until-first-degradation-chromium",
+      "video_hint": "tests/artifacts/videos",
+      "network_signup": [
+        {
+          "method": "POST",
+          "url": "https://mha-4.onrender.com/api/v1/auth/signup",
+          "status": null,
+          "ts": "2026-07-12T16:01:41.250Z"
+        },
+        {
+          "method": "POST",
+          "url": "https://mha-4.onrender.com/api/v1/auth/signup",
+          "status": 400,
+          "ts": "2026-07-12T16:01:41.705Z"
+        }
+      ],
+      "frontend_log_events": [
+        "SIGNUP_BUTTON_CLICKED",
+        "SIGNUP_LOADING_STARTED",
+        "SIGNUP_UI_START",
+        "SIGNUP_UI_VALIDATION_OK",
+        "SIGNUP_API_REQUEST",
+        "SIGNUP_API_ERROR",
+        "SIGNUP_UI_FAILED",
+        "SIGNUP_LOADING_FINISHED"
+      ],
+      "backend_correlation": {
+        "render_logs_accessed": false,
+        "reason": "RENDER_API_KEY / Render CLI not available in this environment",
+        "correlation_method": "HTTP response detail (backend HTTPException detail=str(exception)) + X-Request-ID",
+        "request_id_for_render_search": "7e17f6cf-9652-4b71-b0ca-e94c2cc0b5c0",
+        "expected_backend_events_on_rate_limit": [
+          "SIGNUP_RECEIVED",
+          "VALIDATION_START",
+          "VALIDATION_END",
+          "SUPABASE_AUTH_START",
+          "SUPABASE_AUTH_FAIL",
+          "SIGNUP_EXCEPTION",
+          "SIGNUP_RESPONSE",
+          "SIGNUP_TOTAL_DURATION"
+        ],
+        "expected_not_reached": [
+          "SUPABASE_AUTH_SUCCESS",
+          "PROFILE_LOOKUP_*",
+          "PROFILE_INSERT_*"
+        ]
+      }
+    },
+    {
+      "studentNumber": 10,
+      "email": "student.20260712T160132082.neu6604@example.com",
+      "request_id": "6bceac85-3f3c-4900-871f-113ef47ff4ee",
+      "http_status": 400,
+      "duration_ms": 3351,
+      "ui_message": "Unable to create account. Please try again.",
+      "playwright_class": "AUTH_FAILED",
+      "classification": "RATE_LIMIT",
+      "origin": "Supabase",
+      "stage_inferred": "SUPABASE_AUTH",
+      "supabase_message": "Request rate limit reached",
+      "supabase_error_code": null,
+      "backend_exception": "Request rate limit reached",
+      "note": "HTTP 400 detail from backend AuthService.signup; Supabase Auth rate limit. Profile stages not reached.",
+      "screenshot": "tests\\screenshots\\20260712T160142058_signup_fail_student_10.png",
+      "trace_hint": "C:\\Users\\Shreyanshu\\MHA\\tests\\artifacts\\signup-signup.adaptive-Sig-625f1-ncy-until-first-degradation-chromium",
+      "video_hint": "tests/artifacts/videos",
+      "network_signup": [
+        {
+          "method": "POST",
+          "url": "https://mha-4.onrender.com/api/v1/auth/signup",
+          "status": null,
+          "ts": "2026-07-12T16:01:41.628Z"
+        },
+        {
+          "method": "POST",
+          "url": "https://mha-4.onrender.com/api/v1/auth/signup",
+          "status": 400,
+          "ts": "2026-07-12T16:01:42.023Z"
+        }
+      ],
+      "frontend_log_events": [
+        "SIGNUP_BUTTON_CLICKED",
+        "SIGNUP_LOADING_STARTED",
+        "SIGNUP_UI_START",
+        "SIGNUP_UI_VALIDATION_OK",
+        "SIGNUP_API_REQUEST",
+        "SIGNUP_API_ERROR",
+        "SIGNUP_UI_FAILED",
+        "SIGNUP_LOADING_FINISHED"
+      ],
+      "backend_correlation": {
+        "render_logs_accessed": false,
+        "reason": "RENDER_API_KEY / Render CLI not available in this environment",
+        "correlation_method": "HTTP response detail (backend HTTPException detail=str(exception)) + X-Request-ID",
+        "request_id_for_render_search": "6bceac85-3f3c-4900-871f-113ef47ff4ee",
+        "expected_backend_events_on_rate_limit": [
+          "SIGNUP_RECEIVED",
+          "VALIDATION_START",
+          "VALIDATION_END",
+          "SUPABASE_AUTH_START",
+          "SUPABASE_AUTH_FAIL",
+          "SIGNUP_EXCEPTION",
+          "SIGNUP_RESPONSE",
+          "SIGNUP_TOTAL_DURATION"
+        ],
+        "expected_not_reached": [
+          "SUPABASE_AUTH_SUCCESS",
+          "PROFILE_LOOKUP_*",
+          "PROFILE_INSERT_*"
+        ]
+      }
+    },
+    {
+      "studentNumber": 11,
+      "email": "student.20260712T160132082.bru5726@example.com",
+      "request_id": "e65f5331-b3c2-4633-b6ce-ada241736960",
+      "http_status": 400,
+      "duration_ms": 4268,
+      "ui_message": "Unable to create account. Please try again.",
+      "playwright_class": "AUTH_FAILED",
+      "classification": "RATE_LIMIT",
+      "origin": "Supabase",
+      "stage_inferred": "SUPABASE_AUTH",
+      "supabase_message": "Request rate limit reached",
+      "supabase_error_code": null,
+      "backend_exception": "Request rate limit reached",
+      "note": "HTTP 400 detail from backend AuthService.signup; Supabase Auth rate limit. Profile stages not reached.",
+      "screenshot": "tests\\screenshots\\20260712T160142978_signup_fail_student_11.png",
+      "trace_hint": "C:\\Users\\Shreyanshu\\MHA\\tests\\artifacts\\signup-signup.adaptive-Sig-625f1-ncy-until-first-degradation-chromium",
+      "video_hint": "tests/artifacts/videos",
+      "network_signup": [
+        {
+          "method": "POST",
+          "url": "https://mha-4.onrender.com/api/v1/auth/signup",
+          "status": null,
+          "ts": "2026-07-12T16:01:42.615Z"
+        },
+        {
+          "method": "POST",
+          "url": "https://mha-4.onrender.com/api/v1/auth/signup",
+          "status": 400,
+          "ts": "2026-07-12T16:01:42.962Z"
+        }
+      ],
+      "frontend_log_events": [
+        "SIGNUP_BUTTON_CLICKED",
+        "SIGNUP_LOADING_STARTED",
+        "SIGNUP_UI_START",
+        "SIGNUP_UI_VALIDATION_OK",
+        "SIGNUP_API_REQUEST",
+        "SIGNUP_API_ERROR",
+        "SIGNUP_UI_FAILED",
+        "SIGNUP_LOADING_FINISHED"
+      ],
+      "backend_correlation": {
+        "render_logs_accessed": false,
+        "reason": "RENDER_API_KEY / Render CLI not available in this environment",
+        "correlation_method": "HTTP response detail (backend HTTPException detail=str(exception)) + X-Request-ID",
+        "request_id_for_render_search": "e65f5331-b3c2-4633-b6ce-ada241736960",
+        "expected_backend_events_on_rate_limit": [
+          "SIGNUP_RECEIVED",
+          "VALIDATION_START",
+          "VALIDATION_END",
+          "SUPABASE_AUTH_START",
+          "SUPABASE_AUTH_FAIL",
+          "SIGNUP_EXCEPTION",
+          "SIGNUP_RESPONSE",
+          "SIGNUP_TOTAL_DURATION"
+        ],
+        "expected_not_reached": [
+          "SUPABASE_AUTH_SUCCESS",
+          "PROFILE_LOOKUP_*",
+          "PROFILE_INSERT_*"
+        ]
+      }
+    },
+    {
+      "studentNumber": 12,
+      "email": "student.20260712T160132082.utl8343@example.com",
+      "request_id": "998a2b46-42ef-45d7-a5fd-c19a34996977",
+      "http_status": 400,
+      "duration_ms": 3342,
+      "ui_message": "Unable to create account. Please try again.",
+      "playwright_class": "HTTP_ERROR",
+      "classification": "NETWORK",
+      "origin": "Supabase",
+      "stage_inferred": "SUPABASE_AUTH",
+      "supabase_message": "Server disconnected",
+      "supabase_error_code": null,
+      "backend_exception": "Server disconnected",
+      "note": "HTTP 400 detail during signup; Supabase/httpx connection dropped in same burst. Render logs not queried.",
+      "screenshot": "tests\\screenshots\\20260712T160142055_signup_fail_student_12.png",
+      "trace_hint": "C:\\Users\\Shreyanshu\\MHA\\tests\\artifacts\\signup-signup.adaptive-Sig-625f1-ncy-until-first-degradation-chromium",
+      "video_hint": "tests/artifacts/videos",
+      "network_signup": [
+        {
+          "method": "POST",
+          "url": "https://mha-4.onrender.com/api/v1/auth/signup",
+          "status": null,
+          "ts": "2026-07-12T16:01:41.250Z"
+        },
+        {
+          "method": "POST",
+          "url": "https://mha-4.onrender.com/api/v1/auth/signup",
+          "status": 400,
+          "ts": "2026-07-12T16:01:42.012Z"
+        }
+      ],
+      "frontend_log_events": [
+        "SIGNUP_BUTTON_CLICKED",
+        "SIGNUP_LOADING_STARTED",
+        "SIGNUP_UI_START",
+        "SIGNUP_UI_VALIDATION_OK",
+        "SIGNUP_API_REQUEST",
+        "SIGNUP_API_ERROR",
+        "SIGNUP_UI_FAILED",
+        "SIGNUP_LOADING_FINISHED"
+      ],
+      "backend_correlation": {
+        "render_logs_accessed": false,
+        "reason": "RENDER_API_KEY / Render CLI not available in this environment",
+        "correlation_method": "HTTP response detail (backend HTTPException detail=str(exception)) + X-Request-ID",
+        "request_id_for_render_search": "998a2b46-42ef-45d7-a5fd-c19a34996977",
+        "expected_backend_events_on_rate_limit": [
+          "SIGNUP_RECEIVED",
+          "VALIDATION_START",
+          "VALIDATION_END",
+          "SUPABASE_AUTH_START",
+          "SUPABASE_AUTH_FAIL",
+          "SIGNUP_EXCEPTION",
+          "SIGNUP_RESPONSE",
+          "SIGNUP_TOTAL_DURATION"
+        ],
+        "expected_not_reached": [
+          "SUPABASE_AUTH_SUCCESS",
+          "PROFILE_LOOKUP_*",
+          "PROFILE_INSERT_*"
+        ]
+      }
+    },
+    {
+      "studentNumber": 13,
+      "email": "student.20260712T160132082.jsp5155@example.com",
+      "request_id": "47f754da-cb38-4e81-aa5d-bd9823090f94",
+      "http_status": 400,
+      "duration_ms": 6792,
+      "ui_message": "Unable to create account. Please try again.",
+      "playwright_class": "AUTH_FAILED",
+      "classification": "RATE_LIMIT",
+      "origin": "Supabase",
+      "stage_inferred": "SUPABASE_AUTH",
+      "supabase_message": "Request rate limit reached",
+      "supabase_error_code": null,
+      "backend_exception": "Request rate limit reached",
+      "note": "HTTP 400 detail from backend AuthService.signup; Supabase Auth rate limit. Profile stages not reached.",
+      "screenshot": "tests\\screenshots\\20260712T160145509_signup_fail_student_13.png",
+      "trace_hint": "C:\\Users\\Shreyanshu\\MHA\\tests\\artifacts\\signup-signup.adaptive-Sig-625f1-ncy-until-first-degradation-chromium",
+      "video_hint": "tests/artifacts/videos",
+      "network_signup": [
+        {
+          "method": "POST",
+          "url": "https://mha-4.onrender.com/api/v1/auth/signup",
+          "status": null,
+          "ts": "2026-07-12T16:01:42.571Z"
+        },
+        {
+          "method": "POST",
+          "url": "https://mha-4.onrender.com/api/v1/auth/signup",
+          "status": 400,
+          "ts": "2026-07-12T16:01:43.898Z"
+        }
+      ],
+      "frontend_log_events": [
+        "SIGNUP_BUTTON_CLICKED",
+        "SIGNUP_LOADING_STARTED",
+        "SIGNUP_UI_START",
+        "SIGNUP_UI_VALIDATION_OK",
+        "SIGNUP_API_REQUEST",
+        "SIGNUP_API_ERROR",
+        "SIGNUP_UI_FAILED",
+        "SIGNUP_LOADING_FINISHED"
+      ],
+      "backend_correlation": {
+        "render_logs_accessed": false,
+        "reason": "RENDER_API_KEY / Render CLI not available in this environment",
+        "correlation_method": "HTTP response detail (backend HTTPException detail=str(exception)) + X-Request-ID",
+        "request_id_for_render_search": "47f754da-cb38-4e81-aa5d-bd9823090f94",
+        "expected_backend_events_on_rate_limit": [
+          "SIGNUP_RECEIVED",
+          "VALIDATION_START",
+          "VALIDATION_END",
+          "SUPABASE_AUTH_START",
+          "SUPABASE_AUTH_FAIL",
+          "SIGNUP_EXCEPTION",
+          "SIGNUP_RESPONSE",
+          "SIGNUP_TOTAL_DURATION"
+        ],
+        "expected_not_reached": [
+          "SUPABASE_AUTH_SUCCESS",
+          "PROFILE_LOOKUP_*",
+          "PROFILE_INSERT_*"
+        ]
+      }
+    },
+    {
+      "studentNumber": 15,
+      "email": "student.20260712T160132082.ubf8947@example.com",
+      "request_id": "26454dda-8610-4c5a-a361-8df742261c32",
+      "http_status": 400,
+      "duration_ms": 3090,
+      "ui_message": "Unable to create account. Please try again.",
+      "playwright_class": "AUTH_FAILED",
+      "classification": "RATE_LIMIT",
+      "origin": "Supabase",
+      "stage_inferred": "SUPABASE_AUTH",
+      "supabase_message": "Request rate limit reached",
+      "supabase_error_code": null,
+      "backend_exception": "Request rate limit reached",
+      "note": "HTTP 400 detail from backend AuthService.signup; Supabase Auth rate limit. Profile stages not reached.",
+      "screenshot": "tests\\screenshots\\20260712T160141811_signup_fail_student_15.png",
+      "trace_hint": "C:\\Users\\Shreyanshu\\MHA\\tests\\artifacts\\signup-signup.adaptive-Sig-625f1-ncy-until-first-degradation-chromium",
+      "video_hint": "tests/artifacts/videos",
+      "network_signup": [
+        {
+          "method": "POST",
+          "url": "https://mha-4.onrender.com/api/v1/auth/signup",
+          "status": null,
+          "ts": "2026-07-12T16:01:41.448Z"
+        },
+        {
+          "method": "POST",
+          "url": "https://mha-4.onrender.com/api/v1/auth/signup",
+          "status": 400,
+          "ts": "2026-07-12T16:01:41.798Z"
+        }
+      ],
+      "frontend_log_events": [
+        "SIGNUP_BUTTON_CLICKED",
+        "SIGNUP_LOADING_STARTED",
+        "SIGNUP_UI_START",
+        "SIGNUP_UI_VALIDATION_OK",
+        "SIGNUP_API_REQUEST",
+        "SIGNUP_API_ERROR",
+        "SIGNUP_UI_FAILED",
+        "SIGNUP_LOADING_FINISHED"
+      ],
+      "backend_correlation": {
+        "render_logs_accessed": false,
+        "reason": "RENDER_API_KEY / Render CLI not available in this environment",
+        "correlation_method": "HTTP response detail (backend HTTPException detail=str(exception)) + X-Request-ID",
+        "request_id_for_render_search": "26454dda-8610-4c5a-a361-8df742261c32",
+        "expected_backend_events_on_rate_limit": [
+          "SIGNUP_RECEIVED",
+          "VALIDATION_START",
+          "VALIDATION_END",
+          "SUPABASE_AUTH_START",
+          "SUPABASE_AUTH_FAIL",
+          "SIGNUP_EXCEPTION",
+          "SIGNUP_RESPONSE",
+          "SIGNUP_TOTAL_DURATION"
+        ],
+        "expected_not_reached": [
+          "SUPABASE_AUTH_SUCCESS",
+          "PROFILE_LOOKUP_*",
+          "PROFILE_INSERT_*"
+        ]
+      }
+    },
+    {
+      "studentNumber": 16,
+      "email": "student.20260712T160132082.nrd7989@example.com",
+      "request_id": "05417244-9ac6-4ea8-9f48-6755c0638c9b",
+      "http_status": 400,
+      "duration_ms": 3009,
+      "ui_message": "Unable to create account. Please try again.",
+      "playwright_class": "AUTH_FAILED",
+      "classification": "RATE_LIMIT",
+      "origin": "Supabase",
+      "stage_inferred": "SUPABASE_AUTH",
+      "supabase_message": "Request rate limit reached",
+      "supabase_error_code": null,
+      "backend_exception": "Request rate limit reached",
+      "note": "HTTP 400 detail from backend AuthService.signup; Supabase Auth rate limit. Profile stages not reached.",
+      "screenshot": "tests\\screenshots\\20260712T160141732_signup_fail_student_16.png",
+      "trace_hint": "C:\\Users\\Shreyanshu\\MHA\\tests\\artifacts\\signup-signup.adaptive-Sig-625f1-ncy-until-first-degradation-chromium",
+      "video_hint": "tests/artifacts/videos",
+      "network_signup": [
+        {
+          "method": "POST",
+          "url": "https://mha-4.onrender.com/api/v1/auth/signup",
+          "status": null,
+          "ts": "2026-07-12T16:01:41.254Z"
+        },
+        {
+          "method": "POST",
+          "url": "https://mha-4.onrender.com/api/v1/auth/signup",
+          "status": 400,
+          "ts": "2026-07-12T16:01:41.707Z"
+        }
+      ],
+      "frontend_log_events": [
+        "SIGNUP_BUTTON_CLICKED",
+        "SIGNUP_LOADING_STARTED",
+        "SIGNUP_UI_START",
+        "SIGNUP_UI_VALIDATION_OK",
+        "SIGNUP_API_REQUEST",
+        "SIGNUP_API_ERROR",
+        "SIGNUP_UI_FAILED",
+        "SIGNUP_LOADING_FINISHED"
+      ],
+      "backend_correlation": {
+        "render_logs_accessed": false,
+        "reason": "RENDER_API_KEY / Render CLI not available in this environment",
+        "correlation_method": "HTTP response detail (backend HTTPException detail=str(exception)) + X-Request-ID",
+        "request_id_for_render_search": "05417244-9ac6-4ea8-9f48-6755c0638c9b",
+        "expected_backend_events_on_rate_limit": [
+          "SIGNUP_RECEIVED",
+          "VALIDATION_START",
+          "VALIDATION_END",
+          "SUPABASE_AUTH_START",
+          "SUPABASE_AUTH_FAIL",
+          "SIGNUP_EXCEPTION",
+          "SIGNUP_RESPONSE",
+          "SIGNUP_TOTAL_DURATION"
+        ],
+        "expected_not_reached": [
+          "SUPABASE_AUTH_SUCCESS",
+          "PROFILE_LOOKUP_*",
+          "PROFILE_INSERT_*"
+        ]
+      }
+    },
+    {
+      "studentNumber": 19,
+      "email": "student.20260712T160132082.xyg4860@example.com",
+      "request_id": "aea7547a-b88c-4189-82d7-3f79eaf47889",
+      "http_status": 400,
+      "duration_ms": 6465,
+      "ui_message": "Unable to create account. Please try again.",
+      "playwright_class": "AUTH_FAILED",
+      "classification": "RATE_LIMIT",
+      "origin": "Supabase",
+      "stage_inferred": "SUPABASE_AUTH",
+      "supabase_message": "Request rate limit reached",
+      "supabase_error_code": null,
+      "backend_exception": "Request rate limit reached",
+      "note": "HTTP 400 detail from backend AuthService.signup; Supabase Auth rate limit. Profile stages not reached.",
+      "screenshot": "tests\\screenshots\\20260712T160145192_signup_fail_student_19.png",
+      "trace_hint": "C:\\Users\\Shreyanshu\\MHA\\tests\\artifacts\\signup-signup.adaptive-Sig-625f1-ncy-until-first-degradation-chromium",
+      "video_hint": "tests/artifacts/videos",
+      "network_signup": [
+        {
+          "method": "POST",
+          "url": "https://mha-4.onrender.com/api/v1/auth/signup",
+          "status": null,
+          "ts": "2026-07-12T16:01:42.207Z"
+        },
+        {
+          "method": "POST",
+          "url": "https://mha-4.onrender.com/api/v1/auth/signup",
+          "status": 400,
+          "ts": "2026-07-12T16:01:43.350Z"
+        }
+      ],
+      "frontend_log_events": [
+        "SIGNUP_BUTTON_CLICKED",
+        "SIGNUP_LOADING_STARTED",
+        "SIGNUP_UI_START",
+        "SIGNUP_UI_VALIDATION_OK",
+        "SIGNUP_API_REQUEST",
+        "SIGNUP_API_ERROR",
+        "SIGNUP_UI_FAILED",
+        "SIGNUP_LOADING_FINISHED"
+      ],
+      "backend_correlation": {
+        "render_logs_accessed": false,
+        "reason": "RENDER_API_KEY / Render CLI not available in this environment",
+        "correlation_method": "HTTP response detail (backend HTTPException detail=str(exception)) + X-Request-ID",
+        "request_id_for_render_search": "aea7547a-b88c-4189-82d7-3f79eaf47889",
+        "expected_backend_events_on_rate_limit": [
+          "SIGNUP_RECEIVED",
+          "VALIDATION_START",
+          "VALIDATION_END",
+          "SUPABASE_AUTH_START",
+          "SUPABASE_AUTH_FAIL",
+          "SIGNUP_EXCEPTION",
+          "SIGNUP_RESPONSE",
+          "SIGNUP_TOTAL_DURATION"
+        ],
+        "expected_not_reached": [
+          "SUPABASE_AUTH_SUCCESS",
+          "PROFILE_LOOKUP_*",
+          "PROFILE_INSERT_*"
+        ]
+      }
+    }
+  ],
+  "root_cause": {
+    "primary": "Supabase Auth request rate limit under concurrent signup burst",
+    "evidence": [
+      "13/15 failures returned HTTP 400 with detail exactly \"Request rate limit reached\"",
+      "2/15 failures returned HTTP 400 with detail exactly \"Server disconnected\" (upstream connection drop during same burst)",
+      "Frontend reached SIGNUP_API_ERROR / SIGNUP_UI_FAILED after a single POST /auth/signup",
+      "Client network effectiveType=4g; not a client offline failure",
+      "Failures begin only at N=20; N=10 and N=15 were 100% successful"
+    ],
+    "originates_from": "Supabase",
+    "not_origin": {
+      "Frontend": "Forms submitted once; diagnostics show API 400 from backend",
+      "Backend": "Pass-through of Supabase exception as HTTP 400 detail; validation passed",
+      "Render": "Service returned HTTP 400 (alive); no dominating timeout/5xx pattern",
+      "Database": "No profile-stage evidence; rate-limit message is Auth API",
+      "Network_client": "Browser online; POST completed with 400 body"
+    }
+  },
+  "recommended_fix": [
+    "Keep classroom simultaneous signup bursts at or below 15 concurrent users (validated 100% success).",
+    "Stagger signups (rows of 10–15 with short gaps) for larger classes.",
+    "Raise / review Supabase Auth rate limits on the project plan; check Auth rate-limit metrics for the test window.",
+    "Optional follow-up ticket (not this investigation): retry/backoff for RATE_LIMIT, queue-based signup, or admin bulk provisioning.",
+    "Operators: search Render logs for the failed Request IDs to confirm SUPABASE_AUTH_FAIL + supabase_error payloads."
+  ],
+  "artifacts": {
+    "capacity_report_md": "Capacity_Threshold_Report.md",
+    "capacity_report_json": "Capacity_Threshold_Report.json",
+    "screenshots_dir": "tests/screenshots",
+    "playwright_artifacts": "tests/artifacts/signup-signup.adaptive-Sig-625f1-ncy-until-first-degradation-chromium"
+  },
+  "backend_log_access": {
+    "available": false,
+    "note": "No Render API key/CLI in environment; confirm worker_id and full supabase_error in Render dashboard using Request IDs."
+  }
+}

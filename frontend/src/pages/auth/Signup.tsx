@@ -38,6 +38,7 @@ export default function Signup() {
 
   const [error, setError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [rateLimitStatus, setRateLimitStatus] = useState<string | null>(null);
   /** Synchronous guard — blocks Enter / double-click before React re-renders. */
   const signupInFlightRef = useRef(false);
 
@@ -89,6 +90,7 @@ export default function Signup() {
     signupInFlightRef.current = true;
     setIsSubmitting(true);
     setError("");
+    setRateLimitStatus(null);
 
     const requestId = createRequestId();
     const started = performance.now();
@@ -169,8 +171,17 @@ export default function Signup() {
           course_name: form.course,
           course_year: Number(form.year),
         },
-        requestId
+        requestId,
+        {
+          onRateLimitRetry: ({ attempt, maxAttempts }) => {
+            setRateLimitStatus(
+              `Many students are registering right now.\nTrying again...\nAttempt ${attempt} of ${maxAttempts}.`
+            );
+          },
+        }
       );
+
+      setRateLimitStatus(null);
 
       logSignup({
         event: "SIGNUP_UI_SUCCESS",
@@ -196,6 +207,11 @@ export default function Signup() {
         detail && typeof detail === "object"
           ? (detail as Record<string, unknown>)
           : null;
+      const httpStatus = err?.response?.status ?? null;
+      const isRateLimit =
+        httpStatus === 429 ||
+        (typeof detail === "string" &&
+          detail.toLowerCase().includes("rate limit"));
 
       logSignup({
         event: "SIGNUP_UI_FAILED",
@@ -206,11 +222,10 @@ export default function Signup() {
         email_mask: emailMask,
         email_hash: emailHash,
         duration_ms: Math.round(performance.now() - started),
-        http_status: err?.response?.status ?? null,
+        http_status: httpStatus,
         exception_class: err?.name || "Error",
         exception_type: err?.name || "Error",
         error_message: err?.message,
-        // Full backend payload — do not truncate
         response_detail: responseData,
         backend_exception: detail,
         supabase_error_code:
@@ -229,8 +244,14 @@ export default function Signup() {
         profile_success: false,
       });
 
-      // Keep user-facing message unchanged
-      setError("Unable to create account. Please try again.");
+      setRateLimitStatus(null);
+      if (isRateLimit) {
+        setError(
+          "The server is temporarily busy due to high signup traffic. Please wait about 20 seconds and try again."
+        );
+      } else {
+        setError("Unable to create account. Please try again.");
+      }
     } finally {
       logSignup({
         event: "SIGNUP_LOADING_FINISHED",
@@ -350,11 +371,30 @@ export default function Signup() {
               role="status"
               aria-live="polite"
             >
-              <p className="font-medium">Creating your account...</p>
-              <p className="mt-1 text-teal-800/90">Please wait.</p>
-              <p className="mt-1 text-teal-800/90">
-                Do not refresh or click again.
-              </p>
+              {rateLimitStatus ? (
+                rateLimitStatus.split("\n").map((line) => (
+                  <p
+                    key={line}
+                    className={
+                      line.startsWith("Attempt")
+                        ? "mt-1 font-medium text-teal-900"
+                        : line.startsWith("Trying")
+                          ? "mt-1 text-teal-800/90"
+                          : "font-medium"
+                    }
+                  >
+                    {line}
+                  </p>
+                ))
+              ) : (
+                <>
+                  <p className="font-medium">Creating your account...</p>
+                  <p className="mt-1 text-teal-800/90">Please wait.</p>
+                  <p className="mt-1 text-teal-800/90">
+                    Do not refresh or click again.
+                  </p>
+                </>
+              )}
             </div>
           )}
 
