@@ -1,5 +1,6 @@
 import { api } from "@/lib/api";
 import { logSignup } from "@/lib/signupLogger";
+import { logLogin } from "@/lib/loginLogger";
 
 export interface SignupPayload {
   email: string;
@@ -72,6 +73,9 @@ function isRateLimitResponse(err: any): boolean {
   const status = err?.response?.status;
   if (status === 429) return true;
   const detail = err?.response?.data?.detail;
+  if (detail && typeof detail === "object" && detail.code === "RATE_LIMIT") {
+    return true;
+  }
   const text =
     typeof detail === "string"
       ? detail
@@ -80,7 +84,9 @@ function isRateLimitResponse(err: any): boolean {
         : "";
   return (
     text.toLowerCase().includes("request rate limit reached") ||
-    text.toLowerCase().includes("over_request_rate_limit")
+    text.toLowerCase().includes("over_request_rate_limit") ||
+    text.toLowerCase().includes('"code":"rate_limit"') ||
+    text.toLowerCase().includes('"code": "rate_limit"')
   );
 }
 
@@ -229,9 +235,75 @@ export const signup = async (
   throw lastError;
 };
 
-export const login = async (email: string, password: string) => {
-  const { data } = await api.post("/auth/login", { email, password });
-  return data; // { access_token, refresh_token }
+export const login = async (
+  email: string,
+  password: string,
+  requestId?: string
+) => {
+  const started = performance.now();
+  const rid = requestId;
+
+  logLogin({
+    event: "LOGIN_API_REQUEST",
+    stage: "API_REQUEST_SENT",
+    request_id: rid ?? null,
+  });
+
+  try {
+    const { data, status, headers } = await api.post(
+      "/auth/login",
+      { email, password },
+      {
+        headers: rid ? { "X-Request-ID": rid } : undefined,
+      }
+    );
+
+    const echoedId =
+      (headers?.["x-request-id"] as string | undefined) || rid || null;
+
+    logLogin({
+      event: "LOGIN_API_RESPONSE",
+      stage: "API_RESPONSE_RECEIVED",
+      request_id: echoedId,
+      duration_ms: Math.round(performance.now() - started),
+      http_status: status,
+      auth_success: true,
+      // Never log token values — presence only
+      access_token_returned: Boolean(data?.access_token),
+      refresh_token_returned: Boolean(data?.refresh_token),
+    });
+
+    return data; // { access_token, refresh_token }
+  } catch (err: any) {
+    const captured = captureBackendException(err);
+    const echoedId = captured.request_id || rid || null;
+
+    logLogin({
+      event: "LOGIN_API_RESPONSE",
+      stage: "API_RESPONSE_RECEIVED",
+      request_id: echoedId,
+      duration_ms: Math.round(performance.now() - started),
+      http_status: captured.http_status,
+      exception_class: captured.exception_class,
+      exception_type: captured.exception_class,
+      error_message: err?.message,
+      response_detail: captured.response_detail,
+      backend_exception: captured.backend_exception,
+      supabase_error_code: captured.supabase_error_code,
+      supabase_message: captured.supabase_message,
+      auth_success: false,
+      error_class:
+        captured.http_status === 401
+          ? "LOGIN_AUTH_FAIL"
+          : captured.http_status === 422
+            ? "VALIDATION_ERROR"
+            : captured.http_status == null
+              ? "NETWORK_ERROR"
+              : "UNKNOWN",
+    });
+
+    throw err;
+  }
 };
 
 export const getCurrentUser = async () => {

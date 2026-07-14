@@ -27,13 +27,27 @@ from core.signup_logging import (
     classify_signup_error,
     extract_supabase_error,
     log_signup_event,
-    signup_error_http_status,
+)
+from core.login_logging import (
+    StageTimer as LoginStageTimer,
+    classify_login_failure,
+    extract_supabase_error as extract_login_supabase_error,
+    log_login_event,
+    safe_response_body,
+    supabase_error_code,
+    supabase_error_message,
 )
 from core.signup_queue import (
     QueuedSignupError,
     SignupQueueTimeout,
     run_signup_with_context,
     signup_queue_manager,
+)
+from core.auth_errors import (
+    login_public_detail,
+    queue_timeout_detail,
+    signup_http_status,
+    signup_public_detail,
 )
 
 router = APIRouter(prefix="/auth", tags=["Auth"])
@@ -143,7 +157,7 @@ async def signup(payload: SignupRequest, request: Request):
         )
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            detail="Server temporarily busy. Please try again.",
+            detail=queue_timeout_detail(),
         )
     except Exception as e:
         duration_ms = total_timer.ms()
@@ -159,7 +173,8 @@ async def signup(payload: SignupRequest, request: Request):
             user_id = get_signup_user_id()
 
         supabase_err = extract_supabase_error(cause)
-        http_status = signup_error_http_status(cause)
+        http_status = signup_http_status(cause)
+        public_detail = signup_public_detail(cause)
         log_signup_event(
             "SIGNUP_EXCEPTION",
             stage="HTTP_RESPONSE",
@@ -173,6 +188,7 @@ async def signup(payload: SignupRequest, request: Request):
             error_message=str(cause),
             supabase_error=supabase_err,
             error_class=classify_signup_error(cause, auth_success=auth_ok),
+            public_error_code=public_detail["code"],
             level="error",
         )
         log_signup_event(
@@ -188,6 +204,7 @@ async def signup(payload: SignupRequest, request: Request):
             error_message=str(cause),
             supabase_error=supabase_err,
             error_class=classify_signup_error(cause, auth_success=auth_ok),
+            public_error_code=public_detail["code"],
             level="error",
         )
         log_signup_event(
@@ -200,12 +217,13 @@ async def signup(payload: SignupRequest, request: Request):
             http_status=http_status,
             auth_success=auth_ok,
             profile_success=profile_ok,
+            public_error_code=public_detail["code"],
             level="error",
         )
-        # Preserve accurate status (429 for rate limit); detail remains a string
+        # Same HTTP status as before; structured code for UX (no stack traces)
         raise HTTPException(
             status_code=http_status,
-            detail=str(cause),
+            detail=public_detail,
         )
 
 
@@ -216,13 +234,126 @@ async def signup(payload: SignupRequest, request: Request):
     "/login",
     response_model=LoginResponse,
 )
-def login(payload: LoginRequest):
+def login(payload: LoginRequest, request: Request):
+    # Re-bind correlation ID + client meta (observability only)
+    rid = getattr(request.state, "request_id", None) or request.headers.get("X-Request-ID")
+    if rid:
+        set_request_id(rid)
+
+    forwarded = request.headers.get("x-forwarded-for")
+    client_ip = (
+        (forwarded.split(",")[0].strip() if forwarded else None)
+        or request.headers.get("x-real-ip")
+        or (request.client.host if request.client else None)
+    )
+    set_client_meta(
+        client_ip=client_ip,
+        user_agent=request.headers.get("user-agent"),
+    )
+
+    total_timer = LoginStageTimer()
+    email = payload.email
+
+    log_login_event(
+        "LOGIN_HTTP_RECEIVED",
+        stage="BACKEND_RECEIVED",
+        email=email,
+        auth_success=False,
+        profile_success=False,
+    )
+
+    validation_timer = LoginStageTimer()
+    log_login_event(
+        "LOGIN_VALIDATION_START",
+        stage="VALIDATION",
+        email=email,
+        auth_success=False,
+        profile_success=False,
+    )
+    # Pydantic already validated LoginRequest before this handler runs
+    validation_ms = validation_timer.ms()
+    log_login_event(
+        "LOGIN_VALIDATION_SUCCESS",
+        stage="VALIDATION",
+        email=email,
+        duration_ms=validation_ms,
+        validation_duration_ms=round(validation_ms, 2),
+        auth_success=False,
+        profile_success=False,
+    )
+
     try:
-        return AuthService.login(payload)
-    except Exception:
+        result = AuthService.login(payload)
+        duration_ms = total_timer.ms()
+        log_login_event(
+            "LOGIN_HTTP_RESPONSE",
+            stage="HTTP_RESPONSE",
+            email=email,
+            duration_ms=duration_ms,
+            total_login_duration_ms=round(duration_ms, 2),
+            validation_duration_ms=round(validation_ms, 2),
+            http_status=200,
+            auth_success=True,
+            # Presence flags only — tokens never logged
+            access_token_returned=bool(result.get("access_token")),
+            refresh_token_returned=bool(result.get("refresh_token")),
+            session_returned=True,
+        )
+        return result
+    except Exception as e:
+        duration_ms = total_timer.ms()
+        supabase_err = extract_login_supabase_error(e)
+        failure_class = classify_login_failure(
+            exc=e,
+            supabase_error=supabase_err,
+        )
+        public_detail = login_public_detail(failure_class=failure_class)
+        log_login_event(
+            "LOGIN_EXCEPTION",
+            stage="HTTP_RESPONSE",
+            email=email,
+            duration_ms=duration_ms,
+            total_login_duration_ms=round(duration_ms, 2),
+            validation_duration_ms=round(validation_ms, 2),
+            http_status=401,
+            auth_success=False,
+            profile_success=False,
+            exception_type=type(e).__name__,
+            error_message=str(e),
+            supabase_error=supabase_err,
+            supabase_error_code=supabase_error_code(e, supabase_err),
+            supabase_error_message=supabase_error_message(e, supabase_err),
+            response_body=safe_response_body({"detail": public_detail}),
+            stacktrace=supabase_err.get("traceback"),
+            failure_class=failure_class,
+            public_error_code=public_detail["code"],
+            level="error",
+        )
+        log_login_event(
+            "LOGIN_HTTP_RESPONSE",
+            stage="HTTP_RESPONSE",
+            email=email,
+            duration_ms=duration_ms,
+            total_login_duration_ms=round(duration_ms, 2),
+            validation_duration_ms=round(validation_ms, 2),
+            http_status=401,
+            auth_success=False,
+            profile_success=False,
+            exception_type=type(e).__name__,
+            error_message=str(e),
+            supabase_error=supabase_err,
+            supabase_error_code=supabase_error_code(e, supabase_err),
+            supabase_error_message=supabase_error_message(e, supabase_err),
+            response_body=safe_response_body({"detail": public_detail}),
+            stacktrace=supabase_err.get("traceback"),
+            failure_class=failure_class,
+            public_error_code=public_detail["code"],
+            level="error",
+        )
+        # Same HTTP 401; structured code for UX (message unchanged; no stack traces)
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Invalid email or password",
+            detail=public_detail,
         )
 
 

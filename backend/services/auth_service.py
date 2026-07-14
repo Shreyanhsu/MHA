@@ -1,5 +1,7 @@
 # backend/services/auth_service.py
 
+from typing import Optional
+
 from database.supabase_client import (
     get_supabase_anon,
     get_supabase_admin,
@@ -12,6 +14,15 @@ from core.signup_logging import (
     classify_signup_error,
     extract_supabase_error,
     log_signup_event,
+)
+from core.login_logging import (
+    StageTimer as LoginStageTimer,
+    classify_login_failure,
+    extract_supabase_error as extract_login_supabase_error,
+    log_login_event,
+    safe_response_body,
+    supabase_error_code,
+    supabase_error_message,
 )
 from core.supabase_retry import with_supabase_retry
 
@@ -394,19 +405,336 @@ class AuthService:
     # -------------------------------------------------
     @staticmethod
     def login(data: LoginRequest) -> dict:
+        total_timer = LoginStageTimer()
         supabase = get_supabase_anon()
 
-        res = supabase.auth.sign_in_with_password({
-            "email": data.email,
-            "password": data.password,
-        })
+        log_login_event(
+            "LOGIN_AUTH_START",
+            stage="AUTH",
+            email=data.email,
+            auth_success=False,
+            profile_success=False,
+        )
 
-        if not res or not res.session:
+        auth_timer = LoginStageTimer()
+        log_login_event(
+            "SUPABASE_LOGIN_REQUEST",
+            stage="AUTH",
+            email=data.email,
+            auth_success=False,
+            profile_success=False,
+        )
+
+        try:
+            res = supabase.auth.sign_in_with_password({
+                "email": data.email,
+                "password": data.password,
+            })
+        except Exception as e:
+            auth_ms = auth_timer.ms()
+            supabase_err = extract_login_supabase_error(e)
+            failure_class = classify_login_failure(
+                exc=e,
+                supabase_error=supabase_err,
+                auth_user_found=False,
+                session_returned=False,
+                access_token_returned=False,
+                refresh_token_returned=False,
+                user_object_returned=False,
+                profile_lookup_executed=False,
+                profile_existed=None,
+            )
+            log_login_event(
+                "SUPABASE_LOGIN_RESPONSE",
+                stage="AUTH",
+                email=data.email,
+                duration_ms=auth_ms,
+                auth_duration_ms=round(auth_ms, 2),
+                auth_success=False,
+                profile_success=False,
+                exception_type=type(e).__name__,
+                error_message=str(e),
+                supabase_error=supabase_err,
+                supabase_error_code=supabase_error_code(e, supabase_err),
+                supabase_error_message=supabase_error_message(e, supabase_err),
+                response_body=safe_response_body(supabase_err),
+                stacktrace=supabase_err.get("traceback"),
+                auth_user_found=False,
+                session_returned=False,
+                access_token_returned=False,
+                refresh_token_returned=False,
+                user_object_returned=False,
+                profile_lookup_executed=False,
+                profile_existed=None,
+                failure_class=failure_class,
+                level="error",
+            )
+            log_login_event(
+                "LOGIN_AUTH_FAIL",
+                stage="AUTH",
+                email=data.email,
+                duration_ms=auth_ms,
+                auth_duration_ms=round(auth_ms, 2),
+                auth_success=False,
+                profile_success=False,
+                exception_type=type(e).__name__,
+                error_message=str(e),
+                supabase_error=supabase_err,
+                supabase_error_code=supabase_error_code(e, supabase_err),
+                supabase_error_message=supabase_error_message(e, supabase_err),
+                response_body=safe_response_body(supabase_err),
+                stacktrace=supabase_err.get("traceback"),
+                auth_user_found=False,
+                session_returned=False,
+                access_token_returned=False,
+                refresh_token_returned=False,
+                user_object_returned=False,
+                profile_lookup_executed=False,
+                failure_class=failure_class,
+                level="error",
+            )
+            raise
+
+        session = getattr(res, "session", None) if res else None
+        user = getattr(res, "user", None) if res else None
+        if user is None and session is not None:
+            user = getattr(session, "user", None)
+
+        access_token = getattr(session, "access_token", None) if session else None
+        refresh_token = getattr(session, "refresh_token", None) if session else None
+        user_id = getattr(user, "id", None) if user else None
+        auth_ms = auth_timer.ms()
+
+        auth_user_found = user is not None
+        session_returned = session is not None
+        access_token_returned = bool(access_token)
+        refresh_token_returned = bool(refresh_token)
+        user_object_returned = user is not None
+
+        log_login_event(
+            "SUPABASE_LOGIN_RESPONSE",
+            stage="AUTH",
+            email=data.email,
+            user_id=user_id,
+            duration_ms=auth_ms,
+            auth_duration_ms=round(auth_ms, 2),
+            auth_success=bool(session_returned and access_token_returned),
+            profile_success=False,
+            auth_user_found=auth_user_found,
+            session_returned=session_returned,
+            access_token_returned=access_token_returned,
+            refresh_token_returned=refresh_token_returned,
+            user_object_returned=user_object_returned,
+            has_session=session_returned,
+            # Never log token values — only presence flags above
+        )
+
+        # Identical gate to pre-observability behaviour
+        if not res or not session:
+            failure_class = classify_login_failure(
+                auth_user_found=auth_user_found,
+                session_returned=False,
+                access_token_returned=False,
+                refresh_token_returned=False,
+                user_object_returned=user_object_returned,
+                profile_lookup_executed=False,
+            )
+            log_login_event(
+                "LOGIN_AUTH_FAIL",
+                stage="AUTH",
+                email=data.email,
+                user_id=user_id,
+                duration_ms=auth_ms,
+                auth_duration_ms=round(auth_ms, 2),
+                auth_success=False,
+                profile_success=False,
+                exception_type="AuthNoSession",
+                error_message="Invalid email or password",
+                auth_user_found=auth_user_found,
+                session_returned=False,
+                access_token_returned=False,
+                refresh_token_returned=False,
+                user_object_returned=user_object_returned,
+                profile_lookup_executed=False,
+                failure_class=failure_class,
+                level="error",
+            )
+            log_login_event(
+                "LOGIN_SESSION_FAIL",
+                stage="SESSION",
+                email=data.email,
+                user_id=user_id,
+                duration_ms=auth_ms,
+                auth_success=False,
+                profile_success=False,
+                failure_class=failure_class,
+                level="error",
+            )
             raise Exception("Invalid email or password")
 
+        # Token presence diagnostics only — do not change return/raise behaviour
+        if not access_token or not refresh_token:
+            failure_class = classify_login_failure(
+                auth_user_found=auth_user_found,
+                session_returned=True,
+                access_token_returned=access_token_returned,
+                refresh_token_returned=refresh_token_returned,
+                user_object_returned=user_object_returned,
+                profile_lookup_executed=False,
+            )
+            log_login_event(
+                "LOGIN_SESSION_FAIL",
+                stage="SESSION",
+                email=data.email,
+                user_id=user_id,
+                auth_success=True,
+                profile_success=False,
+                exception_type="AuthTokenMissing",
+                error_message="Session present but token(s) missing",
+                access_token_returned=access_token_returned,
+                refresh_token_returned=refresh_token_returned,
+                failure_class=failure_class,
+                level="warning",
+            )
+
+        # Diagnostic-only profile lookup — never affects login success/failure
+        profile_timer = LoginStageTimer()
+        profile_existed: Optional[bool] = None
+        profile_lookup_executed = False
+        log_login_event(
+            "PROFILE_LOOKUP_START",
+            stage="PROFILE",
+            email=data.email,
+            user_id=user_id,
+            auth_success=True,
+            profile_success=False,
+            profile_lookup_executed=False,
+        )
+        try:
+            profile_lookup_executed = True
+            if user_id:
+                admin = get_supabase_admin()
+                profile_res = (
+                    admin.table("profiles").select("id").eq("id", user_id).execute()
+                )
+                profile_existed = bool(getattr(profile_res, "data", None))
+            else:
+                profile_existed = False
+
+            profile_ms = profile_timer.ms()
+            if profile_existed:
+                log_login_event(
+                    "PROFILE_LOOKUP_SUCCESS",
+                    stage="PROFILE",
+                    email=data.email,
+                    user_id=user_id,
+                    duration_ms=profile_ms,
+                    profile_duration_ms=round(profile_ms, 2),
+                    auth_success=True,
+                    profile_success=True,
+                    profile_lookup_executed=True,
+                    profile_existed=True,
+                    exists=True,
+                )
+            else:
+                failure_class = "LOGIN_PROFILE_NOT_FOUND"
+                log_login_event(
+                    "PROFILE_LOOKUP_FAIL",
+                    stage="PROFILE",
+                    email=data.email,
+                    user_id=user_id,
+                    duration_ms=profile_ms,
+                    profile_duration_ms=round(profile_ms, 2),
+                    auth_success=True,
+                    profile_success=False,
+                    profile_lookup_executed=True,
+                    profile_existed=False,
+                    exists=False,
+                    failure_class=failure_class,
+                    level="warning",
+                )
+                log_login_event(
+                    "LOGIN_PROFILE_FAIL",
+                    stage="PROFILE",
+                    email=data.email,
+                    user_id=user_id,
+                    duration_ms=profile_ms,
+                    profile_duration_ms=round(profile_ms, 2),
+                    auth_success=True,
+                    profile_success=False,
+                    profile_lookup_executed=True,
+                    profile_existed=False,
+                    failure_class=failure_class,
+                    level="warning",
+                )
+        except Exception as profile_exc:
+            profile_ms = profile_timer.ms()
+            supabase_err = extract_login_supabase_error(profile_exc)
+            log_login_event(
+                "PROFILE_LOOKUP_FAIL",
+                stage="PROFILE",
+                email=data.email,
+                user_id=user_id,
+                duration_ms=profile_ms,
+                profile_duration_ms=round(profile_ms, 2),
+                auth_success=True,
+                profile_success=False,
+                profile_lookup_executed=True,
+                profile_existed=None,
+                exception_type=type(profile_exc).__name__,
+                error_message=str(profile_exc),
+                supabase_error=supabase_err,
+                supabase_error_code=supabase_error_code(profile_exc, supabase_err),
+                supabase_error_message=supabase_error_message(
+                    profile_exc, supabase_err
+                ),
+                response_body=safe_response_body(supabase_err),
+                stacktrace=supabase_err.get("traceback"),
+                failure_class="LOGIN_PROFILE_NOT_FOUND",
+                level="warning",
+            )
+            log_login_event(
+                "LOGIN_PROFILE_FAIL",
+                stage="PROFILE",
+                email=data.email,
+                user_id=user_id,
+                duration_ms=profile_ms,
+                auth_success=True,
+                profile_success=False,
+                profile_lookup_executed=True,
+                failure_class="LOGIN_PROFILE_NOT_FOUND",
+                level="warning",
+            )
+            # Do not raise — profile diagnostics must never change login behaviour
+
+        profile_ms = profile_timer.ms()
+        total_ms = total_timer.ms()
+
+        log_login_event(
+            "SESSION_CREATED",
+            stage="SESSION",
+            email=data.email,
+            user_id=user_id,
+            duration_ms=total_ms,
+            auth_duration_ms=round(auth_ms, 2),
+            profile_duration_ms=round(profile_ms, 2),
+            total_login_duration_ms=round(total_ms, 2),
+            auth_success=True,
+            profile_success=bool(profile_existed),
+            auth_user_found=True,
+            session_returned=True,
+            access_token_returned=access_token_returned,
+            refresh_token_returned=refresh_token_returned,
+            user_object_returned=user_object_returned,
+            profile_lookup_executed=profile_lookup_executed,
+            profile_existed=profile_existed,
+            has_session=True,
+        )
+
+        # Identical return shape to pre-observability behaviour
         return {
-            "access_token": res.session.access_token,
-            "refresh_token": res.session.refresh_token,
+            "access_token": session.access_token,
+            "refresh_token": session.refresh_token,
         }
 
     # -------------------------------------------------

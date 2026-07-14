@@ -4,6 +4,13 @@ import { Container } from "@/components/Common/Container";
 import { Button } from "@/components/Common/Button";
 import { signup } from "@/services/auth.service";
 import { useAuth } from "@/context/AuthContext";
+import { parseAuthError } from "@/lib/authErrors";
+import {
+  showSignupAuthErrorToast,
+  showSignupRateLimitProgressToast,
+  showSignupSuccessToast,
+  showSignupValidationToast,
+} from "@/lib/authToasts";
 import {
   createRequestId,
   hashEmail,
@@ -20,6 +27,10 @@ const FIELD_ORDER = [
   "course",
   "year",
 ] as const;
+
+function sleep(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
 
 export default function Signup() {
   const navigate = useNavigate();
@@ -144,7 +155,8 @@ export default function Signup() {
         email_hash: emailHash,
         duration_ms: Math.round(performance.now() - started),
       });
-      setError("Please fill in all required fields.");
+      setError("");
+      showSignupValidationToast();
       signupInFlightRef.current = false;
       setIsSubmitting(false);
       // Focus after controls are re-enabled
@@ -177,6 +189,7 @@ export default function Signup() {
             setRateLimitStatus(
               `Many students are registering right now.\nTrying again...\nAttempt ${attempt} of ${maxAttempts}.`
             );
+            showSignupRateLimitProgressToast(attempt, maxAttempts);
           },
         }
       );
@@ -196,6 +209,8 @@ export default function Signup() {
         http_status: 201,
       });
 
+      showSignupSuccessToast();
+      await sleep(2000);
       navigate("/login");
     } catch (err: any) {
       const responseData = err?.response?.data ?? null;
@@ -208,10 +223,7 @@ export default function Signup() {
           ? (detail as Record<string, unknown>)
           : null;
       const httpStatus = err?.response?.status ?? null;
-      const isRateLimit =
-        httpStatus === 429 ||
-        (typeof detail === "string" &&
-          detail.toLowerCase().includes("rate limit"));
+      const parsed = parseAuthError(err);
 
       logSignup({
         event: "SIGNUP_UI_FAILED",
@@ -228,6 +240,7 @@ export default function Signup() {
         error_message: err?.message,
         response_detail: responseData,
         backend_exception: detail,
+        public_error_code: parsed.code,
         supabase_error_code:
           (typeof detailObj?.code === "string" ? detailObj.code : null) ??
           (typeof detailObj?.error_code === "string"
@@ -245,13 +258,10 @@ export default function Signup() {
       });
 
       setRateLimitStatus(null);
-      if (isRateLimit) {
-        setError(
-          "The server is temporarily busy due to high signup traffic. Please wait about 20 seconds and try again."
-        );
-      } else {
-        setError("Unable to create account. Please try again.");
-      }
+      setError("");
+      showSignupAuthErrorToast(parsed, {
+        onGoLogin: () => navigate("/login"),
+      });
     } finally {
       logSignup({
         event: "SIGNUP_LOADING_FINISHED",

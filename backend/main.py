@@ -19,6 +19,7 @@ from middleware.performance import PerformanceMiddleware
 from middleware.request_id import RequestIdMiddleware
 from core.request_context import set_request_id
 from core.signup_logging import get_render_instance_info, log_signup_event
+from core.login_logging import log_login_event
 from core.signup_queue import signup_queue_manager
 
 # Do NOT attach StreamHandlers at import time.
@@ -131,14 +132,16 @@ async def stop_signup_queue() -> None:
 
 @app.exception_handler(RequestValidationError)
 async def signup_aware_validation_handler(request: Request, exc: RequestValidationError):
-    """Log signup validation failures without changing the default 422 response."""
+    """Log signup/login validation failures without changing the default 422 response."""
     try:
-        if request.url.path.rstrip("/").endswith("/auth/signup"):
-            rid = getattr(request.state, "request_id", None) or request.headers.get(
-                "X-Request-ID"
-            )
-            if rid:
-                set_request_id(rid)
+        path = request.url.path.rstrip("/")
+        rid = getattr(request.state, "request_id", None) or request.headers.get(
+            "X-Request-ID"
+        )
+        if rid:
+            set_request_id(rid)
+
+        if path.endswith("/auth/signup"):
             log_signup_event(
                 "VALIDATION_START",
                 stage="VALIDATION",
@@ -154,6 +157,46 @@ async def signup_aware_validation_handler(request: Request, exc: RequestValidati
                 error_class="VALIDATION_ERROR",
                 exception_type="RequestValidationError",
                 error_message=str(exc.errors()),
+                auth_success=False,
+                profile_success=False,
+                level="warning",
+            )
+        elif path.endswith("/auth/login"):
+            log_login_event(
+                "LOGIN_HTTP_RECEIVED",
+                stage="BACKEND_RECEIVED",
+                http_status=422,
+                auth_success=False,
+                profile_success=False,
+                level="warning",
+            )
+            log_login_event(
+                "LOGIN_VALIDATION_START",
+                stage="VALIDATION",
+                http_status=422,
+                auth_success=False,
+                profile_success=False,
+                level="warning",
+            )
+            log_login_event(
+                "LOGIN_VALIDATION_FAIL",
+                stage="VALIDATION",
+                http_status=422,
+                exception_type="RequestValidationError",
+                error_message=str(exc.errors()),
+                response_body={"detail": exc.errors()},
+                failure_class="LOGIN_UNKNOWN",
+                auth_success=False,
+                profile_success=False,
+                level="warning",
+            )
+            log_login_event(
+                "LOGIN_HTTP_RESPONSE",
+                stage="HTTP_RESPONSE",
+                http_status=422,
+                exception_type="RequestValidationError",
+                error_message=str(exc.errors()),
+                response_body={"detail": exc.errors()},
                 auth_success=False,
                 profile_success=False,
                 level="warning",

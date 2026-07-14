@@ -3,6 +3,17 @@ import { Link, useNavigate } from "react-router-dom";
 import { Container } from "@/components/Common/Container";
 import { Button } from "@/components/Common/Button";
 import { useAuth } from "@/context/AuthContext";
+import { parseAuthError } from "@/lib/authErrors";
+import {
+  showLoginAuthErrorToast,
+  showLoginSuccessToast,
+} from "@/lib/authToasts";
+import {
+  createRequestId,
+  hashEmail,
+  logLogin,
+  maskEmail,
+} from "@/lib/loginLogger";
 
 const DEMO_EMAIL = "demo@student.mha";
 const DEMO_PASSWORD = "demo1234";
@@ -13,23 +24,90 @@ export default function Login() {
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [error, setError] = useState("");
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    setError("");
+
+    const requestId = createRequestId();
+    const started = performance.now();
+    const emailMask = maskEmail(email);
+    let emailHash: string | null = null;
+    try {
+      if (email) emailHash = await hashEmail(email);
+    } catch {
+      emailHash = null;
+    }
+
+    logLogin({
+      event: "LOGIN_UI_START",
+      stage: "UI_START",
+      request_id: requestId,
+      email_mask: emailMask,
+      email_hash: emailHash,
+    });
 
     try {
       if (email === DEMO_EMAIL && password === DEMO_PASSWORD) {
         await loginDemo();
+        logLogin({
+          event: "LOGIN_UI_SUCCESS",
+          stage: "UI_SUCCESS",
+          request_id: requestId,
+          email_mask: emailMask,
+          email_hash: emailHash,
+          duration_ms: Math.round(performance.now() - started),
+          http_status: null,
+          demo: true,
+        });
+        showLoginSuccessToast();
         navigate("/");
         return;
       }
 
-      await login(email, password);
+      await login(email, password, requestId);
+
+      logLogin({
+        event: "LOGIN_UI_SUCCESS",
+        stage: "UI_SUCCESS",
+        request_id: requestId,
+        email_mask: emailMask,
+        email_hash: emailHash,
+        duration_ms: Math.round(performance.now() - started),
+        http_status: 200,
+        auth_success: true,
+      });
+      showLoginSuccessToast();
       navigate("/");
     } catch (err: any) {
-      setError(err.message || "Login failed");
+      const responseData = err?.response?.data ?? null;
+      const detail =
+        responseData && typeof responseData === "object"
+          ? (responseData as { detail?: unknown }).detail
+          : responseData;
+      const httpStatus = err?.response?.status ?? null;
+      const parsed = parseAuthError(err);
+
+      logLogin({
+        event: "LOGIN_UI_FAIL",
+        stage: "UI_FAIL",
+        request_id:
+          (err?.response?.headers?.["x-request-id"] as string | undefined) ||
+          requestId,
+        email_mask: emailMask,
+        email_hash: emailHash,
+        duration_ms: Math.round(performance.now() - started),
+        http_status: httpStatus,
+        exception_class: err?.name || "Error",
+        exception_type: err?.name || "Error",
+        error_message: err?.message,
+        response_detail: responseData,
+        backend_exception: detail,
+        public_error_code: parsed.code,
+        auth_success: false,
+      });
+      showLoginAuthErrorToast(parsed, {
+        onGoSignup: () => navigate("/signup"),
+      });
     }
   };
 
@@ -79,8 +157,6 @@ export default function Login() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
               />
-
-              {error && <p className="text-sm text-red-600">{error}</p>}
 
               <Button className="w-full py-3 text-base">
                 Log In

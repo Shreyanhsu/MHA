@@ -16,7 +16,7 @@ type AuthContextType = {
   loading: boolean;
   initializing: boolean;
   isAuthenticated: boolean;
-  login: (email: string, password: string) => Promise<void>;
+  login: (email: string, password: string, requestId?: string) => Promise<void>;
   loginDemo: () => Promise<void>;
   logout: () => void;
 };
@@ -49,10 +49,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   /* ---------- REAL LOGIN ---------- */
-  const login = async (email: string, password: string) => {
+  const login = async (email: string, password: string, requestId?: string) => {
     setLoading(true);
     try {
-      const data = await loginApi(email, password);
+      const data = await loginApi(email, password, requestId);
 
       setAuthToken(data.access_token);
       localStorage.setItem("access_token", data.access_token);
