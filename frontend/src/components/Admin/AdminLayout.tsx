@@ -7,6 +7,7 @@ const NAV_ITEMS = [
   { label: "Users", path: "/admin/users", icon: "👥" },
   { label: "Assessments", path: "/admin/assessments", icon: "📝" },
   { label: "Analytics", path: "/admin/analytics", icon: "📈" },
+  { label: "Research", path: "/admin/research", icon: "🔬" },
   { label: "Questions", path: "/admin/questions", icon: "❓" },
   { label: "Emotions", path: "/admin/emotions", icon: "🧠" },
   { label: "Risk Alerts", path: "/admin/risk-alerts", icon: "⚠️" },

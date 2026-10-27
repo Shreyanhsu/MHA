@@ -15,12 +15,19 @@ from routers.api import router as api_router
 from routers.assessments import router as assessments_router
 from routers.dashboard import router as dashboard_router
 from routers.admin import router as admin_router
+from routers.research import router as research_router
 from middleware.performance import PerformanceMiddleware
 from middleware.request_id import RequestIdMiddleware
 from core.request_context import set_request_id
 from core.signup_logging import get_render_instance_info, log_signup_event
 from core.login_logging import log_login_event
 from core.signup_queue import signup_queue_manager
+from services import research_local_preview
+
+# Hard local-preview gate. Raises at import time (so the process refuses to boot)
+# when RESEARCH_LOCAL_PREVIEW is enabled on a production-configured service.
+research_local_preview.assert_preview_allowed()
+research_local_preview.log_preview_startup()
 
 # Do NOT attach StreamHandlers at import time.
 # Render injects GUNICORN_CMD_ARGS=--preload; handlers created before fork
@@ -216,3 +223,4 @@ app.include_router(api_router)
 app.include_router(assessments_router)
 app.include_router(dashboard_router)
 app.include_router(admin_router)
+app.include_router(research_router)

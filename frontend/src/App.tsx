@@ -30,6 +30,7 @@ const AdminDashboard = lazy(() => import("@/pages/admin/AdminDashboard"));
 const AdminUsers = lazy(() => import("@/pages/admin/AdminUsers"));
 const AdminAssessments = lazy(() => import("@/pages/admin/AdminAssessments"));
 const AdminAnalytics = lazy(() => import("@/pages/admin/AdminAnalytics"));
+const AdminResearch = lazy(() => import("@/pages/admin/research/ResearchDashboard"));
 const AdminQuestions = lazy(() => import("@/pages/admin/AdminQuestions"));
 const AdminEmotions = lazy(() => import("@/pages/admin/AdminEmotions"));
 const AdminRiskAlerts = lazy(() => import("@/pages/admin/AdminRiskAlerts"));
@@ -51,6 +52,7 @@ function AppRoutes() {
               <Route path="users" element={<AdminUsers />} />
               <Route path="assessments" element={<AdminAssessments />} />
               <Route path="analytics" element={<AdminAnalytics />} />
+              <Route path="research" element={<AdminResearch />} />
               <Route path="questions" element={<AdminQuestions />} />
               <Route path="emotions" element={<AdminEmotions />} />
               <Route path="risk-alerts" element={<AdminRiskAlerts />} />
